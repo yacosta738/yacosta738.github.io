@@ -35,6 +35,10 @@
 	"dependencyDashboard": {
 		"enabled": true,
 		"autoclose": true,
+		"labels": [
+			"released",
+			"dependency-dashboard"
+		],
 		"title": "🤖 Renovate Dependency Dashboard",
 		"header": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard docs](https://docs.renovatebot.com/key-concepts/dashboard/) to learn more.",
 		"footer": "---\n\n🔧 Configure Renovate in [renovate.json](https://github.com/yacosta738/yacosta738.github.io/blob/main/renovate.json)"
