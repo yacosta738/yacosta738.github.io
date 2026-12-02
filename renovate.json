@@ -1,34 +1,24 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"assignAutomerge": true,
 	"assignees": ["yacosta738"],
-	"assigneesFromCodeOwners": true,
+	"assigneesFromCodeOwners": false,
+	"automerge": false,
+	"automergeType": "pr",
+	"branchConcurrentLimit": 4,
 	"bumpVersion": "patch",
-	"commitMessageAction": "update",
-	"commitMessageExtra": "to {{#if isPinDigest}}{{{newDigestShort}}}{{else}}{{#if isMajor}}{{prettyNewMajor}}{{else}}{{#if isSingleVersion}}{{prettyNewVersion}}{{else}}{{#if newValue}}{{{newValue}}}{{else}}{{{newDigestShort}}}{{/if}}{{/if}}{{/if}}{{/if}}",
 	"commitMessagePrefix": "fix(deps):",
-	"commitMessageTopic": "{{depName}}",
-	"customManagers": [],
+	"dependencyDashboard": {
+		"autoclose": true,
+		"enabled": true,
+		"footer": "---\n\n🔧 Configure Renovate in [renovate.json](https://github.com/yacosta738/yacosta738.github.io/blob/main/renovate.json)",
+		"header": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard docs](https://docs.renovatebot.com/key-concepts/dashboard/) to learn more.",
+		"title": "🤖 Renovate Dependency Dashboard"
+	},
 	"dependencyDashboardApproval": false,
-	"dependencyDashboardAutoclose": true,
-	"dependencyDashboardFooter": "---\n\n🔧 Configure Renovate in [renovate.json](https://github.com/yacosta738/yacosta738.github.io/blob/main/renovate.json)",
-	"dependencyDashboardHeader": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard docs](https://docs.renovatebot.com/key-concepts/dashboard/) to learn more.",
-	"dependencyDashboardTitle": "🤖 Renovate Dependency Dashboard",
 	"description": "Renovate configuration for yacosta738.github.io monorepo",
 	"enabledManagers": ["npm", "github-actions", "dockerfile", "docker-compose"],
-	"extends": [
-		"config:recommended",
-		":dependencyDashboard",
-		":semanticCommits",
-		":separateMajorReleases",
-		":combinePatchMinorReleases",
-		":ignoreModulesAndTests",
-		":prHourlyLimit2",
-		":prConcurrentLimit10",
-		"group:monorepos",
-		"group:recommended",
-		"workarounds:all"
-	],
-	"ignoreDeps": [],
+	"extends": ["config:best-practices"],
 	"ignorePaths": [
 		"**/node_modules/**",
 		"**/bower_components/**",
@@ -38,223 +28,173 @@
 		"**/tests/**",
 		"**/__mocks__/**"
 	],
+	"ignoreTests": false,
 	"internalChecksFilter": "strict",
 	"labels": ["dependencies", "renovate"],
 	"lockFileMaintenance": {
+		"addLabels": ["lockfile", "automerge"],
 		"automerge": true,
-		"automergeType": "pr",
-		"commitMessageAction": "chore(deps):",
-		"commitMessageTopic": "lock file maintenance",
 		"enabled": true,
-		"platformAutomerge": true,
-		"schedule": ["before 7am on monday"]
+		"schedule": ["* * * * 1"]
 	},
 	"minimumReleaseAge": "3 days",
 	"packageRules": [
 		{
+			"addLabels": ["major-update"],
 			"automerge": false,
 			"commitMessagePrefix": "feat(deps)!:",
-			"description": "Major updates - require review",
-			"labels": ["dependencies", "major-update"],
+			"description": "Keep major updates manual; related packages can retain preset groups.",
 			"matchUpdateTypes": ["major"],
-			"reviewers": ["yacosta738"]
+			"prPriority": 0
 		},
 		{
 			"automerge": true,
-			"automergeType": "pr",
-			"description": "Security updates - auto-merge patch and minor",
-			"labels": ["dependencies", "security", "automerge"],
-			"matchDepTypes": ["dependencies"],
-			"matchPackageNames": ["*"],
-			"matchUpdateTypes": ["patch", "pin", "digest"],
-			"platformAutomerge": true,
-			"schedule": ["at any time"]
-		},
-		{
-			"automerge": true,
-			"automergeType": "pr",
-			"description": "Development dependencies - auto-merge non-major",
-			"labels": ["dependencies", "devDependencies", "automerge"],
-			"matchDepTypes": ["devDependencies"],
-			"matchUpdateTypes": ["patch", "minor"],
-			"platformAutomerge": true
-		},
-		{
-			"automerge": true,
-			"automergeType": "pr",
-			"description": "Group all non-major npm/yarn dependencies into one PR",
-			"excludePackageNames": [
-				"pnpm",
-				"/^astro/",
-				"/^@astrojs//",
-				"/^typescript/",
-				"/^@types//",
-				"/^ts-/",
-				"/^vitest/",
-				"/^@vitest//",
-				"/^playwright/",
-				"/^@playwright//",
-				"/^@testing-library//",
-				"/^@biomejs//",
-				"/^@cloudflare//",
-				"/^wrangler/",
-				"/^miniflare/",
-				"/^workerd/",
-				"/^hono/",
-				"/^@hono//",
-				"/^tailwindcss/",
-				"/^@tailwindcss//",
-				"/^tailwind-merge/",
-				"/^@notionhq//",
-				"/^notion-/",
-				"/^rehype-/",
-				"/^remark-/",
-				"/^unified/",
-				"/^vfile/",
-				"/^mdast-/",
-				"/^unist-/"
-			],
-			"groupName": "npm/yarn dependencies",
-			"groupSlug": "npm-yarn-all",
-			"labels": ["dependencies"],
+			"description": "Batch patch updates for npm/pnpm dependencies.",
+			"groupName": "npm/pnpm dependencies (patch)",
+			"groupSingleUpdates": true,
+			"groupSlug": "npm-patch",
+			"labels": ["dependencies", "renovate", "patch-update", "automerge"],
 			"matchManagers": ["npm"],
-			"matchUpdateTypes": ["minor", "patch"],
-			"minimumReleaseAge": "7 days",
-			"platformAutomerge": true
-		},
-		{
-			"automerge": true,
-			"description": "Astro monorepo - group all together",
-			"groupName": "Astro",
-			"labels": ["dependencies", "astro"],
-			"matchPackageNames": ["/^astro/", "/^@astrojs//"],
-			"matchUpdateTypes": ["minor", "patch"]
-		},
-		{
-			"automerge": true,
-			"description": "TypeScript and related tools",
-			"groupName": "TypeScript",
-			"labels": ["dependencies", "typescript"],
-			"matchPackageNames": ["/^typescript/", "/^@types//", "/^ts-/"],
-			"matchUpdateTypes": ["minor", "patch"]
-		},
-		{
-			"automerge": true,
-			"description": "Testing tools - Vitest, Playwright",
-			"groupName": "Testing tools",
-			"labels": ["dependencies", "testing"],
-			"matchPackageNames": [
-				"/^vitest/",
-				"/^@vitest//",
-				"/^playwright/",
-				"/^@playwright//",
-				"/^@testing-library//"
-			],
-			"matchUpdateTypes": ["minor", "patch"]
-		},
-		{
-			"automerge": true,
-			"description": "Biome linter/formatter",
-			"groupName": "Biome",
-			"labels": ["dependencies", "linting"],
-			"matchPackageNames": ["/^@biomejs//"],
-			"matchUpdateTypes": ["minor", "patch"]
-		},
-		{
-			"description": "Cloudflare Workers ecosystem",
-			"groupName": "Cloudflare Workers",
-			"labels": ["dependencies", "cloudflare"],
-			"matchPackageNames": [
-				"/^@cloudflare//",
-				"/^wrangler/",
-				"/^miniflare/",
-				"/^workerd/"
-			],
-			"matchUpdateTypes": ["minor", "patch"]
-		},
-		{
-			"automerge": true,
-			"description": "Hono framework and plugins",
-			"groupName": "Hono",
-			"labels": ["dependencies", "hono"],
-			"matchPackageNames": ["/^hono/", "/^@hono//"],
-			"matchUpdateTypes": ["minor", "patch"]
-		},
-		{
-			"automerge": true,
-			"description": "Tailwind CSS ecosystem",
-			"groupName": "Tailwind",
-			"labels": ["dependencies", "tailwind"],
-			"matchPackageNames": [
-				"/^tailwindcss/",
-				"/^@tailwindcss//",
-				"/^tailwind-merge/"
-			],
-			"matchUpdateTypes": ["minor", "patch"]
-		},
-		{
-			"automerge": true,
-			"description": "Notion and content pipeline",
-			"groupName": "Notion content",
-			"labels": ["dependencies", "notion"],
-			"matchPackageNames": [
-				"/^@notionhq//",
-				"/^notion-/",
-				"/^rehype-/",
-				"/^remark-/",
-				"/^unified/",
-				"/^vfile/",
-				"/^mdast-/",
-				"/^unist-/"
-			],
-			"matchUpdateTypes": ["minor", "patch"]
+			"matchUpdateTypes": ["patch"],
+			"prPriority": 5
 		},
 		{
 			"automerge": false,
-			"commitMessagePrefix": "ci(deps):",
-			"description": "GitHub Actions - monthly updates",
-			"groupName": "GitHub Actions",
-			"labels": ["dependencies", "github-actions"],
+			"description": "Batch minor updates for npm/pnpm dependencies.",
+			"groupName": "npm/pnpm dependencies (minor)",
+			"groupSingleUpdates": true,
+			"groupSlug": "npm-minor",
+			"labels": ["dependencies", "renovate", "minor-update"],
+			"matchManagers": ["npm"],
+			"matchUpdateTypes": ["minor"],
+			"prPriority": 3
+		},
+		{
+			"automerge": true,
+			"description": "Batch patch updates for GitHub Actions.",
+			"groupName": "GitHub Actions (patch)",
+			"groupSingleUpdates": true,
+			"groupSlug": "github-actions-patch",
+			"labels": [
+				"dependencies",
+				"renovate",
+				"patch-update",
+				"github-actions",
+				"automerge"
+			],
 			"matchManagers": ["github-actions"],
-			"schedule": ["before 7am on the first day of the month"]
+			"matchUpdateTypes": ["patch"],
+			"prPriority": 5
 		},
 		{
 			"automerge": false,
-			"description": "Pin Dockerfile base images",
-			"labels": ["dependencies", "docker"],
-			"matchManagers": ["dockerfile"],
-			"pinDigests": true
+			"description": "Batch minor updates for GitHub Actions.",
+			"groupName": "GitHub Actions (minor)",
+			"groupSingleUpdates": true,
+			"groupSlug": "github-actions-minor",
+			"labels": ["dependencies", "renovate", "minor-update", "github-actions"],
+			"matchManagers": ["github-actions"],
+			"matchUpdateTypes": ["minor"],
+			"prPriority": 3
+		},
+		{
+			"automerge": true,
+			"description": "Batch patch updates for Docker images.",
+			"groupName": "Docker images (patch)",
+			"groupSingleUpdates": true,
+			"groupSlug": "docker-patch",
+			"labels": [
+				"dependencies",
+				"renovate",
+				"patch-update",
+				"docker",
+				"automerge"
+			],
+			"matchManagers": ["dockerfile", "docker-compose"],
+			"matchUpdateTypes": ["patch"],
+			"prPriority": 5
 		},
 		{
 			"automerge": false,
-			"description": "pnpm package manager",
-			"labels": ["dependencies", "pnpm"],
+			"description": "Batch minor updates for Docker images.",
+			"groupName": "Docker images (minor)",
+			"groupSingleUpdates": true,
+			"groupSlug": "docker-minor",
+			"labels": ["dependencies", "renovate", "minor-update", "docker"],
+			"matchManagers": ["dockerfile", "docker-compose"],
+			"matchUpdateTypes": ["minor"],
+			"prPriority": 3
+		},
+		{
+			"addLabels": ["pnpm"],
+			"description": "Keep pnpm toolchain updates separate from application dependencies.",
+			"groupName": null,
+			"groupSingleUpdates": false,
+			"groupSlug": null,
 			"matchManagers": ["npm"],
 			"matchPackageNames": ["pnpm"],
-			"reviewers": ["yacosta738"]
+			"matchUpdateTypes": ["patch", "minor"]
+		},
+		{
+			"addLabels": ["github-actions"],
+			"automerge": false,
+			"description": "Batch GitHub Actions pin and digest changes for manual review.",
+			"groupName": "GitHub Actions pins and digests",
+			"groupSingleUpdates": true,
+			"groupSlug": "github-actions-pins-digests",
+			"matchManagers": ["github-actions"],
+			"matchUpdateTypes": ["pin", "pinDigest", "digest"]
+		},
+		{
+			"addLabels": ["docker"],
+			"automerge": false,
+			"description": "Batch Docker pin and digest changes for manual review.",
+			"groupName": "Docker pins and digests",
+			"groupSingleUpdates": true,
+			"groupSlug": "docker-pins-digests",
+			"matchManagers": ["dockerfile", "docker-compose"],
+			"matchUpdateTypes": ["pin", "pinDigest", "digest"]
+		},
+		{
+			"automerge": false,
+			"description": "Pre-1.0 patch updates may break compatibility; review them separately.",
+			"groupName": "Pre-1.0 patches",
+			"groupSingleUpdates": true,
+			"groupSlug": "pre-1-patches",
+			"labels": ["dependencies", "renovate", "patch-update", "pre-1.0"],
+			"matchCurrentVersion": "/^0\\./",
+			"matchUpdateTypes": ["patch"],
+			"rebaseWhen": "conflicted"
+		},
+		{
+			"description": "Keep manual-review branches from rebasing solely because main advanced.",
+			"matchUpdateTypes": ["major", "minor", "pin", "pinDigest", "digest"],
+			"rebaseWhen": "conflicted"
 		}
 	],
-	"platformAutomerge": true,
-	"prConcurrentLimit": 6,
-	"prCreation": "not-pending",
+	"platformAutomerge": false,
+	"prConcurrentLimit": 4,
+	"prCreation": "immediate",
 	"prHourlyLimit": 2,
 	"rangeStrategy": "bump",
-	"rebaseWhen": "behind-base-branch",
+	"rebaseWhen": "auto",
 	"reviewers": ["yacosta738"],
-	"reviewersFromCodeOwners": true,
-	"schedule": [
-		"after 6pm every weekday",
-		"before 7am every weekday",
-		"every weekend"
-	],
+	"reviewersFromCodeOwners": false,
+	"schedule": ["* * * * 1"],
 	"semanticCommits": "enabled",
 	"separateMajorMinor": true,
-	"separateMinorPatch": false,
+	"separateMinorPatch": true,
 	"separateMultipleMajor": true,
 	"timezone": "Europe/Madrid",
+	"updateNotScheduled": true,
 	"vulnerabilityAlerts": {
 		"automerge": false,
-		"labels": ["security", "vulnerability"],
-		"schedule": ["at any time"]
+		"enabled": true,
+		"groupName": null,
+		"groupSlug": null,
+		"labels": ["dependencies", "renovate", "security", "vulnerability"],
+		"minimumReleaseAge": null,
+		"prPriority": 10,
+		"schedule": []
 	}
 }

@@ -1,5 +1,5 @@
 # Stage 1: Build the Astro application
-FROM node:22.23.3-slim@sha256:43ac6c60b8f89723f746e8a92ce91abd5017e627ce1ddfe4238355d3a30b772c AS builder
+FROM node:22.23.5-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS builder
 
 # Set the working directory
 WORKDIR /app
@@ -26,7 +26,7 @@ COPY . .
 RUN pnpm build
 
 # Stage 2: Serve the static files with Caddy
-FROM caddy:2.11.4-alpine@sha256:6aeddd44c3078b0f9a35206472a11420648a79c184603ef95957d0a20044cb2b
+FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 
 # Set the working directory
 WORKDIR /srv
@@ -40,5 +40,4 @@ COPY --from=builder /app/dist .
 EXPOSE 80
 
 # Health check to detect if Caddy is unresponsive
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
