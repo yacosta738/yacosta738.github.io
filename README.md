@@ -1,29 +1,25 @@
 # Welcome to my personal monorepo portfolio made with [Astro](https://astro.build)
 
-![Deploy Portfolio](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/deploy-portfolio.yml?label=deploy%20portfolio)
-![Deploy API](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/deploy-api.yml?label=deploy%20api)
-[![CI Pipeline](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/ci.yml)
-![CI Reliability](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/ci.yml?label=ci%20reliability)
-[![Playwright E2E Tests](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/playwright.yml/badge.svg)](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/playwright.yml)
-![E2E Reliability](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/playwright.yml?label=e2e%20reliability)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=yacosta738_yacosta738.github.io&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=yacosta738_yacosta738.github.io)
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=yacosta738_yacosta738.github.io&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=yacosta738_yacosta738.github.io)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=yacosta738_yacosta738.github.io&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=yacosta738_yacosta738.github.io)
-[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=yacosta738_yacosta738.github.io&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=yacosta738_yacosta738.github.io)
-[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=yacosta738_yacosta738.github.io&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=yacosta738_yacosta738.github.io)
-[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=yacosta738_yacosta738.github.io&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=yacosta738_yacosta738.github.io)
-[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=yacosta738_yacosta738.github.io&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=yacosta738_yacosta738.github.io)
-[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=yacosta738_yacosta738.github.io&metric=bugs)](https://sonarcloud.io/summary/new_code?id=yacosta738_yacosta738.github.io)
-![Website](https://img.shields.io/website?url=https%3A%2F%2Fwww.yunielacosta.com%2F)
-![GitHub repo size](https://img.shields.io/github/repo-size/yacosta738/yacosta738.github.io)
+[![Portfolio deployment](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/deploy-portfolio.yml?label=portfolio%20deploy&style=flat-square)](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/deploy-portfolio.yml)
+[![API deployment](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/deploy-api.yml?label=api%20deploy&style=flat-square)](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/deploy-api.yml)
+[![CI pipeline](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/ci.yml?label=CI&style=flat-square)](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/ci.yml)
+[![Playwright E2E tests (manual)](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/playwright.yml?label=E2E%20manual&style=flat-square)](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/playwright.yml)
+![Website status](https://img.shields.io/website?url=https%3A%2F%2Fwww.yunielacosta.com%2F&style=flat-square)
 
-[![Quality gate](https://sonarcloud.io/api/project_badges/quality_gate?project=yacosta738_yacosta738.github.io)](https://sonarcloud.io/summary/new_code?id=yacosta738_yacosta738.github.io)
+## Technologies
+
+[![Astro](https://img.shields.io/badge/Astro-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Hono](https://img.shields.io/badge/Hono-E36002?style=for-the-badge&logo=hono&logoColor=white)](https://hono.dev/)
+[![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://www.cloudflare.com/)
+[![pnpm](https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white)](https://pnpm.io/)
 
 [![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/yacosta738/yacosta738.github.io)
 [![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/github/yacosta738/yacosta738.github.io)
 [![Open in Codeflow](https://developer.stackblitz.com/img/open_in_codeflow.svg)](https://pr.new/github.com/yacosta738/yacosta738.github.io)
 
-![yap-readme.png](docs%2Fimages%2Fyap-readme.png)
+![Screenshot of Yuniel Acosta's personal portfolio homepage](docs/images/yap-readme.png)
 Welcome to my little corner of the internet! This is where I store all my achievements and
 experiences after becoming a developer. From the first line of code I wrote to my most recent
 projects, this portfolio serves as a record of my journey in this field.
