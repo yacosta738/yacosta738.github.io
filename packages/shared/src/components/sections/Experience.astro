@@ -263,32 +263,27 @@ const sortedCompanies: GroupedCompany[] = Object.values(groupedWork)
 
 .tab-button[aria-selected="true"] {
 	color: var(--green);
+	border-left-color: var(--green);
 }
 
 /* Light mode overrides: ensure WCAG AA contrast when not using .dark */
-html:not(.dark) .tab-button {
+:global(html:not(.dark)) .tab-button {
 	color: #1e293b; /* slate-800 - 8.5:1 contrast ratio on white */
 	border-left-color: #cbd5e1; /* visible border */
 	background-color: transparent;
 }
 
-html:not(.dark) .tab-button:hover,
-html:not(.dark) .tab-button:focus {
+:global(html:not(.dark)) .tab-button:hover,
+:global(html:not(.dark)) .tab-button:focus {
 	background-color: rgba(4, 120, 87, 0.08); /* subtle emerald tint on hover */
 	color: #047857; /* emerald-700 - 5.5:1 contrast ratio */
 	outline: none;
 }
 
-html:not(.dark) .tab-button[aria-selected="true"] {
+:global(html:not(.dark)) .tab-button[aria-selected="true"] {
 	color: #047857; /* emerald-700 - WCAG AA compliant */
 	background-color: rgba(4, 120, 87, 0.1);
 	border-left-color: #047857;
-	font-weight: 600;
-}
-
-/* Light mode highlight color */
-html:not(.dark) .highlight {
-	background: #047857; /* emerald-700 for visibility */
 }
 
 .highlight {
@@ -303,6 +298,11 @@ html:not(.dark) .highlight {
 	transform: translateY(0px);
 	transition: transform 0.28s ease;
 	transition-delay: 0s;
+}
+
+/* Light mode highlight color */
+:global(html:not(.dark)) .highlight {
+	background: #047857; /* emerald-700 for visibility */
 }
 
 /* Tab Panels */
@@ -342,6 +342,14 @@ html:not(.dark) .highlight {
 		border-left: 0;
 		border-bottom: 2px solid var(--lightest-navy);
 		text-align: center;
+	}
+
+	.tab-button[aria-selected="true"] {
+		border-bottom-color: var(--green);
+	}
+
+	:global(html:not(.dark)) .tab-button[aria-selected="true"] {
+		border-bottom-color: #047857;
 	}
 
 	.tab-button:first-of-type {
@@ -408,8 +416,12 @@ class ElegantJobs extends HTMLElement {
 
 		if (this.tabs.length === 0) return;
 
-		// Set initial active state without replaying panel animation on first load
-		this.setActiveTab(0, false);
+		const selectedTabIndex = this.tabs.findIndex(
+			(tab) => tab.getAttribute("aria-selected") === "true",
+		);
+		this.activeTabId = selectedTabIndex >= 0 ? selectedTabIndex : 0;
+		this.tabFocus = this.activeTabId;
+		this.updateHighlight();
 
 		// Add click event listeners
 		this.tabs.forEach((tab, index) => {
@@ -445,14 +457,18 @@ class ElegantJobs extends HTMLElement {
 		// If on mobile (horizontal tabs) ensure the active tab is visible
 		try {
 			const isMobile = window.innerWidth <= 600;
-			if (isMobile) {
+			if (isMobile && animate) {
 				const activeTabEl = this.tabs[index] as HTMLElement | undefined;
 				if (activeTabEl && typeof activeTabEl.scrollIntoView === "function") {
-					activeTabEl.scrollIntoView({
+					const scrollOptions: ScrollIntoViewOptions & {
+						container: "nearest";
+					} = {
 						behavior: "smooth",
 						inline: "center",
 						block: "nearest",
-					});
+						container: "nearest",
+					};
+					activeTabEl.scrollIntoView(scrollOptions);
 				}
 			}
 		} catch (err) {

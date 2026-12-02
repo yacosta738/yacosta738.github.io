@@ -38,13 +38,14 @@ describe("site.consts", () => {
 	});
 
 	it("SITE_DESCRIPTION.en has a meaningful default", async () => {
+		vi.stubEnv("SITE_DESCRIPTION_EN", "");
 		const mod = await import("./site.consts");
-		expect(mod.SITE_DESCRIPTION.en).toContain("Yuniel Acosta");
+		expect(mod.SITE_DESCRIPTION.en).toContain("Kafka pipelines");
 	});
 
 	it("SITE_DESCRIPTION.es is in Spanish", async () => {
 		const mod = await import("./site.consts");
-		expect(mod.SITE_DESCRIPTION.es).toContain("Portafolio de Yuniel Acosta");
+		expect(mod.SITE_DESCRIPTION.es).toContain("Diseño servicios backend");
 	});
 
 	it("exports X_ACCOUNT", async () => {

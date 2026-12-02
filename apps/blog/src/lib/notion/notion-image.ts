@@ -66,12 +66,23 @@ const deriveImagePaths = (
 	saveDir: string,
 ): { localPath: string; publicPath: string } | null => {
 	try {
-		const parsed = new URL(decodeHtmlEntities(url));
-		if (!NOTION_S3_HOST_RE.test(parsed.hostname)) {
+		const decodedUrl = decodeHtmlEntities(url);
+		const parsed = new URL(decodedUrl);
+		if (
+			parsed.protocol !== "https:" ||
+			!NOTION_S3_HOST_RE.test(parsed.hostname)
+		) {
 			return null;
 		}
-		const segments = parsed.pathname.split("/").filter(Boolean);
+		const rawPath = decodedUrl
+			.replace(/^https:\/\/[^/?#]+/i, "")
+			.split(/[?#]/, 1)[0];
+		const segments = rawPath.split("/").filter(Boolean);
+		const decodedSegments = segments.map(decodeURIComponent);
 		if (segments.length < 3) {
+			return null;
+		}
+		if (!decodedSegments.every(isSafePathSegment)) {
 			return null;
 		}
 		const parentId = segments.at(-3);

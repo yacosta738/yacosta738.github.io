@@ -52,7 +52,6 @@ const paths = await getLocalePathsEnhanced(Astro.url);
 					id="js-link"
 					href={Astro.url.href}
 					class="text-emerald-700 dark:text-[#34d399] hover:text-emerald-800 dark:hover:text-emerald-300 underline-offset-2 hover:underline font-semibold transition-colors duration-200"
-					aria-label="Cambiar idioma"
 				>
 					<span id="js-linkText">Cambiar idioma</span>
 				</a>
@@ -89,7 +88,7 @@ function initLanguageSuggest() {
 		if (translations[baseLang]) {
 			return translations[baseLang];
 		}
-		return translations[currentLocale] || translations["en"];
+		return translations[currentLocale] || translations.en;
 	}
 
 	const t = getTranslation();
@@ -97,7 +96,7 @@ function initLanguageSuggest() {
 	// Set UI texts
 	const suggestionText = document.getElementById("js-suggestionText");
 	if (suggestionText) {
-		suggestionText.innerText = t.suggestion + ": ";
+		suggestionText.innerText = `${t.suggestion}: `;
 	}
 
 	// Function to show suggestion

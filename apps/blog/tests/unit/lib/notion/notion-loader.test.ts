@@ -297,9 +297,9 @@ describe("createCachedNotionLoader", () => {
 			"expired-cover-cache.json",
 			pathToFileURL(`${tempDir}/`),
 		);
-		vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-			new Response(null, { status: 403 }),
-		);
+		const fetchSpy = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValueOnce(new Response(null, { status: 403 }));
 
 		await writeFile(
 			cacheUrl,
@@ -352,6 +352,7 @@ describe("createCachedNotionLoader", () => {
 		expect(logger.warn).toHaveBeenCalledWith(
 			expect.stringContaining("Cover image expired"),
 		);
+		expect(fetchSpy).toHaveBeenCalledOnce();
 
 		await rm(tempDir, { recursive: true, force: true });
 	});
@@ -366,9 +367,9 @@ describe("createCachedNotionLoader", () => {
 			"expired-cover-with-inline-s3-cache.json",
 			pathToFileURL(`${tempDir}/`),
 		);
-		vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-			new Response(null, { status: 403 }),
-		);
+		const fetchSpy = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValue(new Response(null, { status: 403 }));
 
 		await writeFile(
 			cacheUrl,
@@ -413,6 +414,8 @@ describe("createCachedNotionLoader", () => {
 		await expect(loader.load(context)).rejects.toThrow(
 			FatalNotionValidationError,
 		);
+		expect(fetchSpy).toHaveBeenCalledTimes(2);
+		expect(fetchSpy).toHaveBeenCalledTimes(2);
 
 		await rm(tempDir, { recursive: true, force: true });
 	});

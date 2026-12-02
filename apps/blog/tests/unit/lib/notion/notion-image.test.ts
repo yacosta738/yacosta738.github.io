@@ -20,6 +20,8 @@ const SPOOFED_S3_URL =
 	"https://prod-files-secure.s3.evil.com/aaaa-bbbb/cccc-dddd/image.png?X-Amz-Algorithm=test";
 const TRAVERSAL_S3_URL =
 	"https://prod-files-secure.s3.us-west-2.amazonaws.com/../../etc/passwd/cccc-dddd/image.png?X-Amz-Algorithm=test";
+const ENCODED_TRAVERSAL_S3_URL =
+	"https://prod-files-secure.s3.us-west-2.amazonaws.com/%2e%2e/%2e%2e/etc/passwd/cccc-dddd/image.png?X-Amz-Algorithm=test";
 
 const EXTERNAL_URL = "https://media.licdn.com/dms/image/example.png";
 
@@ -64,8 +66,22 @@ describe("downloadNotionImage", () => {
 	});
 
 	it("returns original URL when path segments are unsafe", async () => {
+		const fetchSpy = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValueOnce(new Response(null, { status: 403 }));
 		const result = await downloadNotionImage(TRAVERSAL_S3_URL, tempDir);
 		expect(result).toBe(TRAVERSAL_S3_URL);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it("returns original URL when URL-encoded path segments are unsafe", async () => {
+		const fetchSpy = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValue(new Response(null, { status: 403 }));
+		const result = await downloadNotionImage(ENCODED_TRAVERSAL_S3_URL, tempDir);
+
+		expect(result).toBe(ENCODED_TRAVERSAL_S3_URL);
+		expect(fetchSpy).not.toHaveBeenCalled();
 	});
 
 	it("downloads S3 image and returns public path", async () => {

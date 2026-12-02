@@ -110,6 +110,27 @@ test.describe("Contact Form", () => {
 		expect(nameValid || emailValid || messageValid).toBe(false);
 	});
 
+	test("handles submission while the lazy contact module loads", async ({
+		page,
+	}) => {
+		await page.route("**/*", async (route) => {
+			if (route.request().url().includes("contact-form")) {
+				await new Promise((resolve) => setTimeout(resolve, 750));
+			}
+			await route.continue();
+		});
+		const moduleRequest = page.waitForRequest((request) =>
+			request.url().includes("contact-form"),
+		);
+
+		await gotoContactSection(page);
+		await expect(page.locator(selectors.contact.form)).toBeVisible();
+		await page.locator(selectors.contact.submit).click();
+		await moduleRequest;
+
+		await expect(page.locator("#name-error")).toHaveText(/required/i);
+	});
+
 	test("should validate email format", async ({ page }) => {
 		await gotoContactSection(page);
 
@@ -290,5 +311,54 @@ test.describe("Contact Form", () => {
 
 		// Assert expected behavior: button is enabled after submission completes
 		expect(isEnabledAfterSubmit).toBe(true);
+	});
+
+	test("reinitializes the form and disposes typed text after Astro navigation", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 393, height: 852 });
+		await page.goto("/");
+		await page.getByRole("link", { name: "View the Archive" }).click();
+		await expect(page).toHaveURL(/\/projects\/$/);
+		await expect(
+			page.getByRole("heading", { name: "All Projects" }),
+		).toBeVisible();
+
+		await page.getByRole("button", { name: "Open menu" }).click();
+		const mobileDrawer = page.locator("#mobile-drawer");
+		await expect(mobileDrawer).toBeVisible();
+		await mobileDrawer
+			.getByRole("link", { name: "Contact", exact: true })
+			.click();
+		await expect(page).toHaveURL(/\/#contact$/);
+		await expect(page.locator(selectors.contact.form)).toBeVisible();
+
+		await page.locator(selectors.contact.submit).click();
+		await expect(page.locator("#name-error")).toHaveText(/required/i);
+		const navigationState = await page.evaluate(() => {
+			const nameError =
+				document.querySelector("#name-error")?.textContent ?? "";
+			const instances = (
+				window as Window & { typedTextInstances?: Map<Element, unknown> }
+			).typedTextInstances;
+			const typedTextState = instances
+				? {
+						total: instances.size,
+						connected: [...instances.keys()].filter(
+							(element) => element.isConnected,
+						).length,
+					}
+				: { total: 0, connected: 0 };
+
+			return {
+				nameError,
+				typedTextState,
+			};
+		});
+
+		expect.soft(navigationState.typedTextState.connected).toBeGreaterThan(0);
+		expect
+			.soft(navigationState.typedTextState.total)
+			.toBe(navigationState.typedTextState.connected);
 	});
 });

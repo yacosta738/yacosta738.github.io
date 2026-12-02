@@ -22,6 +22,8 @@ import { resolveSiteUrl } from "../../packages/shared/src/utils/resolveSiteUrl.t
 export default defineConfig({
 	site: resolveSiteUrl(),
 	output: "static",
+	// Keep Astro's default `auto` stylesheet inlining. An isolated `always` build
+	// increased the cached `ClientRouter` navigation payload.
 
 	// Disable dev toolbar during E2E tests to prevent UI interference
 	devToolbar: {
@@ -143,9 +145,8 @@ export default defineConfig({
 			},
 		}),
 		(await import("astro-compress")).default({
-			// NOTE: keep CSS post-processing off here.
-			// In production builds we observed broken scoped styles with additional
-			// CSS optimization/inlining passes. Keep this conservative for stability.
+			// Keep CSS post-processing disabled; earlier CSS optimization passes broke
+			// scoped styles. Astro's build-level stylesheet inlining is tested separately.
 			CSS: false,
 			HTML: {
 				"html-minifier-terser": {

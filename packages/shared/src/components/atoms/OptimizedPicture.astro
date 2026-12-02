@@ -12,20 +12,26 @@ type Props = (LocalImageProps | RemoteImageProps) & {
 	fallbackFormat?: ImageOutputFormat;
 	pictureAttributes?: HTMLAttributes<"picture">;
 	class?: string | null;
+	widths?: number[];
+	sizes?: string;
 };
 
 const {
 	formats = ["avif", "webp"],
 	fallbackFormat = "webp",
 	loading = "lazy",
-	fetchpriority = "auto",
+	fetchpriority,
 	class: className = "mx-auto w-full max-w-full rounded-lg",
 	decoding = "async",
+	widths,
+	sizes,
 	...props
 } = Astro.props;
 
 const { src, alt, width, height } = props;
 const isTest = import.meta.env.MODE === "test";
+const priorityProps =
+	fetchpriority && fetchpriority !== "auto" ? { fetchpriority } : {};
 ---
 
 {isTest ? (
@@ -34,18 +40,20 @@ const isTest = import.meta.env.MODE === "test";
 		alt={alt ?? ""}
 		width={width}
 		height={height}
+		{...priorityProps}
 		loading={loading}
-		fetchpriority={fetchpriority}
 		decoding={decoding}
 		class={className}
 	/>
 ) : (
 	<Picture
 		{...props}
+		{...priorityProps}
 		formats={formats}
 		fallbackFormat={fallbackFormat}
+		widths={widths}
+		sizes={sizes}
 		loading={loading}
-		fetchpriority={fetchpriority}
 		class={className}
 		decoding={decoding}
 		inferSize

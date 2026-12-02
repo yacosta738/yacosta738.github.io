@@ -74,6 +74,19 @@ describe("ContactService", () => {
 			expect(result).toEqual({ success: true, message: "Sent!" });
 		});
 
+		it("passes the caller abort signal to the API client", async () => {
+			const requestController = new AbortController();
+			mockPost.mockResolvedValueOnce({ success: true, message: "Sent!" });
+
+			await service.submitContact(validData, requestController.signal);
+
+			expect(mockPost).toHaveBeenCalledWith(
+				"/api/contact",
+				validData,
+				requestController.signal,
+			);
+		});
+
 		it("uses default success message when API returns none", async () => {
 			mockPost.mockResolvedValueOnce({
 				success: true,

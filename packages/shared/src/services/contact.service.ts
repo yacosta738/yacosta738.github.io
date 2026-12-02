@@ -25,22 +25,35 @@ export class ContactService {
 	/**
 	 * Submit a contact form
 	 */
-	async submitContact(data: ContactFormData): Promise<ContactResponse> {
+	async submitContact(
+		data: ContactFormData,
+		signal?: AbortSignal,
+	): Promise<ContactResponse> {
 		try {
 			// Validate required fields
 			this.validateContactData(data);
 
 			// Submit to API
-			const response = await apiClient.post<ContactResponse>(
-				API_CONFIG.endpoints.contact,
-				data,
-			);
+			const response = signal
+				? await apiClient.post<ContactResponse>(
+						API_CONFIG.endpoints.contact,
+						data,
+						signal,
+					)
+				: await apiClient.post<ContactResponse>(
+						API_CONFIG.endpoints.contact,
+						data,
+					);
 
 			return {
 				success: response.success,
 				message: response.message || "Message sent successfully",
 			};
 		} catch (error) {
+			if (signal?.aborted) {
+				return { success: false, message: "Request aborted" };
+			}
+
 			console.error("Contact service error:", error);
 
 			if (error instanceof ApiClientError) {

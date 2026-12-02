@@ -77,6 +77,8 @@ export const main: {
 			"I think that success depends on communication and focus on the goal. I would like to work with you on your project.",
 		"contact.send_button": "Send Message",
 		"contact.sending": "Sending",
+		"contact.form.load.error":
+			"The contact form could not load. Reload the page to try again.",
 		allProjects: "All Projects",
 		"table.year": "Year",
 		"table.title": "Title",
@@ -170,6 +172,8 @@ export const main: {
 			"Creo que el éxito depende de la comunicación y el enfoque en el objetivo. Me gustaría trabajar contigo en tu proyecto.",
 		"contact.send_button": "Enviar Mensaje",
 		"contact.sending": "Enviando",
+		"contact.form.load.error":
+			"No se pudo cargar el formulario de contacto. Recarga la página para volver a intentarlo.",
 		allProjects: "Todos los Proyectos",
 		"table.year": "Año",
 		"table.title": "Título",
@@ -184,8 +188,8 @@ export const main: {
 		"post.reading.time.aria": "Tiempo de lectura estimado: {time}",
 
 		// ObfuscateEmail component translations
-		"copy.email.address": "Copy email address",
-		"email.copied": "Email copied!",
+		"copy.email.address": "Copiar dirección de correo electrónico",
+		"email.copied": "¡Correo electrónico copiado!",
 		"load.more": "Cargar más",
 		"menu.open": "Abrir menú",
 		"menu.openOrClose": "Abrir o cerrar menú",
