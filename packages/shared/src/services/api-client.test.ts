@@ -153,6 +153,44 @@ describe("ApiClient", () => {
 			await assertion;
 		});
 
+		it("rejects a caller-aborted POST and forwards abort to fetch", async () => {
+			const requestController = new AbortController();
+			const requestAborted = vi.fn();
+			mockFetch.mockImplementationOnce(
+				(_url: string, options: { signal: AbortSignal }) =>
+					new Promise((_resolve, reject) => {
+						const rejectOnAbort = () => {
+							requestAborted();
+							reject(
+								new DOMException("The operation was aborted", "AbortError"),
+							);
+						};
+						if (options.signal.aborted) {
+							rejectOnAbort();
+							return;
+						}
+						options.signal.addEventListener("abort", rejectOnAbort, {
+							once: true,
+						});
+					}),
+			);
+
+			const request = client.post(
+				"/api/contact",
+				{ name: "Test" },
+				requestController.signal,
+			);
+			const requestAssertion = expectApiClientError(
+				() => request,
+				"Request aborted",
+				0,
+			);
+			requestController.abort();
+			await requestAssertion;
+
+			expect(requestAborted).toHaveBeenCalledOnce();
+		});
+
 		it("wraps generic Error with status 0", async () => {
 			mockFetch.mockRejectedValueOnce(new Error("Network failure"));
 

@@ -82,6 +82,8 @@ if (typeof TypedText === "undefined") {
 			this.element = element;
 			this.contentEl = element.querySelector(".typed-content");
 			this.cursorEl = element.querySelector(".typed-cursor");
+			this.timers = new Map();
+			this.destroyed = false;
 
 			if (!this.contentEl) return;
 
@@ -90,8 +92,8 @@ if (typeof TypedText === "undefined") {
 			this.texts = element.dataset.texts
 				? JSON.parse(element.dataset.texts)
 				: [];
-			this.speed = Number.parseInt(element.dataset.speed) || 80;
-			this.delay = Number.parseInt(element.dataset.delay) || 1000;
+			this.speed = Number.parseInt(element.dataset.speed, 10) || 80;
+			this.delay = Number.parseInt(element.dataset.delay, 10) || 1000;
 			this.loop = element.dataset.loop === "true";
 			this.showCursor = element.dataset.cursor === "true";
 
@@ -111,13 +113,13 @@ if (typeof TypedText === "undefined") {
 		showFinalState() {
 			const allTexts = this.texts.length > 0 ? this.texts : [this.text];
 			this.contentEl.textContent = allTexts.join(" • ");
-			if (this.cursorEl) this.cursorEl.style.display = "none";
+			this.cursorEl?.classList.remove("typed-cursor--visible");
 		}
 
 		setupObserver() {
 			this.observer = new IntersectionObserver(
 				(entries) => {
-					if (entries[0].isIntersecting && !this.isTyping) {
+					if (entries[0].isIntersecting && !this.isTyping && !this.destroyed) {
 						this.startTyping();
 						if (!this.loop) this.observer.disconnect();
 					}
@@ -129,64 +131,92 @@ if (typeof TypedText === "undefined") {
 		}
 
 		async startTyping() {
-			if (this.isTyping) return;
+			if (this.isTyping || this.destroyed) return;
 			this.isTyping = true;
 
 			this.contentEl.textContent = "";
 			if (this.cursorEl && this.showCursor) {
-				this.cursorEl.style.display = "inline-block";
+				this.cursorEl.classList.add("typed-cursor--visible");
 			}
 
 			await this.sleep(this.delay);
+			if (this.destroyed) return;
 
 			const textsToType = this.texts.length > 0 ? this.texts : [this.text];
 
 			do {
 				for (let i = 0; i < textsToType.length; i++) {
+					if (this.destroyed) return;
 					const currentText = textsToType[i];
 					if (!currentText) continue;
 
 					await this.typeText(currentText);
+					if (this.destroyed) return;
 
 					if (i < textsToType.length - 1 || this.loop) {
 						await this.sleep(2000);
+						if (this.destroyed) return;
 						if (this.loop || i < textsToType.length - 1) {
 							await this.deleteText(currentText);
+							if (this.destroyed) return;
 							await this.sleep(500);
+							if (this.destroyed) return;
 						}
 					}
 				}
-			} while (this.loop);
+			} while (this.loop && !this.destroyed);
 
-			if (this.cursorEl && !this.loop) {
+			if (this.cursorEl && !this.loop && !this.destroyed) {
 				await this.sleep(1000);
-				this.cursorEl.style.display = "none";
+				if (!this.destroyed) {
+					this.cursorEl.classList.remove("typed-cursor--visible");
+				}
 			}
 
 			this.isTyping = false;
 		}
 
 		async typeText(text) {
-			for (let i = 0; i <= text.length; i++) {
+			for (let i = 0; i <= text.length && !this.destroyed; i++) {
 				this.contentEl.textContent = text.substring(0, i);
 				if (i < text.length) await this.sleep(this.speed);
 			}
 		}
 
 		async deleteText(text) {
-			for (let i = text.length; i >= 0; i--) {
+			for (let i = text.length; i >= 0 && !this.destroyed; i--) {
 				this.contentEl.textContent = text.substring(0, i);
 				if (i > 0) await this.sleep(this.speed / 2);
 			}
 		}
 
 		sleep(ms) {
-			return new Promise((resolve) => setTimeout(resolve, ms));
+			return new Promise((resolve) => {
+				if (this.destroyed) {
+					resolve();
+					return;
+				}
+
+				const timer = setTimeout(() => {
+					this.timers.delete(timer);
+					resolve();
+				}, ms);
+				this.timers.set(timer, resolve);
+			});
 		}
 
 		destroy() {
+			this.destroyed = true;
 			this.isTyping = false;
-			if (this.observer) this.observer.disconnect();
+			if (this.observer) {
+				this.observer.disconnect();
+				this.observer = null;
+			}
+			this.timers.forEach((resolve, timer) => {
+				clearTimeout(timer);
+				resolve();
+			});
+			this.timers.clear();
 		}
 	};
 }
@@ -205,8 +235,19 @@ function initializeTypedTexts() {
 	});
 }
 
-// Initialize when page loads or during view transitions
-document.addEventListener("astro:page-load", initializeTypedTexts);
+function destroyTypedTexts() {
+	window.typedTextInstances.forEach((instance, element) => {
+		instance.destroy();
+		window.typedTextInstances.delete(element);
+	});
+	window.typedTextInstances.clear();
+}
+
+if (!window.__typedTextLifecycleInstalled) {
+	window.__typedTextLifecycleInstalled = true;
+	document.addEventListener("astro:before-swap", destroyTypedTexts);
+	document.addEventListener("astro:page-load", initializeTypedTexts);
+}
 </script>
 
 <style>
@@ -231,6 +272,10 @@ document.addEventListener("astro:page-load", initializeTypedTexts);
 	margin-left: 2px;
 }
 
+.typed-cursor.typed-cursor--visible {
+	display: inline-block;
+}
+
 /* Cursor blinking animation */
 @keyframes cursor-blink {
 	0%,
@@ -243,30 +288,14 @@ document.addEventListener("astro:page-load", initializeTypedTexts);
 	}
 }
 
-/* Progressive enhancement: ensure content is visible without JS */
-.no-js .typed-content {
-	display: inline !important;
-}
-
-.no-js .typed-cursor {
-	display: none !important;
-}
-
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
 	.typed-cursor {
-		animation: none !important;
-		display: none !important;
+		animation: none;
 	}
-}
 
-/* Print styles */
-@media print {
-	.typed-content {
-		display: inline !important;
-	}
-	.typed-cursor {
-		display: none !important;
+	.typed-cursor.typed-cursor--visible {
+		display: none;
 	}
 }
 </style>

@@ -20,7 +20,6 @@ interface Props {
 	url?: string;
 	lang: Lang;
 	loading?: "lazy" | "eager";
-	fetchpriority?: "auto" | "high" | "low";
 	containImage?: boolean;
 }
 
@@ -30,10 +29,12 @@ const {
 	url,
 	lang,
 	loading = "lazy",
-	fetchpriority = "auto",
 	containImage = false,
 } = Astro.props as Props;
 const t = useTranslations(lang);
+const projectImageWidths = [320, 480, 640, 768, 960, 1200];
+const projectImageSizes =
+	"(max-width: 700px) calc(100vw - 50px), (max-width: 768px) calc(100vw - 100px), (max-width: 900px) calc((100vw - 100px) * 0.5833), (max-width: 1000px) calc((100vw - 160px) * 0.5833), (max-width: 1200px) 490px, 575px";
 
 const translated = (
 	key: string,
@@ -60,7 +61,8 @@ const translated = (
 				width={1200}
 				height={800}
 				loading={loading}
-				fetchpriority={fetchpriority}
+				widths={projectImageWidths}
+				sizes={projectImageSizes}
 				inferSize
 			/>
 		) : (

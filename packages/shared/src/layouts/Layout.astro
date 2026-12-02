@@ -308,14 +308,8 @@ const localeTag = LOCALES[locale].lang || locale;
 		     resolves to Calibre/Inter). Preload removed to avoid loading ~16 KB
 		     of a font that never paints. -->
 
-		<!-- DNS prefetch and preconnect for Cloudflare optimization -->
+		<!-- DNS prefetch for Ahrefs Analytics -->
 		<link rel="dns-prefetch" href="https://analytics.ahrefs.com">
-		<link rel="preconnect" href="https://cloudflareinsights.com" crossorigin>
-
-		<!-- Preconnect for hCaptcha (critical for contact form performance) -->
-		<link rel="preconnect" href="https://js.hcaptcha.com" crossorigin>
-		<link rel="preconnect" href="https://api.hcaptcha.com" crossorigin>
-		<link rel="dns-prefetch" href="https://newassets.hcaptcha.com">
 
 		<!-- SEO: Canonical URL (clean, without query parameters) -->
 		<link rel="canonical" href={canonicalHref}>

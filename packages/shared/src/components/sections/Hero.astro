@@ -102,16 +102,9 @@ const passionItems =
 		<Typography
 			as="p"
 			variant="subtitle"
-			class="animate-fade-in-up animate-delay-300 animate-duration-slower text-3xl sm:text-3xl my-3 md:my-2 md:text-4xl lg:text-5xl text-balance font-display mb-8 leading-tight max-w-6xl"
+			class="text-3xl sm:text-3xl my-3 md:my-2 md:text-4xl lg:text-5xl text-balance font-display mb-8 leading-tight max-w-6xl"
 		>
-			<TypedText
-				text={t("hero.motto")}
-				speed={60}
-				delay={1000}
-				cursor={true}
-				cursorChar="|"
-				class="text-foreground-muted"
-			/>
+			<span class="text-foreground-muted">{t("hero.motto")}</span>
 		</Typography>
 
 		<!-- Professional Description -->
@@ -122,6 +115,7 @@ const passionItems =
 		>
 			{`${label} ${t("hero.passion")}`}
 
+			<span class="sr-only">{passionItems.join(" • ")}</span>
 			<TypedText
 				texts={passionItems}
 				speed={80}
@@ -130,6 +124,7 @@ const passionItems =
 				cursor={true}
 				cursorChar="|"
 				class="hero-typed-text font-bold"
+				aria-hidden="true"
 			/>
 		</Typography>
 

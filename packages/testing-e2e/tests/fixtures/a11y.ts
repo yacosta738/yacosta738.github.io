@@ -15,8 +15,9 @@ export async function auditRoute(
 	route: string,
 	theme?: "dark" | "light",
 ) {
+	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(route);
-	await page.waitForLoadState("networkidle");
+	await page.locator("main").waitFor({ state: "visible" });
 	if (theme) {
 		await page.addStyleTag({
 			content:

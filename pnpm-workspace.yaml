@@ -99,6 +99,11 @@ catalog:
 
 catalogMode: strict
 
+packageExtensions:
+  '@astrojs/astro2tsx@0.1.2':
+    dependencies:
+      '@emnapi/runtime': 1.11.3
+
 peerDependencyRules:
   allowedVersions:
     "@astrojs/check>typescript": "^6.0.0"

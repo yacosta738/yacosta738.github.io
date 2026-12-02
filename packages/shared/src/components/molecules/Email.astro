@@ -40,9 +40,14 @@ const obfuscatedEmail = email
 				type="button"
 				class="my-5 px-2.5 py-2 font-mono text-xs tracking-widest transition-transform duration-150 hover:-translate-y-1 focus:-translate-y-1 text-foreground-muted hover:text-foreground focus:text-foreground"
 				style="writing-mode: vertical-rl;"
-				aria-label={t("copy.email.address")}
+				aria-labelledby="side-email-copy-label side-email-address-value"
 				id="side-email-btn"
-			></button>
+			>
+				<span id="side-email-copy-label" class="sr-only">
+					{t("copy.email.address")}
+				</span>
+				<span id="side-email-address-value" data-email-text></span>
+			</button>
 			<div popover="manual" id="side-email-tooltip" role="tooltip">
 				{t("email.copied")}
 			</div>
@@ -149,9 +154,10 @@ class ObfuscateSideEmail extends HTMLElement {
 		const obfuscatedEmail = this.getAttribute("data-email") || "";
 		const decodedEmail = decodeBase64(obfuscatedEmail);
 		const originalEmail = decodedEmail.split("").reverse().join("");
+		const emailText = button.querySelector<HTMLElement>("[data-email-text]");
 
-		if (originalEmail) {
-			button.textContent = originalEmail;
+		if (originalEmail && emailText) {
+			emailText.textContent = originalEmail;
 		}
 
 		button.addEventListener("click", async () => {

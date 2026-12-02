@@ -958,7 +958,7 @@ a:focus {
 @keyframes moving-background {
 	0% {
 		opacity: 0;
-		transform: translateY(0);
+		transform: translate3d(var(--icon-x, 0px), var(--icon-y, 0px), 0);
 	}
 	15% {
 		opacity: 0.3;
@@ -971,13 +971,19 @@ a:focus {
 	}
 	100% {
 		opacity: 0;
-		transform: translateY(-100vh);
+		transform: translate3d(
+			var(--icon-x, 0px),
+			calc(var(--icon-y, 0px) - 100vh),
+			0
+		);
 	}
 }
 
-.animate-moving-background {
-	animation: moving-background 8s linear forwards;
-	opacity: 0.3; /* Ensure visibility during animation */
+@media (prefers-reduced-motion: no-preference) {
+	.animate-moving-background {
+		animation: moving-background 8s linear forwards;
+		opacity: 0.3; /* Ensure visibility during animation */
+	}
 }
 
 /* Numbered list for navigation */

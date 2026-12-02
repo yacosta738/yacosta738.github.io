@@ -29,93 +29,144 @@ const {
 </div>
 
 <script>
-import {
-	bottomUpLetters,
-	maskRevealUp,
-	microScaleFade,
-	observeAndAnimate,
-	springScaleIn,
-} from "../../utils/text-animations";
-
-// Animation effect mapping for cards
 const cardEffectMap = {
-	"spring-scale-in": springScaleIn,
-	"bottom-up-letters": bottomUpLetters,
-	"mask-reveal-up": maskRevealUp,
-	"micro-scale-fade": microScaleFade,
+	"spring-scale-in": {
+		duration: 360,
+		easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+		fromTransform: "scale(0.7)",
+	},
+	"bottom-up-letters": {
+		duration: 600,
+		easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+		fromTransform: "translateY(48px)",
+	},
+	"mask-reveal-up": {
+		duration: 800,
+		easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+		fromTransform: "translateY(24px)",
+	},
+	"micro-scale-fade": {
+		duration: 600,
+		easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+		fromTransform: "scale(0.96)",
+	},
 };
 
-// Initialize card animations when DOM is ready
-function initCardAnimations() {
-	const elements = document.querySelectorAll<HTMLElement>(
-		"[data-card-animation]",
-	);
-	const animationGroups = new Map<
-		string,
-		{ effect: keyof typeof cardEffectMap; delay: number }
-	>();
+let animationGeneration = 0;
+let visibilityObserver: IntersectionObserver | undefined;
+const boundElements = new Set<HTMLElement>();
+const activeAnimations = new Set<Animation>();
 
-	elements.forEach((element) => {
-		const effect = element.dataset.cardAnimation as keyof typeof cardEffectMap;
-		const delay = Number(element.dataset.animationDelay) || 0;
-		const animationFn = cardEffectMap[effect];
+function cleanupCardAnimations() {
+	animationGeneration++;
+	visibilityObserver?.disconnect();
+	visibilityObserver = undefined;
+	activeAnimations.forEach((animation) => {
+		animation.cancel();
+	});
+	activeAnimations.clear();
+	boundElements.forEach((element) => {
+		delete element.dataset.cardAnimationBound;
+	});
+	boundElements.clear();
+}
 
-		if (!animationFn) {
-			console.warn(`Unknown card animation effect: ${effect}`);
+function animateCard(element: HTMLElement, generation: number) {
+	if (generation !== animationGeneration || !element.isConnected) return;
+	const effect = element.dataset.cardAnimation as keyof typeof cardEffectMap;
+	const effectConfig = cardEffectMap[effect];
+	element.dataset.cardAnimationBound = "true";
+	boundElements.add(element);
+
+	if (!effectConfig) {
+		console.warn(`Unknown card animation effect: ${effect}`);
+		return;
+	}
+
+	const delay = Number(element.dataset.animationDelay) || 0;
+	Array.from(element.children).forEach((child) => {
+		if (
+			!(child instanceof HTMLElement) ||
+			typeof child.animate !== "function"
+		) {
 			return;
 		}
 
-		const groupKey = `${effect}:${delay}`;
-		if (!animationGroups.has(groupKey)) {
-			animationGroups.set(groupKey, { effect, delay });
-		}
-	});
-
-	animationGroups.forEach(({ effect, delay }) => {
-		const delayedAnimation = async (el: HTMLElement) => {
-			if (delay > 0) {
-				await new Promise((resolve) => setTimeout(resolve, delay));
-			}
-
-			// Card wrappers contain complex DOM; keep a lightweight reveal instead of
-			// calling the text-splitting animation helpers from cardEffectMap.
-			el.style.opacity = "0";
-			el.style.transform = "translateY(10px) scale(0.985)";
-
-			await new Promise((resolve) => setTimeout(resolve, 20));
-
-			el.style.transition =
-				"opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1)";
-			el.style.opacity = "1";
-			el.style.transform = "translateY(0) scale(1)";
-		};
-
-		observeAndAnimate(
-			`[data-card-animation="${effect}"][data-animation-delay="${delay}"]`,
-			delayedAnimation,
-			{ threshold: 0.1, rootMargin: "0px 0px -10% 0px" },
+		const animation = child.animate(
+			[
+				{ opacity: 0, transform: effectConfig.fromTransform },
+				{ opacity: 1, transform: "translateY(0) scale(1)" },
+			],
+			{
+				duration: effectConfig.duration,
+				delay,
+				easing: effectConfig.easing,
+				fill: "both",
+			},
 		);
+		activeAnimations.add(animation);
+		void animation.finished
+			.catch(() => {})
+			.finally(() => activeAnimations.delete(animation));
 	});
 }
 
-// Run on page load
-if (document.readyState === "loading") {
-	document.addEventListener("DOMContentLoaded", initCardAnimations);
-} else {
-	initCardAnimations();
+function scheduleCardAnimations() {
+	cleanupCardAnimations();
+	const generation = animationGeneration;
+	if (
+		window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+		typeof IntersectionObserver === "undefined"
+	) {
+		return;
+	}
+
+	const elements = Array.from(
+		document.querySelectorAll<HTMLElement>(
+			'[data-card-animation]:not([data-card-animation-bound="true"])',
+		),
+	);
+	if (elements.length === 0) return;
+	const targets = elements.flatMap((element) => {
+		const target = Array.from(element.children).find(
+			(child): child is HTMLElement => child instanceof HTMLElement,
+		);
+		return target ? [target] : [];
+	});
+	if (targets.length === 0) return;
+
+	const observer = new IntersectionObserver(
+		(entries) => {
+			entries.forEach((entry) => {
+				if (!entry.isIntersecting) return;
+				const target = entry.target as HTMLElement;
+				const element = target.parentElement;
+				observer.unobserve(target);
+				if (element) animateCard(element, generation);
+			});
+			if (
+				elements.every(
+					(element) => element.dataset.cardAnimationBound === "true",
+				)
+			) {
+				observer.disconnect();
+				if (visibilityObserver === observer) visibilityObserver = undefined;
+			}
+		},
+		{ rootMargin: "0px 0px -120px 0px" },
+	);
+	visibilityObserver = observer;
+	targets.forEach((target) => {
+		observer.observe(target);
+	});
 }
 
-// Re-run on view transitions (Astro)
-document.addEventListener("astro:page-load", initCardAnimations);
+document.addEventListener("astro:before-swap", cleanupCardAnimations);
+document.addEventListener("astro:page-load", scheduleCardAnimations);
 </script>
 
 <style>
 .animated-card {
 	display: contents;
-}
-
-/* Prevent flash of unstyled content */
-.animated-card:not(.animated-card--initialized) {
-	opacity: 0;
 }
 </style>

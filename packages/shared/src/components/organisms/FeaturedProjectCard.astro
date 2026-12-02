@@ -21,10 +21,9 @@ interface Props {
 	project: EnhancedProject;
 	isOdd: boolean;
 	lang: Lang;
-	isFirst?: boolean;
 }
 
-const { project, isOdd, lang, isFirst = false } = Astro.props as Props;
+const { project, isOdd, lang } = Astro.props as Props;
 const t = useTranslations(lang);
 
 const coverImage = (await findImage(
@@ -99,7 +98,6 @@ const projectUrl =
 			lang={lang}
 			containImage={project.name === "Profile Tailors"}
 			loading="lazy"
-			fetchpriority={isFirst ? "high" : "auto"}
 		/>
 	</div>
 </li>

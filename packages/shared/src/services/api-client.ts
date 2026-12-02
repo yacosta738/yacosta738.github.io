@@ -23,8 +23,15 @@ export class ApiClient {
 	async post<T = unknown>(
 		endpoint: string,
 		data: unknown,
+		requestSignal?: AbortSignal,
 	): Promise<ApiResponse<T>> {
 		const controller = new AbortController();
+		const abortRequest = () => controller.abort();
+		if (requestSignal?.aborted) {
+			abortRequest();
+		} else {
+			requestSignal?.addEventListener("abort", abortRequest, { once: true });
+		}
 		const timeoutId = setTimeout(() => controller.abort(), this.timeout);
 
 		try {
@@ -60,12 +67,17 @@ export class ApiClient {
 			// Handle fetch errors
 			if (error instanceof Error) {
 				if (error.name === "AbortError") {
+					if (requestSignal?.aborted) {
+						throw new ApiClientError("Request aborted", 0);
+					}
 					throw new ApiClientError("Request timeout", 408);
 				}
 				throw new ApiClientError(error.message, 0);
 			}
 
 			throw new ApiClientError("Unknown error occurred", 0);
+		} finally {
+			requestSignal?.removeEventListener("abort", abortRequest);
 		}
 	}
 

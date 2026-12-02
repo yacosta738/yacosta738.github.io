@@ -15,6 +15,10 @@ const techData = await getSkills({ icon: true });
 const techs: Skill[] = techData.filter(
 	(tech) => tech.icon !== undefined && tech.icon !== null,
 );
+
+const iconPool = Array.from(
+	new Map(techs.map((tech) => [tech.icon, tech])).values(),
+).slice(0, 12);
 ---
 
 <div
@@ -22,85 +26,289 @@ const techs: Skill[] = techData.filter(
 	aria-hidden="true"
 >
 	<div id="icons" class="relative h-full w-full">
-		{techs.map((tech) => (
-			<Icon
-				name={tech.icon}
-				class="absolute h-24 w-24 fill-current p-4 opacity-0 tech-icon"
-			/>
-		))}
+		<template id="technology-icon-template">
+			{iconPool.map((tech) => (
+				<Icon
+					name={tech.icon}
+					class="absolute left-0 top-0 h-24 w-24 fill-current p-4 opacity-0 tech-icon"
+				/>
+			))}
+		</template>
 	</div>
 </div>
 <script>
 (() => {
-	// Respect reduced motion preference - skip animation entirely
-	const prefersReducedMotion = window.matchMedia(
-		"(prefers-reduced-motion: reduce)",
-	).matches;
-	if (prefersReducedMotion) return;
+	type NetworkInformation = EventTarget & {
+		saveData?: boolean;
+		effectiveType?: string;
+	};
+	type IdleWindow = Window & {
+		requestIdleCallback?: (
+			callback: (deadline: {
+				didTimeout: boolean;
+				timeRemaining: () => number;
+			}) => void,
+			options?: { timeout: number },
+		) => number;
+		cancelIdleCallback?: (handle: number) => void;
+	};
 
-	function initAnimation() {
-		const iconsContainer = document.getElementById("icons");
-		if (!iconsContainer) return;
-		const techIcons = Array.from(
-			iconsContainer.querySelectorAll(".tech-icon") ?? [],
+	const idleWindow = window as IdleWindow;
+	let iconContainer: HTMLElement | null = null;
+	let iconTemplate: HTMLTemplateElement | null = null;
+	let desktopQuery: MediaQueryList | null = null;
+	let motionQuery: MediaQueryList | null = null;
+	let connection: NetworkInformation | null = null;
+	let activeIcons: SVGSVGElement[] = [];
+	let initializationTimeout: number | null = null;
+	let intervalId: number | null = null;
+	let idleCallbackId: number | null = null;
+	let scheduledTimeoutId: number | null = null;
+	let pageActive = false;
+
+	function isAnimationAllowed() {
+		return (
+			desktopQuery?.matches === true &&
+			motionQuery?.matches === true &&
+			connection?.saveData !== true &&
+			connection?.effectiveType !== "slow-2g" &&
+			connection?.effectiveType !== "2g"
 		);
-		if (techIcons.length === 0) return;
-
-		// Disable animation on low-end devices / slow connections
-		const isLowEnd =
-			navigator.connection?.saveData === true ||
-			navigator.connection?.effectiveType === "slow-2g" ||
-			navigator.connection?.effectiveType === "2g";
-		if (isLowEnd) return;
-
-		const w = window.innerWidth;
-		const h = window.innerHeight;
-		let intervalId = null;
-
-		function animateIcon() {
-			const available = techIcons.filter(
-				(icon) => !icon.getAttribute("data-is-animating"),
-			);
-			if (available.length === 0) return;
-
-			const iconToAnimate =
-				available[Math.floor(Math.random() * available.length)];
-
-			iconToAnimate.addEventListener(
-				"animationend",
-				() => {
-					iconToAnimate.classList.remove("animate-moving-background");
-					iconToAnimate.removeAttribute("style");
-					iconToAnimate.removeAttribute("data-is-animating");
-				},
-				{ once: true },
-			);
-
-			const x = Math.floor(Math.random() * (w - 96));
-			const y = Math.floor(Math.random() * (h - 96));
-			iconToAnimate.setAttribute("style", `top: ${y}px; left: ${x}px;`);
-			iconToAnimate.classList.add("animate-moving-background");
-			iconToAnimate.setAttribute("data-is-animating", "true");
-		}
-
-		function scheduleAnimation() {
-			// Use requestIdleCallback when available to avoid blocking main thread
-			if ("requestIdleCallback" in window) {
-				requestIdleCallback(animateIcon, { timeout: 500 });
-			} else {
-				setTimeout(animateIcon, 0);
-			}
-		}
-
-		// Start animation, then repeat every 3s (was 2s)
-		scheduleAnimation();
-		intervalId = setInterval(scheduleAnimation, 3000);
 	}
 
-	// Wait for page load, then give astro-icon time to render
-	// Init on Astro page-load lifecycle (works with client navigation too)
-	document.addEventListener("astro:page-load", () => {
-		setTimeout(initAnimation, 2000);
-	});
+	function clearScheduledAnimation() {
+		if (idleCallbackId !== null) {
+			idleWindow.cancelIdleCallback?.(idleCallbackId);
+			idleCallbackId = null;
+		}
+		if (scheduledTimeoutId !== null) {
+			window.clearTimeout(scheduledTimeoutId);
+			scheduledTimeoutId = null;
+		}
+	}
+
+	function resetIcon(icon: SVGSVGElement) {
+		icon.classList.remove("animate-moving-background");
+		icon.removeAttribute("style");
+		icon.removeAttribute("data-is-animating");
+	}
+
+	function removeIconPool() {
+		iconContainer?.removeEventListener("animationend", handleAnimationEnd);
+		for (const icon of activeIcons) {
+			resetIcon(icon);
+			icon.remove();
+		}
+		activeIcons = [];
+	}
+
+	function clearIntervalTimer() {
+		if (intervalId !== null) {
+			window.clearInterval(intervalId);
+			intervalId = null;
+		}
+	}
+
+	function animateIcon() {
+		if (!pageActive || !isAnimationAllowed()) return;
+		const available = activeIcons.filter(
+			(icon) => !icon.hasAttribute("data-is-animating"),
+		);
+		if (available.length === 0) return;
+
+		const iconToAnimate =
+			available[Math.floor(Math.random() * available.length)];
+		if (!iconToAnimate) return;
+
+		const x = Math.floor(Math.random() * Math.max(1, window.innerWidth - 96));
+		const y = Math.floor(Math.random() * Math.max(1, window.innerHeight - 96));
+		iconToAnimate.style.setProperty("--icon-x", `${x}px`);
+		iconToAnimate.style.setProperty("--icon-y", `${y}px`);
+		iconToAnimate.classList.add("animate-moving-background");
+		iconToAnimate.setAttribute("data-is-animating", "true");
+	}
+
+	function scheduleAnimation() {
+		if (
+			!pageActive ||
+			!isAnimationAllowed() ||
+			document.visibilityState === "hidden" ||
+			idleCallbackId !== null ||
+			scheduledTimeoutId !== null
+		) {
+			return;
+		}
+
+		const runAnimation = () => {
+			idleCallbackId = null;
+			scheduledTimeoutId = null;
+			animateIcon();
+		};
+
+		if (idleWindow.requestIdleCallback && idleWindow.cancelIdleCallback) {
+			idleCallbackId = idleWindow.requestIdleCallback(runAnimation, {
+				timeout: 500,
+			});
+		} else {
+			scheduledTimeoutId = window.setTimeout(runAnimation, 0);
+		}
+	}
+
+	function startInterval() {
+		if (
+			intervalId !== null ||
+			activeIcons.length === 0 ||
+			document.visibilityState === "hidden"
+		) {
+			return;
+		}
+
+		scheduleAnimation();
+		intervalId = window.setInterval(scheduleAnimation, 3000);
+	}
+
+	function initializeIcons() {
+		initializationTimeout = null;
+		if (
+			!pageActive ||
+			!iconContainer ||
+			!iconTemplate ||
+			activeIcons.length > 0 ||
+			!isAnimationAllowed() ||
+			document.visibilityState === "hidden"
+		) {
+			return;
+		}
+
+		const templateIcons = Array.from(
+			iconTemplate.content.querySelectorAll<SVGSVGElement>(".tech-icon"),
+		);
+		if (templateIcons.length === 0) return;
+
+		activeIcons = templateIcons.map(
+			(icon) => icon.cloneNode(true) as SVGSVGElement,
+		);
+		iconContainer.append(...activeIcons);
+		iconContainer.addEventListener("animationend", handleAnimationEnd);
+		startInterval();
+	}
+
+	function handleAnimationEnd(event: AnimationEvent) {
+		const icon = event.target;
+		if (
+			icon instanceof SVGSVGElement &&
+			activeIcons.includes(icon) &&
+			icon.hasAttribute("data-is-animating")
+		) {
+			resetIcon(icon);
+		}
+	}
+
+	function handleEnvironmentChange() {
+		if (!pageActive) return;
+
+		if (!isAnimationAllowed()) {
+			if (initializationTimeout !== null) {
+				window.clearTimeout(initializationTimeout);
+				initializationTimeout = null;
+			}
+			clearScheduledAnimation();
+			clearIntervalTimer();
+			removeIconPool();
+			return;
+		}
+
+		if (document.visibilityState === "hidden") {
+			for (const icon of activeIcons) {
+				if (icon.hasAttribute("data-is-animating")) {
+					icon.style.animationPlayState = "paused";
+				}
+			}
+			return;
+		}
+
+		if (activeIcons.length === 0) {
+			initializeIcons();
+			return;
+		}
+
+		for (const icon of activeIcons) {
+			if (icon.hasAttribute("data-is-animating")) {
+				icon.style.animationPlayState = "running";
+			}
+		}
+		startInterval();
+	}
+
+	function handleVisibilityChange() {
+		if (document.visibilityState === "hidden") {
+			if (initializationTimeout !== null) {
+				window.clearTimeout(initializationTimeout);
+				initializationTimeout = null;
+			}
+			clearScheduledAnimation();
+			clearIntervalTimer();
+			for (const icon of activeIcons) {
+				if (icon.hasAttribute("data-is-animating")) {
+					icon.style.animationPlayState = "paused";
+				}
+			}
+			return;
+		}
+
+		handleEnvironmentChange();
+	}
+
+	function teardownPage() {
+		if (!pageActive) return;
+		pageActive = false;
+
+		if (initializationTimeout !== null) {
+			window.clearTimeout(initializationTimeout);
+			initializationTimeout = null;
+		}
+		clearScheduledAnimation();
+		clearIntervalTimer();
+		document.removeEventListener("visibilitychange", handleVisibilityChange);
+		desktopQuery?.removeEventListener("change", handleEnvironmentChange);
+		motionQuery?.removeEventListener("change", handleEnvironmentChange);
+		connection?.removeEventListener("change", handleEnvironmentChange);
+		removeIconPool();
+
+		iconContainer = null;
+		iconTemplate = null;
+		desktopQuery = null;
+		motionQuery = null;
+		connection = null;
+	}
+
+	function initializePage() {
+		teardownPage();
+		iconContainer = document.getElementById("icons");
+		iconTemplate = document.getElementById(
+			"technology-icon-template",
+		) as HTMLTemplateElement | null;
+		if (!iconContainer || !iconTemplate) return;
+
+		const navigatorWithConnection = navigator as Navigator & {
+			connection?: NetworkInformation;
+		};
+		desktopQuery = window.matchMedia("(min-width: 1081px)");
+		motionQuery = window.matchMedia("(prefers-reduced-motion: no-preference)");
+		connection = navigatorWithConnection.connection ?? null;
+		pageActive = true;
+
+		document.addEventListener("visibilitychange", handleVisibilityChange);
+		desktopQuery.addEventListener("change", handleEnvironmentChange);
+		motionQuery.addEventListener("change", handleEnvironmentChange);
+		connection?.addEventListener("change", handleEnvironmentChange);
+
+		if (isAnimationAllowed()) {
+			initializationTimeout = window.setTimeout(initializeIcons, 2000);
+		}
+	}
+
+	document.addEventListener("astro:before-swap", teardownPage);
+	document.addEventListener("astro:page-load", initializePage);
 })();
 </script>
