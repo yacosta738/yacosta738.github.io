@@ -1,7 +1,13 @@
 name: Image Optimization
 
 on:
-  pull_request:
+  pull_request_target:
+    branches:
+      - main
+    types:
+      - opened
+      - reopened
+      - synchronize
     paths:
       - '**.jpg'
       - '**.jpeg'
@@ -9,10 +15,9 @@ on:
       - '**.webp'
       - '**.avif'
 
-# Explicit least-privilege permissions for image optimization
 permissions:
-  contents: write      # Required to commit optimized images
-  pull-requests: write # Required to comment on PR with results
+  contents: read
+  pull-requests: read
 
 jobs:
   optimize:
@@ -20,19 +25,22 @@ jobs:
     name: Optimize Images
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment:
+      name: image-optimization
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-
-      - name: Setup Token
-        uses: ./.github/actions/setup
-        env:
-          PBOT_GITHUB_TOKEN: ${{ secrets.PBOT_GITHUB_TOKEN }}
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
 
       - name: Compress Images
         uses: calibreapp/image-actions@9d037c06280028c110ff61c433ad4dc7d33c3c43 # 1.5.0
         with:
-          githubToken: ${{ env.PBOT_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           jpegQuality: '80'
           jpegProgressive: true
           pngQuality: '80'
