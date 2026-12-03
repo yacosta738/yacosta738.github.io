@@ -143,7 +143,7 @@ overrides:
   handlebars: "catalog:"
   minimatch: "catalog:"
   '@tailwindcss/typography>postcss-selector-parser': 6.1.5
-  miniflare>undici: 7.30.1
+  miniflare>undici: 8.12.2
   picomatch: "catalog:"
   rehype-katex>katex: 0.18.2
   satori>fflate: 0.7.5
