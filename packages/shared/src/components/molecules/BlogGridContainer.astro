@@ -25,11 +25,13 @@ interface Props extends HTMLAttributes<"div"> {
 	posts: BlogPost[];
 	selectionStrategy?: SortingStrategy;
 	prioritizeFirstImage?: boolean;
+	eagerFirstImage?: boolean;
 }
 const {
 	posts,
 	selectionStrategy = "newest",
 	prioritizeFirstImage = false,
+	eagerFirstImage = true,
 	...attrs
 } = Astro.props;
 
@@ -97,6 +99,9 @@ for (let i = 0; i < totalPosts; i++) {
 const priorityImageIndex = prioritizeFirstImage
 	? finalDisplayPosts.findIndex((post) => post?.cover)
 	: -1;
+const eagerImageIndex = eagerFirstImage
+	? finalDisplayPosts.findIndex((post) => post?.cover)
+	: -1;
 ---
 
 <div class={cn("backgrounds grid-container relative", attrs.class)} {...attrs}>
@@ -116,10 +121,9 @@ const priorityImageIndex = prioritizeFirstImage
 				specialClasses = "md:col-span-2 md:row-span-2";
 			}
 
-			// Set loading strategy: eager for first 6 articles that are likely in initial viewport
-
 			const isPriorityImage = index === priorityImageIndex;
-			const imageLoading = index < 6 || isPriorityImage ? "eager" : "lazy";
+			const imageLoading =
+				index === eagerImageIndex || isPriorityImage ? "eager" : "lazy";
 
 			// Get the URL and link attributes for the post
 

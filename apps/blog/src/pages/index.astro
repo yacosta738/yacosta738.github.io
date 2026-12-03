@@ -69,6 +69,7 @@ const featuredImageIndex = featuredPosts.findIndex((post) => post.cover);
 			class="blog-grid blog-stagger"
 			posts={visiblePosts.slice(0, postsPerPage)}
 			prioritizeFirstImage={featuredImageIndex === -1}
+			eagerFirstImage={featuredImageIndex === -1}
 		/>
 		<Pagination
 			class="blog-pagination"
