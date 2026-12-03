@@ -8,7 +8,8 @@
 4. [Anti-Patterns](#anti-patterns)
 5. [Troubleshooting](#troubleshooting)
 
-> **When to use**: Speeding up test suites by running tests concurrently on one machine (workers) or splitting across multiple CI jobs (sharding).
+> **When to use**: Speeding up test suites by running tests concurrently on one machine (workers) or
+> splitting across multiple CI jobs (sharding).
 
 ## CLI Commands
 
@@ -54,7 +55,7 @@ export default defineConfig({
 **`fullyParallel` behavior:**
 
 | Setting                          | Files parallel | Tests in file parallel |
-| -------------------------------- | -------------- | ---------------------- |
+|----------------------------------|----------------|------------------------|
 | `fullyParallel: false` (default) | Yes            | No (serial)            |
 | `fullyParallel: true`            | Yes            | Yes                    |
 
@@ -143,7 +144,8 @@ merge-reports:
 
 ### Worker-Scoped Fixtures
 
-**Use when**: Expensive resources (DB connections, auth tokens) should be created once per worker, not per test.
+**Use when**: Expensive resources (DB connections, auth tokens) should be created once per worker,
+not per test.
 
 ```ts
 // fixtures.ts
@@ -278,7 +280,7 @@ jobs:
 ## Decision Guide
 
 | Scenario                         | Workers        | Shards | Reason                                  |
-| -------------------------------- | -------------- | ------ | --------------------------------------- |
+|----------------------------------|----------------|--------|-----------------------------------------|
 | < 50 tests, < 5 min              | Auto (default) | None   | No optimization needed                  |
 | 50-200 tests, 5-15 min           | `'50%'` in CI  | 2-4    | Balance speed and cost                  |
 | 200+ tests, > 15 min             | `'50%'` in CI  | 4-8    | Keep feedback under 10 min              |
@@ -287,7 +289,7 @@ jobs:
 | CI has limited resources         | 1 or `'25%'`   | More   | Compensate with more machines           |
 
 | Aspect         | Workers (in-process)      | Shards (across machines)   |
-| -------------- | ------------------------- | -------------------------- |
+|----------------|---------------------------|----------------------------|
 | What it splits | Tests across CPU cores    | Test files across CI jobs  |
 | Controlled by  | Config or `--workers` CLI | `--shard=X/Y` CLI flag     |
 | Shares memory  | Yes                       | No                         |
@@ -297,7 +299,7 @@ jobs:
 ## Anti-Patterns
 
 | Anti-Pattern                            | Problem                                  | Solution                                             |
-| --------------------------------------- | ---------------------------------------- | ---------------------------------------------------- |
+|-----------------------------------------|------------------------------------------|------------------------------------------------------|
 | `fullyParallel: false` without reason   | Tests in files run serially              | Set `fullyParallel: true` unless tests need serial   |
 | `workers: 1` in CI "for safety"         | Negates parallelism                      | Fix isolation issues; use `workers: '50%'`           |
 | Hardcoded shared user account           | Race conditions in parallel runs         | Each test creates unique data                        |
@@ -312,6 +314,7 @@ jobs:
 ### Tests pass solo but fail together
 
 - **Shared state**. Make test data unique:
+
   ```ts
   test("create item", async ({ request }, ti) => {
     await request.post("/api/items", {
@@ -323,6 +326,7 @@ jobs:
 ### "No tests found" in some shards
 
 - **Too many shards**. Never exceed file count:
+
   ```bash
   npx playwright test --shard=1/10   # ok if 10 files
   npx playwright test --shard=1/20   # too many, some shards empty
@@ -331,6 +335,7 @@ jobs:
 ### Merged report missing results
 
 - **Blob reports collide**. Use unique names:
+
   ```yaml
   # Each shard
   - uses: actions/upload-artifact@v4
@@ -348,6 +353,7 @@ jobs:
 ### Worker-scoped fixture not working
 
 - **Missing `{ scope: 'worker' }`**. Fix:
+
   ```ts
   export const test = base.extend({
     resource: [
@@ -364,6 +370,7 @@ jobs:
 ### More workers = Slower
 
 - **Too many workers thrash**. Limit in CI:
+
   ```ts
   export default defineConfig({
     workers: process.env.CI ? 2 : undefined,

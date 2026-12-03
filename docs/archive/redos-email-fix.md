@@ -1,9 +1,12 @@
 # ReDoS Security Fix - Email Validation
 
 > **Note on Relevance**
-> This document describes a security fix that was applied to a legacy API endpoint (`src/pages/api/contact.json.ts`). This file has since been **deleted** as part of the project's migration to a centralized Cloudflare Worker.
+> This document describes a security fix that was applied to a legacy API endpoint
+> (`src/pages/api/contact.json.ts`). This file has since been **deleted** as part of the project's
+> migration to a centralized Cloudflare Worker.
 >
-> The same secure validation logic (length check and a ReDoS-safe regex) has been implemented in the new API worker, ensuring the vulnerability remains patched in the current architecture.
+> The same secure validation logic (length check and a ReDoS-safe regex) has been implemented in the
+> new API worker, ensuring the vulnerability remains patched in the current architecture.
 
 ---
 
@@ -24,13 +27,16 @@ const emailRegex = /^[^S@]+@[^S@]+\.[^S@]+$/;
 
 ### Attack Vector
 
-A malicious input like `"aaaaaaa...aaa@"` (many characters followed by an `@` without completing the pattern) could cause the regex engine to take exponential time to evaluate all possible backtracking paths.
+A malicious input like `"aaaaaaa...aaa@"` (many characters followed by an `@` without completing the
+pattern) could cause the regex engine to take exponential time to evaluate all possible backtracking
+paths.
 
 **Example:**
 
--   **Input:** `"a".repeat(50) + "@"`
--   The regex engine attempts to match `[^S@]+` with every possible sub-combination of characters before the `@`.
--   Execution time grows exponentially with the length of the input.
+- **Input:** `"a".repeat(50) + "@"`
+- The regex engine attempts to match `[^S@]+` with every possible sub-combination of characters
+  before the `@`.
+- Execution time grows exponentially with the length of the input.
 
 ## Solution
 
@@ -63,11 +69,11 @@ const emailRegex =
 
 **Features:**
 
--   ✅ Complies with RFC 5322 (the standard email format).
--   ✅ Uses non-capturing groups `(?:...)` for efficiency.
--   ✅ Explicitly limits repetitions `{0,61}` instead of using nested `+` or `*`.
--   ✅ Correctly validates the domain format.
--   ✅ Prevents catastrophic backtracking.
+- ✅ Complies with RFC 5322 (the standard email format).
+- ✅ Uses non-capturing groups `(?:...)` for efficiency.
+- ✅ Explicitly limits repetitions `{0,61}` instead of using nested `+` or `*`.
+- ✅ Correctly validates the domain format.
+- ✅ Prevents catastrophic backtracking.
 
 ## Testing
 
@@ -104,7 +110,7 @@ invalid..email@example.com
 
 ## References
 
--   [OWASP - Regular Expression Denial of Service](https://owasp.org/www-community/attacks/Regular_expression_Denial_of_Service_-_ReDoS)
--   [RFC 5322 - Internet Message Format](https://tools.ietf.org/html/rfc5322#section-3.4.1)
--   [RFC 5321 - SMTP (254 char limit)](https://tools.ietf.org/html/rfc5321#section-4.5.3.1.3)
--   [SonarCloud Rule: Regex should not be vulnerable to ReDoS](https://rules.sonarsource.com/typescript/RSPEC-5852/)
+- [OWASP - Regular Expression Denial of Service](https://owasp.org/www-community/attacks/Regular_expression_Denial_of_Service_-_ReDoS)
+- [RFC 5322 - Internet Message Format](https://tools.ietf.org/html/rfc5322#section-3.4.1)
+- [RFC 5321 - SMTP (254 char limit)](https://tools.ietf.org/html/rfc5321#section-4.5.3.1.3)
+- [SonarCloud Rule: Regex should not be vulnerable to ReDoS](https://rules.sonarsource.com/typescript/RSPEC-5852/)

@@ -17,8 +17,10 @@ category: es/software-development
 draft: false
 ---
 
-
-El [dialecto](https://docs.jboss.org/hibernate/orm/3.3/reference/en/html/session-configuration.html#configuration-optional-dialects) especifica el tipo de base de datos utilizada en hibernate para que hibernate genere los tipos de instrucciones SQL apropiadas. Para conectar cualquier aplicación de hibernate con la base de datos, se requiere proporcionar la configuración del dialecto SQL.
+El [dialecto](https://docs.jboss.org/hibernate/orm/3.3/reference/en/html/session-configuration.html#configuration-optional-dialects)
+especifica el tipo de base de datos utilizada en hibernate para que hibernate genere los tipos de
+instrucciones SQL apropiadas. Para conectar cualquier aplicación de hibernate con la base de datos,
+se requiere proporcionar la configuración del dialecto SQL.
 
 > Siempre establezca la propiedad `hibernate.dialect` en la subclase correcta `org.hibernate.dialect.Dialect` para su base de datos. Si especifica un dialecto, Hibernate usará valores predeterminados razonables para algunas de las otras propiedades enumeradas anteriormente. Esto significa que no tendrá que especificarlas manualmente.
 
@@ -26,10 +28,11 @@ El [dialecto](https://docs.jboss.org/hibernate/orm/3.3/reference/en/html/session
 
 ### Lista de dialectos SQL
 
-Hay muchas clases de dialectos definidos para RDBMS en el paquete **org.hibernate.dialect**. Estos son los siguientes:
+Hay muchas clases de dialectos definidos para RDBMS en el paquete **org.hibernate.dialect**.
+Estos son los siguientes:
 
 | RDBMS                | Dialect                                     |
-| -------------------- | ------------------------------------------- |
+|----------------------|---------------------------------------------|
 | Oracle (any version) | org.hibernate.dialect.OracleDialect         |
 | Oracle9i             | org.hibernate.dialect.Oracle9iDialect       |
 | Oracle10g            | org.hibernate.dialect.Oracle10gDialect      |
@@ -56,4 +59,6 @@ Hay muchas clases de dialectos definidos para RDBMS en el paquete **org.hibernat
 
 ## Conclusiones
 
-Configurar el dialecto SQL correcto es esencial para que Hibernate se comunique con la base de datos. Hay múltiples clases Dialect en `org.hibernate.dialect` para elegir en función del tipo de base de datos.
+Configurar el dialecto SQL correcto es esencial para que Hibernate se comunique con la base de
+datos. Hay múltiples clases Dialect en `org.hibernate.dialect`
+para elegir en función del tipo de base de datos.

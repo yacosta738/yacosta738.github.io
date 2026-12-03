@@ -1,6 +1,7 @@
 # Shared Package
 
-This package contains shared logic, components, and data used by the applications in this monorepo (`portfolio` and `blog`).
+This package contains shared logic, components, and data used by the applications in this monorepo
+(`portfolio` and `blog`).
 
 ## 📦 Contents
 
@@ -12,7 +13,7 @@ This package contains shared logic, components, and data used by the application
 
 ## 📁 Structure
 
-```
+```text
 src/
 ├── data/          # JSON and MD/MDX data files
 ├── i18n/          # Shared translations and logic
@@ -26,7 +27,8 @@ src/
 
 ## 🚀 Usage
 
-This package is intended to be used as a dependency in the other apps in the monorepo. It is not a standalone application.
+This package is intended to be used as a dependency in the other apps in the monorepo. It is not a
+standalone application.
 
 Example of using a shared service:
 

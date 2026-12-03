@@ -12,19 +12,19 @@ Base URL: `https://api.cloudflare.com/client/v4`
 
 ### List TURN Keys
 
-```
+```text
 GET /accounts/{account_id}/calls/turn_keys
 ```
 
 ### Get TURN Key Details
 
-```
+```text
 GET /accounts/{account_id}/calls/turn_keys/{key_id}
 ```
 
 ### Create TURN Key
 
-```
+```text
 POST /accounts/{account_id}/calls/turn_keys
 Content-Type: application/json
 
@@ -34,6 +34,7 @@ Content-Type: application/json
 ```
 
 **Response includes**:
+
 - `uid`: Key identifier
 - `key`: The actual secret key (only returned on creation—save immediately)
 - `name`: Human-readable name
@@ -42,7 +43,7 @@ Content-Type: application/json
 
 ### Update TURN Key
 
-```
+```text
 PUT /accounts/{account_id}/calls/turn_keys/{key_id}
 Content-Type: application/json
 
@@ -53,13 +54,13 @@ Content-Type: application/json
 
 ### Delete TURN Key
 
-```
+```text
 DELETE /accounts/{account_id}/calls/turn_keys/{key_id}
 ```
 
 ## Generate Temporary Credentials
 
-```
+```text
 POST https://rtc.live.cloudflare.com/v1/turn/keys/{key_id}/credentials/generate
 Authorization: Bearer {key_secret}
 Content-Type: application/json
@@ -71,11 +72,12 @@ Content-Type: application/json
 
 ### Credential Constraints
 
-| Parameter | Min | Max | Default | Notes |
-|-----------|-----|-----|---------|-------|
-| ttl | 1 | 172800 (48hrs) | varies | API rejects values >172800 |
+| Parameter | Min | Max            | Default | Notes                      |
+|-----------|-----|----------------|---------|----------------------------|
+| ttl       | 1   | 172800 (48hrs) | varies  | API rejects values >172800 |
 
-**CRITICAL**: Maximum TTL is 48 hours (172800 seconds). API will reject requests exceeding this limit.
+**CRITICAL**: Maximum TTL is 48 hours (172800 seconds). API will reject requests exceeding this
+limit.
 
 ### Response Schema
 
@@ -97,11 +99,12 @@ Content-Type: application/json
 }
 ```
 
-**Port 53 Warning**: Filter port 53 URLs for browser clients—blocked by Chrome/Firefox. See [gotchas.md](./gotchas.md#using-port-53-in-browsers).
+**Port 53 Warning**: Filter port 53 URLs for browser clients—blocked by Chrome/Firefox.
+See [gotchas.md](./gotchas.md#using-port-53-in-browsers).
 
 ## Revoke Credentials
 
-```
+```text
 POST https://rtc.live.cloudflare.com/v1/turn/keys/{key_id}/credentials/revoke
 Authorization: Bearer {key_secret}
 Content-Type: application/json

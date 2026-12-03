@@ -116,7 +116,9 @@ Test individual components in isolation using Playwright Component Testing.
 npm init playwright@latest -- --ct
 ```
 
-For comprehensive component testing patterns including mounting, props, events, slots, mocking, and framework-specific examples (React, Vue, Svelte), see **[component-testing.md](../testing-patterns/component-testing.md)**.
+For comprehensive component testing patterns including mounting, props, events, slots, mocking, and
+framework-specific examples (React, Vue, Svelte), see
+**[component-testing.md](../testing-patterns/component-testing.md)**.
 
 ## API Tests
 
@@ -179,7 +181,8 @@ test("handles slow API", async ({ page }) => {
 });
 ```
 
-For advanced patterns (GraphQL mocking, HAR recording, request modification, network throttling), see **[network-advanced.md](../advanced/network-advanced.md)**.
+For advanced patterns (GraphQL mocking, HAR recording, request modification, network throttling),
+see **[network-advanced.md](../advanced/network-advanced.md)**.
 
 ## Visual Regression Tests
 
@@ -288,7 +291,7 @@ npx playwright test homepage.spec.ts --update-snapshots
 
 ## Directory Structure
 
-```
+```text
 tests/
 ├── e2e/                    # End-to-end tests
 │   ├── auth.spec.ts
@@ -313,16 +316,18 @@ tests/
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                          | Problem                            | Solution                  |
-| ------------------------------------- | ---------------------------------- | ------------------------- |
+|---------------------------------------|------------------------------------|---------------------------|
 | Long test files                       | Hard to maintain, slow to navigate | Split by feature, use POM |
 | Tests depend on execution order       | Flaky, hard to debug               | Keep tests independent    |
 | Testing multiple features in one test | Hard to debug failures             | One feature per test      |
 
 ## Related References
 
-- **Component Testing**: See [component-testing.md](../testing-patterns/component-testing.md) for comprehensive CT patterns
+- **Component Testing**: See [component-testing.md](../testing-patterns/component-testing.md) for
+  comprehensive CT patterns
 - **Projects**: See [projects-dependencies.md](projects-dependencies.md) for project-based filtering
-- **Page Objects**: See [page-object-model.md](page-object-model.md) for organizing page interactions
+- **Page Objects**: See [page-object-model.md](page-object-model.md) for organizing page
+  interactions
 - **Test Data**: See [fixtures-hooks.md](fixtures-hooks.md) for managing test data
 
 ## Tagging & Filtering
@@ -358,4 +363,5 @@ npx playwright test --grep-invert @slow
 npx playwright test --grep "@smoke|@critical"
 ```
 
-For project-based filtering and advanced project configuration, see **[projects-dependencies.md](projects-dependencies.md)**.
+For project-based filtering and advanced project configuration, see
+**[projects-dependencies.md](projects-dependencies.md)**.

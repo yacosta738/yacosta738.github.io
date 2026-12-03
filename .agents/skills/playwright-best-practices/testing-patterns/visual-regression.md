@@ -8,7 +8,8 @@
 4. [Anti-Patterns](#anti-patterns)
 5. [Troubleshooting](#troubleshooting)
 
-> **When to use**: Detecting unintended visual changes—layout shifts, style regressions, broken responsive designs—that functional assertions miss.
+> **When to use**: Detecting unintended visual changes—layout shifts, style regressions, broken
+> responsive designs—that functional assertions miss.
 
 ## Quick Reference
 
@@ -38,7 +39,8 @@ npx playwright test --update-snapshots
 
 ### Masking Volatile Content
 
-**Use when**: Page contains timestamps, avatars, ad slots, relative dates, random images, or A/B variants.
+**Use when**: Page contains timestamps, avatars, ad slots, relative dates, random images, or A/B
+variants.
 
 The `mask` option overlays a solid box over specified locators before capturing.
 
@@ -109,7 +111,8 @@ export default defineConfig({
 });
 ```
 
-When `animations: 'disabled'` is set, Playwright injects CSS forcing animation/transition duration to 0s, waits for running animations to finish, then captures.
+When `animations: 'disabled'` is set, Playwright injects CSS forcing animation/transition duration
+to 0s, waits for running animations to finish, then captures.
 
 For JavaScript-driven animations (GSAP, Framer Motion), wait for stability:
 
@@ -131,13 +134,14 @@ test('page with JS animations', async ({ page }) => {
 
 ### Configuring Thresholds
 
-**Use when**: Minor rendering differences from anti-aliasing, font hinting, or sub-pixel rendering cause false failures.
+**Use when**: Minor rendering differences from anti-aliasing, font hinting, or sub-pixel rendering
+cause false failures.
 
-| Option | Controls | Typical Value |
-|---|---|---|
-| `maxDiffPixels` | Absolute pixel count that can differ | `100` for pages, `10` for components |
-| `maxDiffPixelRatio` | Fraction of total pixels (0-1) | `0.01` (1%) for pages |
-| `threshold` | Per-pixel color tolerance (0-1) | `0.2` for most UIs, `0.1` for design systems |
+| Option              | Controls                             | Typical Value                                |
+|---------------------|--------------------------------------|----------------------------------------------|
+| `maxDiffPixels`     | Absolute pixel count that can differ | `100` for pages, `10` for components         |
+| `maxDiffPixelRatio` | Fraction of total pixels (0-1)       | `0.01` (1%) for pages                        |
+| `threshold`         | Per-pixel color tolerance (0-1)      | `0.2` for most UIs, `0.1` for design systems |
 
 ```typescript
 test('control panel allows minor variance', async ({ page }) => {
@@ -184,13 +188,16 @@ export default defineConfig({
 
 ### CI Configuration
 
-**Use when**: Running visual tests in CI. Consistent rendering is critical—the same test must produce identical screenshots every time.
+**Use when**: Running visual tests in CI. Consistent rendering is critical—the same test must
+produce identical screenshots every time.
 
-**The problem**: Font rendering and anti-aliasing differ across operating systems. macOS snapshots won't match Linux.
+**The problem**: Font rendering and anti-aliasing differ across operating systems. macOS snapshots
+won't match Linux.
 
-**The solution**: Run visual tests in Docker using the official Playwright container. Generate and update snapshots from the same container.
+**The solution**: Run visual tests in Docker using the official Playwright container. Generate and
+update snapshots from the same container.
 
-**GitHub Actions with Docker**
+#### GitHub Actions with Docker
 
 ```yaml
 # .github/workflows/visual-tests.yml
@@ -262,7 +269,8 @@ export default defineConfig({
 
 ### Full Page vs Element Screenshots
 
-**Use when**: Deciding scope. Full page catches layout shifts. Element screenshots isolate components and are more stable.
+**Use when**: Deciding scope. Full page catches layout shifts. Element screenshots isolate
+components and are more stable.
 
 ```typescript
 test('full page captures layout shifts', async ({ page }) => {
@@ -285,11 +293,13 @@ test('element screenshot isolates component', async ({ page }) => {
 });
 ```
 
-**Rule of thumb**: Element screenshots for independently changing components. Full page screenshots for key layouts where spacing matters.
+**Rule of thumb**: Element screenshots for independently changing components. Full page screenshots
+for key layouts where spacing matters.
 
 ### Responsive Visual Testing
 
-**Use when**: Application has responsive breakpoints requiring verification at different viewport sizes.
+**Use when**: Application has responsive breakpoints requiring verification at different viewport
+sizes.
 
 ```typescript
 const breakpoints = [
@@ -341,7 +351,8 @@ export default defineConfig({
 
 ### Component Visual Testing
 
-**Use when**: Testing individual UI components in isolation—buttons, cards, forms, modals. Faster and more stable than full-page screenshots.
+**Use when**: Testing individual UI components in isolation—buttons, cards, forms, modals. Faster
+and more stable than full-page screenshots.
 
 ```typescript
 test.describe('Button visual states', () => {
@@ -399,7 +410,8 @@ test.describe('Card component', () => {
 
 ### Updating Snapshots
 
-**Use when**: Intentionally changed UI—design refresh, rebrand, new feature. Never update when diff is unexpected.
+**Use when**: Intentionally changed UI—design refresh, rebrand, new feature. Never update when diff
+is unexpected.
 
 ```bash
 # Update all snapshots
@@ -415,18 +427,22 @@ npx playwright test --project=chromium --update-snapshots
 **Workflow for reviewing changes:**
 
 1. Run tests and view failures in HTML report:
+
    ```bash
    npx playwright test
    npx playwright show-report
    ```
+
    The report shows expected, actual, and diff images side-by-side.
 
 2. If changes are intentional, update:
+
    ```bash
    npx playwright test --update-snapshots
    ```
 
 3. Review updated snapshots before committing:
+
    ```bash
    git diff --name-only
    ```
@@ -450,7 +466,8 @@ npx playwright test --grep @visual --update-snapshots
 
 **Use when**: Users span Chrome, Firefox, Safari and you need per-browser rendering verification.
 
-Playwright separates snapshots by project name automatically. Each browser gets its own baseline—browsers render fonts and shadows differently.
+Playwright separates snapshots by project name automatically. Each browser gets its own
+baseline—browsers render fonts and shadows differently.
 
 ```typescript
 // playwright.config.ts
@@ -478,7 +495,8 @@ export default defineConfig({
 });
 ```
 
-**Strategy**: Run visual tests in a single browser (Chromium on Linux in CI) to minimize snapshot count. Add other browsers only when you have actual cross-browser rendering bugs:
+**Strategy**: Run visual tests in a single browser (Chromium on Linux in CI) to minimize snapshot
+count. Add other browsers only when you have actual cross-browser rendering bugs:
 
 ```typescript
 // playwright.config.ts
@@ -505,33 +523,33 @@ export default defineConfig({
 
 ## Decision Guide
 
-| Scenario | Approach | Rationale |
-|---|---|---|
-| Key landing/marketing pages | Full page, `fullPage: true` | Catches layout shifts, spacing, overall harmony |
-| Individual components | Element screenshot | Isolated, fast, immune to unrelated changes |
-| Page with dynamic content | Full page + `mask` | Covers layout while ignoring volatile content |
-| Design system library | Element per variant, zero threshold | Pixel-perfect enforcement |
-| Responsive verification | Screenshot per viewport | Catches breakpoint bugs |
-| Cross-browser consistency | Separate snapshots per browser | Browsers render differently |
-| CI pipeline | Docker container, Linux-only snapshots | Consistent rendering |
-| Threshold: design system | `threshold: 0`, `maxDiffPixels: 0` | Zero tolerance |
-| Threshold: content pages | `maxDiffPixelRatio: 0.01`, `threshold: 0.2` | Minor anti-aliasing variance |
-| Threshold: charts/graphs | `maxDiffPixels: 200`, `threshold: 0.3` | Anti-aliasing on curves varies |
+| Scenario                    | Approach                                    | Rationale                                       |
+|-----------------------------|---------------------------------------------|-------------------------------------------------|
+| Key landing/marketing pages | Full page, `fullPage: true`                 | Catches layout shifts, spacing, overall harmony |
+| Individual components       | Element screenshot                          | Isolated, fast, immune to unrelated changes     |
+| Page with dynamic content   | Full page + `mask`                          | Covers layout while ignoring volatile content   |
+| Design system library       | Element per variant, zero threshold         | Pixel-perfect enforcement                       |
+| Responsive verification     | Screenshot per viewport                     | Catches breakpoint bugs                         |
+| Cross-browser consistency   | Separate snapshots per browser              | Browsers render differently                     |
+| CI pipeline                 | Docker container, Linux-only snapshots      | Consistent rendering                            |
+| Threshold: design system    | `threshold: 0`, `maxDiffPixels: 0`          | Zero tolerance                                  |
+| Threshold: content pages    | `maxDiffPixelRatio: 0.01`, `threshold: 0.2` | Minor anti-aliasing variance                    |
+| Threshold: charts/graphs    | `maxDiffPixels: 200`, `threshold: 0.3`      | Anti-aliasing on curves varies                  |
 
 ## Anti-Patterns
 
-| Don't | Problem | Do Instead |
-|---|---|---|
-| Visual test every page | Massive maintenance, constant false failures | Pick 5-10 key pages and critical components |
-| Skip masking dynamic content | Screenshots differ every run, permanently flaky | Use `mask` for all volatile elements |
-| Run across macOS, Linux, Windows | Font rendering differs, snapshots never match | Standardize on Linux via Docker |
-| Skip Docker in CI | OS updates shift rendering silently | Pin specific Playwright Docker image |
-| Blindly run `--update-snapshots` | Accepts unintentional regressions | Always review diff in HTML report first |
-| Skip `animations: 'disabled'` | CSS transitions create random diffs | Set globally in config |
-| Replace functional assertions with visual tests | Diffs don't tell you *what* broke | Visual tests complement, never replace |
-| Commit snapshots from different platforms | Tests fail for everyone | All team members use same Docker container |
-| Set threshold too high (`0.1`) | 10% pixel change passes, defeats purpose | Start with `0.01`, adjust per-test |
-| Full page on infinite scroll pages | Page height nondeterministic | Element screenshots on above-the-fold content |
+| Don't                                           | Problem                                         | Do Instead                                    |
+|-------------------------------------------------|-------------------------------------------------|-----------------------------------------------|
+| Visual test every page                          | Massive maintenance, constant false failures    | Pick 5-10 key pages and critical components   |
+| Skip masking dynamic content                    | Screenshots differ every run, permanently flaky | Use `mask` for all volatile elements          |
+| Run across macOS, Linux, Windows                | Font rendering differs, snapshots never match   | Standardize on Linux via Docker               |
+| Skip Docker in CI                               | OS updates shift rendering silently             | Pin specific Playwright Docker image          |
+| Blindly run `--update-snapshots`                | Accepts unintentional regressions               | Always review diff in HTML report first       |
+| Skip `animations: 'disabled'`                   | CSS transitions create random diffs             | Set globally in config                        |
+| Replace functional assertions with visual tests | Diffs don't tell you *what* broke               | Visual tests complement, never replace        |
+| Commit snapshots from different platforms       | Tests fail for everyone                         | All team members use same Docker container    |
+| Set threshold too high (`0.1`)                  | 10% pixel change passes, defeats purpose        | Start with `0.01`, adjust per-test            |
+| Full page on infinite scroll pages              | Page height nondeterministic                    | Element screenshots on above-the-fold content |
 
 ## Troubleshooting
 
@@ -626,6 +644,7 @@ export default defineConfig({
 **Cause**: Visual tests for every page, browser, viewport.
 
 **Fix**: Be selective. Visual test only high-risk pages:
+
 - Landing and marketing pages
 - Design system components
 - Complex layouts (dashboards, data tables)

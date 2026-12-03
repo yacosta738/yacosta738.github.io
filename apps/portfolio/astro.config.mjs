@@ -88,7 +88,9 @@ export default defineConfig({
 				const pathname = url.pathname;
 				const localeHomePaths = new Set(["/"]);
 				Object.keys(LOCALES_SETTING).forEach((locale) => {
-					if (locale === DEFAULT_LOCALE_SETTING) return;
+					if (locale === DEFAULT_LOCALE_SETTING) {
+						return;
+					}
 					localeHomePaths.add(`/${locale}`);
 					localeHomePaths.add(`/${locale}/`);
 				});

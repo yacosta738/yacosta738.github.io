@@ -10,12 +10,13 @@
 6. [Common Mistakes](#common-mistakes)
 7. [Related](#related)
 
-> **When to use**: Deciding which test type to write for a feature. Ask: "What's the cheapest test that gives confidence this works?"
+> **When to use**: Deciding which test type to write for a feature. Ask: "What's the cheapest test
+> that gives confidence this works?"
 
 ## Decision Matrix
 
 | Scenario                    | Recommended Type | Rationale                                     |
-| --------------------------- | ---------------- | --------------------------------------------- |
+|-----------------------------|------------------|-----------------------------------------------|
 | Login / auth flow           | E2E              | Cross-page, cookies, redirects, session state |
 | Form submission             | Component        | Isolated validation logic, error states       |
 | CRUD operations             | API              | Data integrity matters more than UI           |
@@ -290,7 +291,7 @@ Effective test suites combine all three types. Example for an "inventory managem
 
 Cover every backend logic permutation. Cheap to run and maintain.
 
-```
+```text
 tests/api/inventory.spec.ts
   - creates item with valid data (201)
   - rejects duplicate SKU (409)
@@ -309,7 +310,7 @@ tests/api/inventory.spec.ts
 
 Cover every visual state and interaction.
 
-```
+```text
 tests/components/InventoryForm.spec.tsx
   - shows validation errors on empty submit
   - shows inline error for invalid SKU format
@@ -329,7 +330,7 @@ tests/components/InventoryTable.spec.tsx
 
 Cover only critical paths proving full stack works.
 
-```
+```text
 tests/e2e/inventory.spec.ts
   - manager creates item and sees it in list
   - manager updates item stock level
@@ -344,12 +345,14 @@ For this feature:
 - **10 component tests** — ~5 seconds total, real browser but no server
 - **3 E2E tests** — ~15 seconds total, full stack
 
-Total: 24 tests, ~22 seconds. API tests catch most regressions. Component tests catch UI bugs. E2E tests prove wiring works. If E2E fails but API and component pass, the problem is in integration (routing, state management, API client).
+Total: 24 tests, ~22 seconds. API tests catch most regressions. Component tests catch UI bugs. E2E
+tests prove wiring works. If E2E fails but API and component pass, the problem is in integration
+(routing, state management, API client).
 
 ## Common Mistakes
 
 | Anti-Pattern                              | Problem                                                  | Better Approach                                                |
-| ----------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
+|-------------------------------------------|----------------------------------------------------------|----------------------------------------------------------------|
 | E2E for every validation rule             | 30-second browser test for something API covers in 200ms | API test for validation, one component test for error display  |
 | No API tests, all E2E                     | Slow suite, flaky from UI timing, hard to diagnose       | API tests for data/logic, E2E for critical paths only          |
 | Component tests mocking everything        | Tests pass but app broken because mocks drift            | Mock only external boundaries; API tests verify real contracts |

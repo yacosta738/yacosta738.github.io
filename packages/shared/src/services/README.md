@@ -1,17 +1,19 @@
 # Services Layer
 
-This directory contains the services layer that abstracts API communication logic from the UI components.
+This directory contains the services layer that abstracts API communication logic from the UI
+components.
 
 ## Overview
 
 The services layer follows the **Single Responsibility Principle** by separating concerns:
+
 - **API Client**: Generic HTTP client for making requests
 - **Service Modules**: Domain-specific services (Contact, Newsletter)
 - **Configuration**: Centralized API configuration
 
 ## Architecture
 
-```
+```text
 services/
 ├── api-config.ts       # API configuration and types
 ├── api-client.ts       # Generic HTTP client
@@ -84,6 +86,7 @@ API_URL=https://api.yunielacosta.com
 ```
 
 If not set, defaults are:
+
 - Development: `http://localhost:8787`
 - Production: `https://api.yunielacosta.com`
 
@@ -103,6 +106,7 @@ interface ServiceResponse {
 ### Validation
 
 Services include client-side validation before making API calls:
+
 - Email format validation
 - Required field checks
 - Minimum length requirements
@@ -167,6 +171,7 @@ export const feedbackService = new FeedbackService();
 ## Migration from Direct Fetch
 
 Before (in component):
+
 ```typescript
 const response = await fetch("/api/contact.json", {
   method: "POST",
@@ -176,12 +181,14 @@ const response = await fetch("/api/contact.json", {
 ```
 
 After (using service):
+
 ```typescript
 import { contactService } from "@/services";
 const result = await contactService.submitContact(data);
 ```
 
 Benefits:
+
 - ✅ Centralized error handling
 - ✅ Built-in validation
 - ✅ Consistent API responses

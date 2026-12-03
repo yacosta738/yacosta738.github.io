@@ -398,8 +398,10 @@ Use `context.setOffline(true/false)` to simulate network connectivity changes.
 
 > **For comprehensive offline testing patterns:**
 >
-> - **Network failure simulation** (error recovery, graceful degradation): See [error-testing.md](error-testing.md#offline-testing)
-> - **Offline-first/PWA testing** (service workers, caching, background sync): See [service-workers.md](service-workers.md#offline-testing)
+> - **Network failure simulation** (error recovery, graceful degradation):
+>   See [error-testing.md](error-testing.md#offline-testing)
+> - **Offline-first/PWA testing** (service workers, caching, background sync):
+>   See [service-workers.md](service-workers.md#offline-testing)
 
 ### Network Throttling Fixture
 
@@ -440,7 +442,7 @@ export const test = base.extend<NetworkFixtures>({
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern             | Problem                        | Solution                         |
-| ------------------------ | ------------------------------ | -------------------------------- |
+|--------------------------|--------------------------------|----------------------------------|
 | Mocking all requests     | Tests don't reflect reality    | Mock only what's necessary       |
 | No cleanup of routes     | Routes persist across tests    | Use fixtures with cleanup        |
 | Ignoring request method  | Mock applies to wrong requests | Check `route.request().method()` |
@@ -448,5 +450,6 @@ export const test = base.extend<NetworkFixtures>({
 
 ## Related References
 
-- **Basic Mocking**: See [test-suite-structure.md](../core/test-suite-structure.md) for simple mocking
+- **Basic Mocking**: See [test-suite-structure.md](../core/test-suite-structure.md) for simple
+  mocking
 - **WebSockets**: See [websockets.md](../browser-apis/websockets.md) for real-time mocking

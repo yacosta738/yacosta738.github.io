@@ -5,32 +5,38 @@
 ### "Too much CPU time used"
 
 **Cause:** Worker exceeded CPU time limit (10ms on Free plan, 30s default / 5min max on Paid)  
-**Solution:** Use `ctx.waitUntil()` for background work, offload heavy compute to Durable Objects, or consider Workers AI for ML workloads
+**Solution:** Use `ctx.waitUntil()` for background work, offload heavy compute to Durable Objects,
+or consider Workers AI for ML workloads
 
 ### "Module-Level State Lost"
 
 **Cause:** Workers are stateless between requests; module-level variables reset unpredictably  
-**Solution:** Use KV, D1, or Durable Objects for persistent state; don't rely on module-level variables
+**Solution:** Use KV, D1, or Durable Objects for persistent state; don't rely on module-level
+variables
 
 ### "Body has already been used"
 
 **Cause:** Attempting to read response body twice (bodies are streams)  
-**Solution:** Clone response before reading: `response.clone()` or read once and create new Response with the text
+**Solution:** Clone response before reading: `response.clone()` or read once and create new Response
+with the text
 
 ### "Node.js module not found"
 
 **Cause:** Node.js built-ins not available by default  
-**Solution:** Use Workers APIs (e.g., R2 for file storage) or enable Node.js compat with `"compatibility_flags": ["nodejs_compat"]`
+**Solution:** Use Workers APIs (e.g., R2 for file storage) or enable Node.js compat with
+`"compatibility_flags": ["nodejs_compat"]`
 
 ### "Cannot fetch in global scope"
 
 **Cause:** Attempting to use fetch during module initialization  
-**Solution:** Move fetch calls inside handler functions (fetch, scheduled, etc.) where they're allowed
+**Solution:** Move fetch calls inside handler functions (fetch, scheduled, etc.) where they're
+allowed
 
 ### "Subrequest depth limit exceeded"
 
 **Cause:** Too many nested subrequests creating deep call chain  
-**Solution:** Flatten request chain or use service bindings for direct Worker-to-Worker communication
+**Solution:** Flatten request chain or use service bindings for direct Worker-to-Worker
+communication
 
 ### "D1 read-after-write inconsistency"
 
@@ -117,17 +123,17 @@ See [frameworks.md](./frameworks.md) for full patterns
 
 ## Limits
 
-| Limit | Value | Notes |
-|-------|-------|-------|
-| Request size | 100 MB | Maximum incoming request size |
-| Response size | Unlimited | Supports streaming |
-| CPU time (Free) | 10ms | Free plan |
-| CPU time (Paid) | 30s default / 5min max | Configurable via `limits.cpu_ms` |
-| Subrequests (Free) | 50 | Per invocation |
-| Subrequests (Paid) | 10,000 | Per invocation |
-| Subrequest operations (KV, R2, Cache API) | 1,000 | Shared across KV reads, R2 ops, Cache API calls per request |
-| KV value size | 25 MiB | Maximum per key |
-| Environment variable size | 5 KB | Per variable |
+| Limit                                     | Value                  | Notes                                                       |
+|-------------------------------------------|------------------------|-------------------------------------------------------------|
+| Request size                              | 100 MB                 | Maximum incoming request size                               |
+| Response size                             | Unlimited              | Supports streaming                                          |
+| CPU time (Free)                           | 10ms                   | Free plan                                                   |
+| CPU time (Paid)                           | 30s default / 5min max | Configurable via `limits.cpu_ms`                            |
+| Subrequests (Free)                        | 50                     | Per invocation                                              |
+| Subrequests (Paid)                        | 10,000                 | Per invocation                                              |
+| Subrequest operations (KV, R2, Cache API) | 1,000                  | Shared across KV reads, R2 ops, Cache API calls per request |
+| KV value size                             | 25 MiB                 | Maximum per key                                             |
+| Environment variable size                 | 5 KB                   | Per variable                                                |
 
 ## See Also
 

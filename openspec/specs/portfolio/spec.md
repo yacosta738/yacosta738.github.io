@@ -56,7 +56,8 @@ The system MUST redirect any `/en/*` path to the same path without the `/en` pre
 
 ### Requirement: Tests cover locale redirects when test suite exists
 
-If automated tests exist for portfolio routing, the test suite MUST include coverage for the locale redirect behaviors.
+If automated tests exist for portfolio routing, the test suite MUST include coverage for the locale
+redirect behaviors.
 
 #### Scenario: Redirect behavior is covered by tests
 

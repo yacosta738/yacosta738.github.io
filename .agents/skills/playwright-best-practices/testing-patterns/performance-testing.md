@@ -6,8 +6,7 @@
 2. [Performance Metrics](#performance-metrics)
 3. [Performance Budgets](#performance-budgets)
 4. [Lighthouse Integration](#lighthouse-integration)
-5. [Performance Fixtures](#performance-fixtures)
-6. [CI Performance Monitoring](#ci-performance-monitoring)
+5. [CI Performance Monitoring](#ci-performance-monitoring)
 
 ## Core Web Vitals
 
@@ -464,7 +463,7 @@ test("no performance regression", async ({ page }) => {
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                | Problem                   | Solution                         |
-| --------------------------- | ------------------------- | -------------------------------- |
+|-----------------------------|---------------------------|----------------------------------|
 | Testing only once           | Results vary              | Run multiple times, use averages |
 | Ignoring network conditions | Unrealistic results       | Test with throttling             |
 | No baseline comparison      | Can't detect regressions  | Track metrics over time          |
@@ -472,5 +471,6 @@ test("no performance regression", async ({ page }) => {
 
 ## Related References
 
-- **Performance Optimization**: See [performance.md](../infrastructure-ci-cd/performance.md) for test execution performance
+- **Performance Optimization**: See [performance.md](../infrastructure-ci-cd/performance.md) for
+  test execution performance
 - **CI/CD**: See [ci-cd.md](../infrastructure-ci-cd/ci-cd.md) for CI integration

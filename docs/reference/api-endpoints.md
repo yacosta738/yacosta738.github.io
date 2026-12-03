@@ -1,6 +1,7 @@
 # API Endpoint Reference
 
-This document provides a detailed technical reference for the API endpoints exposed by the Cloudflare Worker.
+This document provides a detailed technical reference for the API endpoints exposed by the
+Cloudflare Worker.
 
 ## `POST /api/contact`
 
@@ -48,17 +49,17 @@ sequenceDiagram
 
 ### Validation Rules
 
--   `name`: Required, non-empty string.
--   `email`: Required, valid email format, max length 254.
--   `subject`: Required, non-empty string.
--   `message`: Required, non-empty string.
--   `_gotcha`: Optional string (honeypot field).
+- `name`: Required, non-empty string.
+- `email`: Required, valid email format, max length 254.
+- `subject`: Required, non-empty string.
+- `message`: Required, non-empty string.
+- `_gotcha`: Optional string (honeypot field).
 
 ### Required Environment Variables
 
--   `WEBHOOK_AUTH_TOKEN`
--   `WEBHOOK_FORM_TOKEN_ID`
--   `CONTACT_WEBHOOK_URL`
+- `WEBHOOK_AUTH_TOKEN`
+- `WEBHOOK_FORM_TOKEN_ID`
+- `CONTACT_WEBHOOK_URL`
 
 ---
 
@@ -105,14 +106,14 @@ sequenceDiagram
 
 ### Validation Rules
 
--   `email`: Required, valid email format, max length 254.
--   `_gotcha`: Optional string (honeypot field).
+- `email`: Required, valid email format, max length 254.
+- `_gotcha`: Optional string (honeypot field).
 
 ### Required Environment Variables
 
--   `WEBHOOK_AUTH_TOKEN`
--   `WEBHOOK_FORM_TOKEN_ID`
--   `NEWSLETTER_WEBHOOK_URL`
+- `WEBHOOK_AUTH_TOKEN`
+- `WEBHOOK_FORM_TOKEN_ID`
+- `NEWSLETTER_WEBHOOK_URL`
 
 ---
 
@@ -120,19 +121,23 @@ sequenceDiagram
 
 ### Responses
 
--   **200 OK**: The request was successful.
--   **400 Bad Request**: Input validation failed.
--   **500 Internal Server Error**: A server-side error occurred (e.g., missing configuration, webhook failure).
+- **200 OK**: The request was successful.
+- **400 Bad Request**: Input validation failed.
+- **500 Internal Server Error**: A server-side error occurred (e.g., missing configuration, webhook
+  failure).
 
 ### Security
 
--   **Honeypot**: Both endpoints use a `_gotcha` field to trap simple bots. If this field has a value, the API returns a successful response but does not process the request.
--   **ReDoS-Safe Validation**: Email validation uses a secure regex to prevent Regular Expression Denial of Service attacks.
+- **Honeypot**: Both endpoints use a `_gotcha` field to trap simple bots. If this field has a value,
+  the API returns a successful response but does not process the request.
+- **ReDoS-Safe Validation**: Email validation uses a secure regex to prevent Regular Expression
+  Denial of Service attacks.
 
 ### Testing
 
 Unit tests for both endpoints can be found in:
--   `apps/api/src/endpoints/contact.test.ts`
--   `apps/api/src/endpoints/newsletter.test.ts`
 
-```
+- `apps/api/src/endpoints/contact.test.ts`
+- `apps/api/src/endpoints/newsletter.test.ts`
+
+```text

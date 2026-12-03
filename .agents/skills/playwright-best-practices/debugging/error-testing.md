@@ -162,7 +162,9 @@ test("handles failure during request", async ({ page }) => {
 
 ## Offline Testing
 
-This section covers **unexpected network failures** and error recovery. For **offline-first apps (PWAs)** with service workers, caching, and background sync, see [service-workers.md](service-workers.md#offline-testing).
+This section covers **unexpected network failures** and error recovery. For **offline-first apps (
+PWAs)** with service workers, caching, and background sync,
+see [service-workers.md](service-workers.md#offline-testing).
 
 ### Go Offline During Session
 
@@ -348,7 +350,7 @@ test("handles server validation errors", async ({ page }) => {
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern             | Problem                        | Solution                               |
-| ------------------------ | ------------------------------ | -------------------------------------- |
+|--------------------------|--------------------------------|----------------------------------------|
 | Only testing happy path  | Misses error handling bugs     | Test all error scenarios               |
 | No network failure tests | App crashes on poor connection | Test offline/slow/failed requests      |
 | Skipping loading states  | Janky UX not caught            | Assert loading UI appears              |

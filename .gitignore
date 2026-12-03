@@ -39,6 +39,7 @@ test-results/
 
 # GitHub App credentials
 gha-creds-*.json
+/.agents/rpi/
 # START AI Agent Symlinks
 .agents/skills/*.bak
 .claude/commands

@@ -12,7 +12,8 @@
 
 ### Basic Query with Variables
 
-All GraphQL requests go through `POST` to a single endpoint. Send `query`, `variables`, and optionally `operationName` in the JSON body.
+All GraphQL requests go through `POST` to a single endpoint. Send `query`, `variables`, and
+optionally `operationName` in the JSON body.
 
 ```typescript
 import { test, expect } from "@playwright/test";
@@ -266,18 +267,19 @@ test("fetch and update item", async ({ request }) => {
 
 ## Anti-Patterns
 
-| Don't Do This | Problem | Do This Instead |
-| --- | --- | --- |
-| Check only `response.ok()` | GraphQL returns 200 even on errors — `errors` array is the real signal | Always check both `data` and `errors` in the response body |
-| Ignore `errors` array | Validation and auth errors appear in `errors`, not HTTP status | Destructure and assert: `expect(errors).toBeUndefined()` |
-| Hardcode query strings inline everywhere | Duplicated queries are hard to maintain | Extract queries to constants or use a helper function |
-| Skip variable validation | Invalid variables cause cryptic server errors | Validate input shape before sending |
+| Don't Do This                            | Problem                                                                | Do This Instead                                            |
+|------------------------------------------|------------------------------------------------------------------------|------------------------------------------------------------|
+| Check only `response.ok()`               | GraphQL returns 200 even on errors — `errors` array is the real signal | Always check both `data` and `errors` in the response body |
+| Ignore `errors` array                    | Validation and auth errors appear in `errors`, not HTTP status         | Destructure and assert: `expect(errors).toBeUndefined()`   |
+| Hardcode query strings inline everywhere | Duplicated queries are hard to maintain                                | Extract queries to constants or use a helper function      |
+| Skip variable validation                 | Invalid variables cause cryptic server errors                          | Validate input shape before sending                        |
 
 ## Troubleshooting
 
 ### GraphQL returns 200 but data is null
 
-**Cause**: GraphQL servers return HTTP 200 even when the query has errors. The actual error is in the `errors` array.
+**Cause**: GraphQL servers return HTTP 200 even when the query has errors. The actual error is in
+the `errors` array.
 
 **Fix**: Always destructure and check both `data` and `errors`.
 
@@ -308,7 +310,8 @@ console.log(data.__type.fields);
 
 ### Variables not being applied
 
-**Cause**: Variable names in the query don't match the `variables` object keys, or types don't match.
+**Cause**: Variable names in the query don't match the `variables` object keys, or types don't
+match.
 
 **Fix**: Ensure variable names match exactly (case-sensitive) and types align with the schema.
 

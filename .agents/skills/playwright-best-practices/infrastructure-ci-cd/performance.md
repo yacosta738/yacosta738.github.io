@@ -120,19 +120,25 @@ jobs:
       - run: npx playwright test --shard=${{ matrix.shard }}/4
 ```
 
-> **For comprehensive CI sharding** (blob reports, merging sharded results, full workflows), see [ci-cd.md](ci-cd.md#sharding).
+> **For comprehensive CI sharding** (blob reports, merging sharded results, full workflows),
+> see [ci-cd.md](ci-cd.md#sharding).
 
 ## Test Optimization
 
 ### Reuse Authentication
 
-Avoid logging in for every test. Use setup projects with storage state to authenticate once and reuse the session.
+Avoid logging in for every test. Use setup projects with storage state to authenticate once and
+reuse the session.
 
-> **For authentication patterns** (storage state, multiple auth states, setup projects), see [fixtures-hooks.md](fixtures-hooks.md#authentication-patterns).
+> **For authentication patterns** (storage state, multiple auth states, setup projects),
+> see [fixtures-hooks.md](fixtures-hooks.md#authentication-patterns).
 
 ### Reuse Page State (serial only — trade-off with isolation)
 
-Sharing a single page/context across tests with `beforeAll`/`afterAll` is **not recommended** for most suites: it breaks test isolation, causes state leak between tests, and makes failures harder to debug. Prefer a fresh `page` per test (Playwright default). Use shared page only when you explicitly need serial execution and accept no isolation.
+Sharing a single page/context across tests with `beforeAll`/`afterAll` is **not recommended** for
+most suites: it breaks test isolation, causes state leak between tests, and makes failures harder to
+debug. Prefer a fresh `page` per test (Playwright default). Use shared page only when you explicitly
+need serial execution and accept no isolation.
 
 ```typescript
 // ⚠️ Serial only, no isolation: state from one test leaks into the next.
@@ -282,23 +288,36 @@ test.beforeEach(async ({ page }) => {
 
 ### Default: one context per test
 
-Playwright gives each test its own browser context (and page). That gives isolation: no shared cookies, storage, or DOM between tests, so failures don’t carry over and you can run tests in any order or in parallel. Keep this default unless you have a clear reason to share state.
+Playwright gives each test its own browser context (and page). That gives isolation: no shared
+cookies, storage, or DOM between tests, so failures don’t carry over and you can run tests in any
+order or in parallel. Keep this default unless you have a clear reason to share state.
 
 ### Avoiding state leak in parallel runs
 
-- **Do not** rely on shared mutable state (e.g. a single `page` or `context` in `beforeAll`) when tests can run in parallel. State from one test can leak into another and cause flaky, order-dependent failures.
-- Use **fixtures** for setup/teardown and **`beforeEach`** for per-test navigation so each test gets a fresh page or a clean slate.
-- For **backend or DB state** shared across tests, isolate per worker so parallel workers don’t collide. Use a worker-scoped fixture and `testInfo.workerIndex` (or `process.env.TEST_WORKER_INDEX`) to create unique data per worker (e.g. unique user or DB prefix). See [fixtures-hooks.md](../core/fixtures-hooks.md) for worker-scoped fixtures and [debugging.md](../debugging/debugging.md) for debugging flaky parallel runs.
+- **Do not** rely on shared mutable state (e.g. a single `page` or `context` in `beforeAll`) when
+  tests can run in parallel. State from one test can leak into another and cause flaky,
+  order-dependent failures.
+- Use **fixtures** for setup/teardown and **`beforeEach`** for per-test navigation so each test gets
+  a fresh page or a clean slate.
+- For **backend or DB state** shared across tests, isolate per worker so parallel workers don’t
+  collide. Use a worker-scoped fixture and `testInfo.workerIndex` (or
+  `process.env.TEST_WORKER_INDEX`) to create unique data per worker (e.g. unique user or DB prefix).
+  See [fixtures-hooks.md](../core/fixtures-hooks.md) for worker-scoped fixtures
+  and [debugging.md](../debugging/debugging.md) for debugging flaky parallel runs.
 
 ### Debugging flaky parallel runs
 
 If a test is flaky only with multiple workers:
 
-1. **Reproduce**: Run with default workers and `--repeat-each=10` (or `--repeat-each=100 --max-failures=1`).
-2. **Confirm parallel-specific**: Run with `--workers=1`. If the failure disappears, the cause is likely shared state or non-isolated backend/DB data.
-3. **Fix**: Remove shared page/context; use per-test fixtures and `beforeEach`; isolate test data per worker with `workerIndex` in a worker-scoped fixture.
+1. **Reproduce**: Run with default workers and `--repeat-each=10` (or
+   `--repeat-each=100 --max-failures=1`).
+2. **Confirm parallel-specific**: Run with `--workers=1`. If the failure disappears, the cause is
+   likely shared state or non-isolated backend/DB data.
+3. **Fix**: Remove shared page/context; use per-test fixtures and `beforeEach`; isolate test data
+   per worker with `workerIndex` in a worker-scoped fixture.
 
-Workers are restarted after a test failure so subsequent tests in that worker get a clean environment; fixing isolation still prevents the initial flakiness.
+Workers are restarted after a test failure so subsequent tests in that worker get a clean
+environment; fixing isolation still prevents the initial flakiness.
 
 ## Resource Management
 
@@ -436,7 +455,7 @@ test("lighthouse audit", async ({ page }) => {
 ## Performance Checklist
 
 | Optimization                   | Impact     |
-| ------------------------------ | ---------- |
+|--------------------------------|------------|
 | Enable `fullyParallel`         | High       |
 | Reuse authentication           | High       |
 | Mock heavy APIs                | High       |
@@ -449,5 +468,7 @@ test("lighthouse audit", async ({ page }) => {
 ## Related References
 
 - **CI/CD sharding**: See [ci-cd.md](ci-cd.md) for CI configuration
-- **Test organization**: See [test-suite-structure.md](../core/test-suite-structure.md) for structuring tests
-- **Fixtures for reuse**: See [fixtures-hooks.md](../core/fixtures-hooks.md) for authentication patterns
+- **Test organization**: See [test-suite-structure.md](../core/test-suite-structure.md) for
+  structuring tests
+- **Fixtures for reuse**: See [fixtures-hooks.md](../core/fixtures-hooks.md) for authentication
+  patterns

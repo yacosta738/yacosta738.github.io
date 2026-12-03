@@ -31,6 +31,7 @@ await languageMapper.initialize();
 			{languages.map((language) => {
 				const key = languageMapper.findLocaleCode(language.language);
 				// Ensure key is a supported locale before using it in href
+
 				const localeCode =
 					typeof key === "string" && Object.hasOwn(LOCALES, key)
 						? (key as Lang)

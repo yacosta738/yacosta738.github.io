@@ -1,10 +1,12 @@
 # Cloudflare Pipelines
 
-ETL streaming platform for ingesting, transforming, and loading data into R2 with SQL transformations.
+ETL streaming platform for ingesting, transforming, and loading data into R2 with SQL
+transformations.
 
 ## Overview
 
 Pipelines provides:
+
 - **Streams**: Durable event buffers (HTTP/Workers ingestion)
 - **Pipelines**: SQL-based transformations
 - **Sinks**: R2 destinations (Iceberg tables or Parquet/JSON files)
@@ -14,17 +16,17 @@ Pipelines provides:
 
 ## Architecture
 
-```
+```text
 Data Sources → Streams → Pipelines (SQL) → Sinks → R2
                  ↑          ↓                ↓
             HTTP/Workers  Transform     Iceberg/Parquet
 ```
 
-| Component | Purpose | Key Feature |
-|-----------|---------|-------------|
-| Streams | Event ingestion | Structured (validated) or unstructured |
-| Pipelines | Transform with SQL | Immutable after creation |
-| Sinks | Write to R2 | Exactly-once delivery |
+| Component | Purpose            | Key Feature                            |
+|-----------|--------------------|----------------------------------------|
+| Streams   | Event ingestion    | Structured (validated) or unstructured |
+| Pipelines | Transform with SQL | Immutable after creation               |
+| Sinks     | Write to R2        | Exactly-once delivery                  |
 
 ## Quick Start
 
@@ -34,6 +36,7 @@ npx wrangler pipelines setup
 ```
 
 **Minimal Worker example:**
+
 ```typescript
 interface Env {
   STREAM: Pipeline;
@@ -53,7 +56,7 @@ export default {
 
 ## Which Sink Type?
 
-```
+```text
 Need SQL queries on data?
   → R2 Data Catalog (Iceberg)
     ✅ ACID transactions, time-travel, schema evolution
@@ -80,12 +83,14 @@ Using external tools (Spark/Athena)?
 ## Reading Order
 
 **New to Pipelines?** Start here:
+
 1. [configuration.md](./configuration.md) - Setup streams, sinks, pipelines
 2. [api.md](./api.md) - Send events, TypeScript types, SQL functions
 3. [patterns.md](./patterns.md) - Best practices, integrations, complete example
 4. [gotchas.md](./gotchas.md) - Critical warnings, troubleshooting
 
 **Task-based routing:**
+
 - Setup pipeline → [configuration.md](./configuration.md)
 - Send/query data → [api.md](./api.md)
 - Implement pattern → [patterns.md](./patterns.md)
@@ -93,10 +98,14 @@ Using external tools (Spark/Athena)?
 
 ## In This Reference
 
-- [configuration.md](./configuration.md) - wrangler.jsonc bindings, schema definition, sink options, CLI commands
-- [api.md](./api.md) - Pipeline binding interface, send() method, HTTP ingest, SQL function reference
-- [patterns.md](./patterns.md) - Fire-and-forget, schema validation with Zod, integrations, performance tuning
-- [gotchas.md](./gotchas.md) - Silent validation failures, immutable pipelines, latency expectations, limits
+- [configuration.md](./configuration.md) - wrangler.jsonc bindings, schema definition, sink options,
+  CLI commands
+- [api.md](./api.md) - Pipeline binding interface, send() method, HTTP ingest, SQL function
+  reference
+- [patterns.md](./patterns.md) - Fire-and-forget, schema validation with Zod, integrations,
+  performance tuning
+- [gotchas.md](./gotchas.md) - Silent validation failures, immutable pipelines, latency
+  expectations, limits
 
 ## See Also
 

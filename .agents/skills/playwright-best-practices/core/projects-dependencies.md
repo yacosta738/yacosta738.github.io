@@ -203,9 +203,11 @@ export default defineConfig({
 
 ### Authentication Setup
 
-Setup projects are the recommended way to handle authentication. They run before your main test projects and can use Playwright fixtures.
+Setup projects are the recommended way to handle authentication. They run before your main test
+projects and can use Playwright fixtures.
 
-> **For complete authentication patterns** (storage state, multiple auth states, auth fixtures), see [fixtures-hooks.md](fixtures-hooks.md#authentication-patterns).
+> **For complete authentication patterns** (storage state, multiple auth states, auth fixtures),
+> see [fixtures-hooks.md](fixtures-hooks.md#authentication-patterns).
 
 ### Data Seeding Setup
 
@@ -440,7 +442,7 @@ teardown("cleanup", async ({ request }) => {
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern               | Problem                | Solution                            |
-| -------------------------- | ---------------------- | ----------------------------------- |
+|----------------------------|------------------------|-------------------------------------|
 | Too many browser projects  | Slow CI, expensive     | Focus on critical browsers          |
 | Missing setup dependencies | Tests fail randomly    | Declare all dependencies explicitly |
 | Duplicated configuration   | Hard to maintain       | Extract shared config               |

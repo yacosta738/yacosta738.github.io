@@ -19,7 +19,7 @@ technical SEO, on-page optimization, and structured data.
 Search ranking factors (approximate influence):
 
 | Factor                            | Influence | This Skill                                         |
-|-----------------------------------|-----------|----------------------------------------------------|
+| --------------------------------- | --------- | -------------------------------------------------- |
 | Content quality & relevance       | ~40%      | Partial (structure)                                |
 | Backlinks & authority             | ~25%      | ✗                                                  |
 | Technical SEO                     | ~15%      | ✓                                                  |
@@ -110,7 +110,7 @@ Sitemap: https://example.com/sitemap.xml
 
 ### URL structure
 
-```
+```text
 ✅ Good URLs:
 https://example.com/products/blue-widget
 https://example.com/blog/how-to-use-widgets
@@ -141,7 +141,7 @@ https://example.com/products/item/category/subcategory/blue-widget-2024-sale-dis
 
 **Security headers for SEO trust signals:**
 
-```
+```text
 Strict-Transport-Security: max-age=31536000; includeSubDomains
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY

@@ -254,7 +254,9 @@ test("cache updates on new version", async ({ page }) => {
 
 ## Offline Testing
 
-This section covers **offline-first apps (PWAs)** that are designed to work offline using service workers, caching, and background sync. For testing **unexpected network failures** (error recovery, graceful degradation), see [error-testing.md](error-testing.md#offline-testing).
+This section covers **offline-first apps (PWAs)** that are designed to work offline using service
+workers, caching, and background sync. For testing **unexpected network failures** (error recovery,
+graceful degradation), see [error-testing.md](error-testing.md#offline-testing).
 
 ### Simulating Offline Mode
 
@@ -489,7 +491,7 @@ test("sync event fires when online", async ({ context, page }) => {
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                   | Problem                 | Solution                                     |
-| ------------------------------ | ----------------------- | -------------------------------------------- |
+|--------------------------------|-------------------------|----------------------------------------------|
 | Not clearing SW between tests  | Tests affect each other | Unregister SW in beforeEach                  |
 | Not waiting for SW ready       | Race conditions         | Always await `navigator.serviceWorker.ready` |
 | Testing in isolation only      | Misses real SW behavior | Test with actual caching                     |
@@ -498,7 +500,10 @@ test("sync event fires when online", async ({ context, page }) => {
 
 ## Related References
 
-- **Network Failures**: See [error-testing.md](error-testing.md#offline-testing) for unexpected network failure patterns
+- **Network Failures**: See [error-testing.md](error-testing.md#offline-testing) for unexpected
+  network failure patterns
 - **Browser APIs**: See [browser-apis.md](browser-apis.md) for permissions
-- **Network Mocking**: See [network-advanced.md](../advanced/network-advanced.md) for network interception
-- **Browser Extensions**: See [browser-extensions.md](../testing-patterns/browser-extensions.md) for extension service worker patterns
+- **Network Mocking**: See [network-advanced.md](../advanced/network-advanced.md) for network
+  interception
+- **Browser Extensions**: See [browser-extensions.md](../testing-patterns/browser-extensions.md) for
+  extension service worker patterns

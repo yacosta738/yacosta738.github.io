@@ -1,10 +1,13 @@
 # Guide: hCaptcha Security Implementation
 
-This document describes the hCaptcha implementation for bot protection on the contact and newsletter forms.
+This document describes the hCaptcha implementation for bot protection on the contact and newsletter
+forms.
 
 ## 1. Overview
 
-hCaptcha is a CAPTCHA service that protects the site from bots and spam while respecting user privacy. This project uses hCaptcha v1 with both client-side and server-side verification to ensure that form submissions come from real users.
+hCaptcha is a CAPTCHA service that protects the site from bots and spam while respecting user
+privacy. This project uses hCaptcha v1 with both client-side and server-side verification to ensure
+that form submissions come from real users.
 
 ## 2. How It Works: Architecture
 
@@ -17,9 +20,11 @@ hCaptcha is a CAPTCHA service that protects the site from bots and spam while re
 
 ### Server-side Flow
 
-1. **Receive Request**: The Cloudflare Worker API endpoint receives the form data, including the hCaptcha token.
+1. **Receive Request**: The Cloudflare Worker API endpoint receives the form data, including the
+   hCaptcha token.
 2. **Verify Token**: The worker sends the token to the hCaptcha API for verification.
-3. **Process Form**: If the token is valid, the worker processes the form submission (e.g., forwards it to a webhook). If invalid, it rejects the request.
+3. **Process Form**: If the token is valid, the worker processes the form submission (e.g., forwards
+   it to a webhook). If invalid, it rejects the request.
 
 ```mermaid
 sequenceDiagram
@@ -45,7 +50,8 @@ sequenceDiagram
 
 ## 3. Setup and Configuration
 
-To get hCaptcha working, you need to configure a public **Site Key** for the frontend and a private **Secret Key** for the backend.
+To get hCaptcha working, you need to configure a public **Site Key** for the frontend and a private
+**Secret Key** for the backend.
 
 ### Step 1: Get hCaptcha Keys
 
@@ -90,7 +96,8 @@ When prompted, paste your hCaptcha **Secret Key**.
 
 ### Step 4: Local Development Setup
 
-To run the API worker locally, create a `.dev.vars` file in the `apps/api` directory and add your secret key.
+To run the API worker locally, create a `.dev.vars` file in the `apps/api` directory and add your
+secret key.
 
 ```bash
 # Navigate to the API directory
@@ -100,34 +107,46 @@ cd apps/api
 echo "HCAPTCHA_SECRET_KEY=YOUR_SECRET_KEY_HERE" >> .dev.vars
 ```
 
-> **Note**: The `.dev.vars` file is included in `.gitignore` and should not be committed to source control.
+> **Note**: The `.dev.vars` file is included in `.gitignore` and should not be committed to source
+> control.
 
 ## 4. Implementation Details
 
 ### Frontend Components
 
-- **`HCaptcha.astro`**: A reusable component at `packages/shared/src/components/atoms/HCaptcha.astro` that handles loading the hCaptcha script and rendering the widget.
-- **Form Integrations**: The widget is integrated into the contact form (`Contact.astro`) and the newsletter form (`CtaNewsletterSubscription.astro`). Client-side scripts in these components ensure a token is present before allowing a form to be submitted.
+- **`HCaptcha.astro`**: A reusable component at
+  `packages/shared/src/components/atoms/HCaptcha.astro` that handles loading the hCaptcha script and
+  rendering the widget.
+- **Form Integrations**: The widget is integrated into the contact form (`Contact.astro`) and the
+  newsletter form (`CtaNewsletterSubscription.astro`). Client-side scripts in these components
+  ensure a token is present before allowing a form to be submitted.
 
 ### Backend Verification
 
-- **Verification Utility**: A function at `apps/api/src/utils/hcaptcha.ts` handles the communication with the hCaptcha `siteverify` API endpoint.
-- **API Endpoints**: The `contact.ts` and `newsletter.ts` endpoints in `apps/api/src/endpoints/` both call the verification utility before processing any data. If verification fails, they return a `400 Bad Request` error.
+- **Verification Utility**: A function at `apps/api/src/utils/hcaptcha.ts` handles the communication
+  with the hCaptcha `siteverify` API endpoint.
+- **API Endpoints**: The `contact.ts` and `newsletter.ts` endpoints in `apps/api/src/endpoints/`
+  both call the verification utility before processing any data. If verification fails, they return
+  a `400 Bad Request` error.
 
 ## 5. Testing
 
-hCaptcha provides a set of test keys that always pass or fail, allowing for safe testing without real challenges.
+hCaptcha provides a set of test keys that always pass or fail, allowing for safe testing without
+real challenges.
 
 - **Test Site Key**: `10000000-ffff-ffff-ffff-000000000001`
 - **Test Secret Key**: `0x0000000000000000000000000000000000000000`
 
-You can temporarily use these in your `.env` and `.dev.vars` files to test the integration flow. **Remember to replace them with your actual production keys before deploying.**
+You can temporarily use these in your `.env` and `.dev.vars` files to test the integration flow.
+**Remember to replace them with your actual production keys before deploying.**
 
 ### How to Test for Errors
 
 1. **Missing Token**: Submit a form without completing the CAPTCHA. The UI should block it.
-2. **Invalid Token**: Manually alter the token in your browser's developer tools before submission. The API should return a 400 error.
-3. **Expired Token**: Complete the CAPTCHA, wait for more than 2 minutes, and then submit the form. The API should return a 400 error.
+2. **Invalid Token**: Manually alter the token in your browser's developer tools before submission.
+   The API should return a 400 error.
+3. **Expired Token**: Complete the CAPTCHA, wait for more than 2 minutes, and then submit the form.
+   The API should return a 400 error.
 
 ## 6. Troubleshooting
 

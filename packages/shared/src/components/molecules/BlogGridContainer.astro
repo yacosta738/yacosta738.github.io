@@ -107,18 +107,22 @@ const priorityImageIndex = prioritizeFirstImage
 	>
 		{finalDisplayPosts.map((post, index) => {
 			// Determine special grid classes based on position
+
 			let specialClasses = "";
 
 			// Apply large layout to positions defined in largePositions array
+
 			if (largePositions.includes(index)) {
 				specialClasses = "md:col-span-2 md:row-span-2";
 			}
 
 			// Set loading strategy: eager for first 6 articles that are likely in initial viewport
+
 			const isPriorityImage = index === priorityImageIndex;
 			const imageLoading = index < 6 || isPriorityImage ? "eager" : "lazy";
 
 			// Get the URL and link attributes for the post
+
 			const postUrl = getBlogPostUrl(post, currentLocale, Astro.site?.origin);
 			const target = getBlogPostTarget(post);
 			const rel = getBlogPostRel(post);

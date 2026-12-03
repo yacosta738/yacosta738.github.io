@@ -1,6 +1,7 @@
 # File Upload & Download Testing
 
-> For advanced patterns (progress tracking, cancellation, retry logic), see [file-upload-download.md](./file-upload-download.md)
+> For advanced patterns (progress tracking, cancellation, retry logic),
+> see [file-upload-download.md](./file-upload-download.md)
 
 ## Table of Contents
 
@@ -365,7 +366,7 @@ test("verify JSON export", async ({ page }, testInfo) => {
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                          | Problem                         | Solution                                      |
-| ------------------------------------- | ------------------------------- | --------------------------------------------- |
+|---------------------------------------|---------------------------------|-----------------------------------------------|
 | Not waiting for download              | Race condition, test fails      | Always use `waitForEvent("download")`         |
 | Hardcoded download paths              | Conflicts in parallel runs      | Use `testInfo.outputPath()`                   |
 | Skipping content verification         | Download might be empty/corrupt | Verify file content when possible             |

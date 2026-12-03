@@ -1,6 +1,7 @@
 # C3 (create-cloudflare)
 
-Official CLI for scaffolding Cloudflare Workers and Pages projects with templates, TypeScript, and instant deployment.
+Official CLI for scaffolding Cloudflare Workers and Pages projects with templates, TypeScript, and
+instant deployment.
 
 ## Quick Start
 
@@ -17,7 +18,7 @@ npm create cloudflare@latest my-site -- --type=web-app --framework=astro --platf
 
 ## Platform Decision Tree
 
-```
+```text
 What are you building?
 
 ├─ API / WebSocket / Cron / Email handler
@@ -67,24 +68,24 @@ pnpm create cloudflare@latest
 
 ## In This Reference
 
-| File | Purpose | Use When |
-|------|---------|----------|
-| **api.md** | Complete CLI flag reference | Scripting, CI/CD, advanced usage |
+| File                 | Purpose                          | Use When                            |
+|----------------------|----------------------------------|-------------------------------------|
+| **api.md**           | Complete CLI flag reference      | Scripting, CI/CD, advanced usage    |
 | **configuration.md** | Generated files, bindings, types | Understanding output, customization |
-| **patterns.md** | Workflows, CI/CD, monorepos | Real-world integration |
-| **gotchas.md** | Troubleshooting failures | Deployment blocked, errors |
+| **patterns.md**      | Workflows, CI/CD, monorepos      | Real-world integration              |
+| **gotchas.md**       | Troubleshooting failures         | Deployment blocked, errors          |
 
 ## Reading Order
 
-| Task | Read |
-|------|------|
-| Create first project | README only |
-| Set up CI/CD | README → api → patterns |
-| Debug failed deploy | gotchas |
-| Understand generated files | configuration |
-| Full CLI reference | api |
-| Create custom template | patterns → configuration |
-| Convert existing project | README → patterns |
+| Task                       | Read                     |
+|----------------------------|--------------------------|
+| Create first project       | README only              |
+| Set up CI/CD               | README → api → patterns  |
+| Debug failed deploy        | gotchas                  |
+| Understand generated files | configuration            |
+| Full CLI reference         | api                      |
+| Create custom template     | patterns → configuration |
+| Convert existing project   | README → patterns        |
 
 ## Post-Creation
 

@@ -21,10 +21,10 @@ bodies that Astro can `render()`, so the existing remark/rehype plugins in
 
 **Choice**: Define `notionArticles` in `apps/blog/src/content.config.ts` with a Notion loader and
 merge results in `packages/shared/src/core/article/article.service.ts` (and related mapper/model
-updates).
-**Alternatives considered**: Replace the existing `articles` loader with a custom loader that merges
-local MD/MDX + Notion; materialize Notion to MD/MDX on disk.
-**Rationale**: Astro allows a single loader per collection, so a dedicated collection avoids
+updates). **Alternatives considered**: Replace the existing `articles` loader with a custom loader
+that merges
+local MD/MDX + Notion; materialize Notion to MD/MDX on disk. **Rationale**: Astro allows a single
+loader per collection, so a dedicated collection avoids
 reimplementing the glob loader and keeps local content unchanged while still satisfying dual-source
 requirements.
 
@@ -32,36 +32,36 @@ requirements.
 
 **Choice**: Map Notion properties to `title`, `description`, `date`, `lastModified`, `cover`,
 `author`, `tags`, `category`, `draft`, `featured` using the same schema as `articles`. Entries
-missing required fields or references are excluded with warnings, not build failures.
-**Alternatives considered**: Extend schema with Notion-specific fields or relax validation.
-**Rationale**: The current `article.mapper.ts` and filters depend on this shape and `reference(...)`
+missing required fields or references are excluded with warnings, not build failures. **Alternatives
+considered**: Extend schema with Notion-specific fields or relax validation. **Rationale**: The
+current `article.mapper.ts` and filters depend on this shape and `reference(...)`
 fields. Enforcing the same schema keeps behavior consistent and satisfies spec scenarios for missing
 fields.
 
 ### Decision: Deterministic slug collision handling prefers Astro content
 
 **Choice**: When two entries resolve to the same route id, keep the Astro `articles` entry and drop
-the Notion entry, recording a warning.
-**Alternatives considered**: Prefer Notion, append suffixes, or fail the build.
-**Rationale**: Local MD/MDX is the current source of truth. This avoids accidental content
+the Notion entry, recording a warning. **Alternatives considered**: Prefer Notion, append suffixes,
+or fail the build. **Rationale**: Local MD/MDX is the current source of truth. This avoids
+accidental content
 replacement and guarantees stable routing without failing builds.
 
 ### Decision: Cache Notion loader results for availability
 
 **Choice**: Use loader-level caching (e.g., `cache` option or a small on-disk cache path) and fall
-back to cached results when Notion API requests fail.
-**Alternatives considered**: Always require live Notion access; cache only in CI.
-**Rationale**: The spec requires builds to succeed without Notion access. A local cache is the most
+back to cached results when Notion API requests fail. **Alternatives considered**: Always require
+live Notion access; cache only in CI. **Rationale**: The spec requires builds to succeed without
+Notion access. A local cache is the most
 reliable fallback without generating content files.
 
 ### Decision: Custom Notion block rendering with patch-package or fork fallback
 
 **Choice**: Use loader-provided block rendering hooks to normalize callouts, embeds, and images. If
 the loader lacks required hooks or has bugs, patch it via `patch-package`; if issues persist, fork
-and pin a local package.
-**Alternatives considered**: Post-process rendered HTML in the blog templates or accept rendering
-gaps.
-**Rationale**: Block-level issues affect content quality and stability. Fixing at the loader keeps
+and pin a local package. **Alternatives considered**: Post-process rendered HTML in the blog
+templates or accept rendering
+gaps. **Rationale**: Block-level issues affect content quality and stability. Fixing at the loader
+keeps
 output consistent and contained.
 
 ## Data Flow

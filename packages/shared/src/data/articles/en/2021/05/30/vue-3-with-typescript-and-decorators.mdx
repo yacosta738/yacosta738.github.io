@@ -13,7 +13,9 @@ category: en/software-development
 draft: false
 ---
 
-Always use TypeScript and decorator libraries in Vue projects when you prefer a class-style component syntax. In this guide we'll build a simple counter component that can increment and decrement a value.
+Always use TypeScript and decorator libraries in Vue projects when you prefer a class-style
+component syntax.
+In this guide we'll build a simple counter component that can increment and decrement a value.
 
 First, create a new project using the Vue CLI. If you don't have it installed yet:
 
@@ -27,22 +29,25 @@ Create the project:
 vue create vue-typescript-decorators
 ```
 
-When prompted, choose "Manually select features" and enable TypeScript and Vuex (and Router if you need it).
+When prompted, choose "Manually select features" and enable TypeScript and Vuex (
+and Router if you need it).
 
-Below are the relevant snippets used in the example. They are presented as fenced code blocks so the MDX parser treats them as code and doesn't try to interpret Vue SFC markup inline.
+Below are the relevant snippets used in the example.
+They are presented as fenced code blocks so the MDX parser treats them as code and doesn't try to
+interpret Vue SFC markup inline.
 
 ```html
 <!-- src/views/Home.vue -->
 <template>
   <div class="home">
-    <img alt="Vue logo" src="../assets/logo.png" />
-    <Counter msg="Counter" />
-    <HelloWorld msg="Welcome to Your Vue.js + TypeScript App" />
+    <img alt="Vue logo" src="../assets/logo.png"/>
+    <Counter msg="Counter"/>
+    <HelloWorld msg="Welcome to Your Vue.js + TypeScript App"/>
   </div>
 </template>
 
 <script lang="ts">
-  import { Options, Vue } from 'vue-class-component'
+  import {Options, Vue} from 'vue-class-component'
   import HelloWorld from '@/components/HelloWorld.vue' // @ is an alias to /src
   import Counter from '@/components/Counter.vue'
 
@@ -53,7 +58,8 @@ Below are the relevant snippets used in the example. They are presented as fence
       Counter
     }
   })
-  export default class Home extends Vue {}
+  export default class Home extends Vue {
+  }
 </script>
 ```
 
@@ -63,13 +69,14 @@ Run the dev server:
 npm run serve
 ```
 
-Open the app at `http://localhost:8080`. Example source is available on GitHub: https://github.com/yacosta738/vue-typescript-decorators
+Open the app at `http://localhost:8080`.
+Example source is available on GitHub: https://github.com/yacosta738/vue-typescript-decorators
 
 ```typescript
 // src/store/counter.ts
-import { VuexModule, Module, Mutation, Action } from 'vuex-class-modules'
+import {VuexModule, Module, Mutation, Action} from 'vuex-class-modules'
 
-@Module({ generateMutationSetters: true })
+@Module({generateMutationSetters: true})
 export default class Counter extends VuexModule {
   // state
   private _count = 0
@@ -108,13 +115,13 @@ export default class Counter extends VuexModule {
 Register the module in `src/store/index.ts`:
 
 ```typescript
-import { createStore } from 'vuex'
+import {createStore} from 'vuex'
 import Counter from './counter'
 
 const store = createStore({})
 
 // tslint:disable-next-line:no-unused-expression
-new Counter({ store, name: 'counter' })
+new Counter({store, name: 'counter'})
 
 export default store
 ```
@@ -136,9 +143,9 @@ The `Counter` component example (class-style with decorators):
 </template>
 
 <script lang="ts">
-  import { Options, Vue } from 'vue-class-component'
-  import { Prop } from 'vue-property-decorator'
-  import { namespace } from 'vuex-class'
+  import {Options, Vue} from 'vue-class-component'
+  import {Prop} from 'vue-property-decorator'
+  import {namespace} from 'vuex-class'
 
   const counterModule = namespace('counter')
 
@@ -146,20 +153,32 @@ The `Counter` component example (class-style with decorators):
     name: 'Counter'
   })
   export default class Counter extends Vue {
-    @Prop({ type: String })
-    private msg!: string
+    @Prop({type: String})
+    private msg
+  !:
+    string
 
     @counterModule.State('_count')
-    private counter!: number
+    private counter
+  !:
+    number
 
     @counterModule.Getter('count')
-    private getCounter!: () => number
+    private getCounter
+  !: () =>
+    number
 
     @counterModule.Action
-    private add!: () => Promise<void>
+    private add
+  !: () =>
+
+    Promise<void>
 
     @counterModule.Action
-    private subtract!: () => Promise<void>
+    private subtract
+  !: () =>
+
+    Promise<void>
   }
 </script>
 ```

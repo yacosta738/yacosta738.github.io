@@ -46,15 +46,15 @@ await client.rulesets.delete({ zone_id: 'zone_id', ruleset_id: 'ruleset_id' });
 
 ### Actions by Phase
 
-| Action | Custom | Managed | Rate Limit | Description |
-|--------|--------|---------|------------|-------------|
-| `block` | ✅ | ❌ | ✅ | Block request with 403 |
-| `challenge` | ✅ | ❌ | ✅ | Show CAPTCHA challenge |
-| `js_challenge` | ✅ | ❌ | ✅ | JS-based challenge |
-| `managed_challenge` | ✅ | ❌ | ✅ | Smart challenge (recommended) |
-| `log` | ✅ | ❌ | ✅ | Log only, don't block |
-| `skip` | ✅ | ❌ | ❌ | Skip rule evaluation |
-| `execute` | ❌ | ✅ | ❌ | Deploy managed ruleset |
+| Action              | Custom | Managed | Rate Limit | Description                   |
+|---------------------|--------|---------|------------|-------------------------------|
+| `block`             | ✅     | ❌      | ✅         | Block request with 403        |
+| `challenge`         | ✅     | ❌      | ✅         | Show CAPTCHA challenge        |
+| `js_challenge`      | ✅     | ❌      | ✅         | JS-based challenge            |
+| `managed_challenge` | ✅     | ❌      | ✅         | Smart challenge (recommended) |
+| `log`               | ✅     | ❌      | ✅         | Log only, don't block         |
+| `skip`              | ✅     | ❌      | ❌         | Skip rule evaluation          |
+| `execute`           | ❌     | ✅      | ❌         | Deploy managed ruleset        |
 
 ### Phases (Execution Order)
 
@@ -176,6 +176,7 @@ or              // Logical OR
 Skip rules bypass subsequent rule evaluation. Two skip types:
 
 **Skip current ruleset**: Skip remaining rules in current phase only
+
 ```typescript
 {
   action: 'skip',
@@ -188,6 +189,7 @@ Skip rules bypass subsequent rule evaluation. Two skip types:
 ```
 
 **Skip entire phases**: Skip one or more phases completely
+
 ```typescript
 {
   action: 'skip',
@@ -199,4 +201,5 @@ Skip rules bypass subsequent rule evaluation. Two skip types:
 }
 ```
 
-**Note**: Skip rules in custom phase can skip managed/ratelimit phases, but not vice versa (execution order).
+**Note**: Skip rules in custom phase can skip managed/ratelimit phases, but not vice versa
+(execution order).

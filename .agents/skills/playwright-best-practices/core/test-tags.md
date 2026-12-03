@@ -270,7 +270,7 @@ test.describe(
 ## Common Tag Categories
 
 | Category        | Tags                                          | Purpose                       |
-| --------------- | --------------------------------------------- | ----------------------------- |
+|-----------------|-----------------------------------------------|-------------------------------|
 | **Speed**       | `@fast`, `@slow`                              | Execution time classification |
 | **Priority**    | `@critical`, `@p0`, `@p1`, `@p2`              | Business importance           |
 | **Type**        | `@smoke`, `@regression`, `@e2e`               | Test suite categorization     |
@@ -283,7 +283,7 @@ test.describe(
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern             | Problem                  | Solution                                       |
-| ------------------------ | ------------------------ | ---------------------------------------------- |
+|--------------------------|--------------------------|------------------------------------------------|
 | Too many tags per test   | Hard to maintain         | Limit to 2-3 relevant tags                     |
 | Inconsistent naming      | Confusing filtering      | Establish naming conventions                   |
 | Missing `@` prefix       | Tags won't match filters | Always prefix with `@`                         |
@@ -293,6 +293,7 @@ test.describe(
 
 ## Related References
 
-- **Test Organization**: See [test-suite-structure.md](test-suite-structure.md) for structuring tests
+- **Test Organization**: See [test-suite-structure.md](test-suite-structure.md) for structuring
+  tests
 - **Annotations**: See [annotations.md](annotations.md) for skip, fixme, fail, slow
 - **CI/CD Integration**: See [ci-cd.md](../infrastructure-ci-cd/ci-cd.md) for pipeline setup

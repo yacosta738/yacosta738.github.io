@@ -40,7 +40,8 @@ npx playwright test --headed
 npx playwright test --debug
 ```
 
-You can also set `slowMo` to add an `N` ms delay per action, making test execution easier to follow while debugging.
+You can also set `slowMo` to add an `N` ms delay per action, making test execution easier to follow
+while debugging.
 
 ```typescript
 // playwright.config.ts
@@ -133,15 +134,16 @@ test("manual trace", async ({ page, context }) => {
 
 If a test fails intermittently, it's likely flaky. Quick checks:
 
-| Behavior                               | Likely Cause                  | Next Step                              |
-| -------------------------------------- | ----------------------------- | -------------------------------------- |
-| Fails sometimes, passes other times    | Flaky - timing/race condition | [flaky-tests.md](flaky-tests.md)       |
-| Fails only with multiple workers       | Flaky - parallelism/isolation | [flaky-tests.md](flaky-tests.md)       |
-| Fails only in CI                       | Environment difference        | [CI Debugging](#debugging-in-ci) below |
-| Always fails                           | Bug in test or app            | Debug with tools above                 |
-| Always passes locally, always fails CI | CI-specific issue             | [ci-cd.md](../infrastructure-ci-cd/ci-cd.md)                   |
+| Behavior                               | Likely Cause                  | Next Step                                    |
+|----------------------------------------|-------------------------------|----------------------------------------------|
+| Fails sometimes, passes other times    | Flaky - timing/race condition | [flaky-tests.md](flaky-tests.md)             |
+| Fails only with multiple workers       | Flaky - parallelism/isolation | [flaky-tests.md](flaky-tests.md)             |
+| Fails only in CI                       | Environment difference        | [CI Debugging](#debugging-in-ci) below       |
+| Always fails                           | Bug in test or app            | Debug with tools above                       |
+| Always passes locally, always fails CI | CI-specific issue             | [ci-cd.md](../infrastructure-ci-cd/ci-cd.md) |
 
-> **For flaky test detection commands, root cause analysis, and fixing strategies**, see [flaky-tests.md](flaky-tests.md).
+> **For flaky test detection commands, root cause analysis, and fixing strategies**,
+> see [flaky-tests.md](flaky-tests.md).
 
 ## Debugging Network Issues
 
@@ -171,7 +173,8 @@ test("debug network", async ({ page }) => {
 
 ### Wait for Specific API Response
 
-When debugging network-dependent issues, wait for specific API responses instead of arbitrary timeouts.
+When debugging network-dependent issues, wait for specific API responses instead of arbitrary
+timeouts.
 
 ```typescript
 // Start waiting BEFORE triggering the request
@@ -183,7 +186,8 @@ const response = await responsePromise;
 console.log("Status:", response.status());
 ```
 
-> **For comprehensive waiting patterns** (navigation, element state, network, polling), see [assertions-waiting.md](../core/assertions-waiting.md#waiting-strategies).
+> **For comprehensive waiting patterns** (navigation, element state, network, polling),
+> see [assertions-waiting.md](../core/assertions-waiting.md#waiting-strategies).
 
 ### Debug Slow Requests
 
@@ -407,7 +411,8 @@ test("with logging", async ({ page }) => {
 });
 ```
 
-> **For comprehensive console error handling** (fail on errors, allowed patterns, fixtures), see [console-errors.md](console-errors.md).
+> **For comprehensive console error handling** (fail on errors, allowed patterns, fixtures),
+> see [console-errors.md](console-errors.md).
 
 ### Custom Test Attachments
 
@@ -435,15 +440,15 @@ test("with attachments", async ({ page }, testInfo) => {
 
 ### By Symptom
 
-| Symptom                                       | Common Causes                                                | Quick Fixes                                                         | Reference                                                                  |
-| --------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Symptom                                       | Common Causes                                                | Quick Fixes                                                         | Reference                                                                                  |
+|-----------------------------------------------|--------------------------------------------------------------|---------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | **Element not found**                         | Wrong selector, element not visible, in iframe, timing issue | Check locator with Inspector, wait for visibility, use frameLocator | [locators.md](../core/locators.md), [assertions-waiting.md](../core/assertions-waiting.md) |
-| **Timeout errors**                            | Slow network, heavy page load, waiting for wrong condition   | Increase timeout, wait for specific response, check network tab     | [assertions-waiting.md](../core/assertions-waiting.md)                             |
-| **Flaky tests**                               | Race conditions, shared state, timing dependencies           | See comprehensive flaky test guide                                  | [flaky-tests.md](flaky-tests.md)                                           |
-| **Tests pass locally, fail in CI**            | Environment differences, missing dependencies, timing        | Simulate CI locally, check CI logs, verify environment vars         | [ci-cd.md](../infrastructure-ci-cd/ci-cd.md), [flaky-tests.md](flaky-tests.md)                     |
-| **Slow test execution**                       | Not parallelized, heavy network calls, unnecessary waits     | Enable parallelization, mock APIs, optimize waits                   | [performance.md](../infrastructure-ci-cd/performance.md)                                           |
-| **Selector works in browser but not in test** | Element not attached, wrong context, dynamic content         | Use auto-waiting, check iframe, verify element state                | [locators.md](../core/locators.md)                                                 |
-| **Test fails on retry**                       | Non-deterministic data, external dependencies                | Use test data fixtures, mock external services                      | [fixtures-hooks.md](../core/fixtures-hooks.md)                                     |
+| **Timeout errors**                            | Slow network, heavy page load, waiting for wrong condition   | Increase timeout, wait for specific response, check network tab     | [assertions-waiting.md](../core/assertions-waiting.md)                                     |
+| **Flaky tests**                               | Race conditions, shared state, timing dependencies           | See comprehensive flaky test guide                                  | [flaky-tests.md](flaky-tests.md)                                                           |
+| **Tests pass locally, fail in CI**            | Environment differences, missing dependencies, timing        | Simulate CI locally, check CI logs, verify environment vars         | [ci-cd.md](../infrastructure-ci-cd/ci-cd.md), [flaky-tests.md](flaky-tests.md)             |
+| **Slow test execution**                       | Not parallelized, heavy network calls, unnecessary waits     | Enable parallelization, mock APIs, optimize waits                   | [performance.md](../infrastructure-ci-cd/performance.md)                                   |
+| **Selector works in browser but not in test** | Element not attached, wrong context, dynamic content         | Use auto-waiting, check iframe, verify element state                | [locators.md](../core/locators.md)                                                         |
+| **Test fails on retry**                       | Non-deterministic data, external dependencies                | Use test data fixtures, mock external services                      | [fixtures-hooks.md](../core/fixtures-hooks.md)                                             |
 
 ### Step-by-Step Debugging Process
 
@@ -485,20 +490,22 @@ test("with attachments", async ({ page }, testInfo) => {
    ```
 
 4. **Check related areas**
-   - Network requests: Are API calls completing? (see [Debugging Network Issues](#debugging-network-issues))
-   - Timing: Is auto-waiting working correctly?
-   - State: Is the test isolated? (see [flaky-tests.md](flaky-tests.md))
-   - Environment: Does it work locally but fail in CI? (see [Debugging in CI](#debugging-in-ci))
+    - Network requests: Are API calls completing?
+      (see [Debugging Network Issues](#debugging-network-issues))
+    - Timing: Is auto-waiting working correctly?
+    - State: Is the test isolated? (see [flaky-tests.md](flaky-tests.md))
+    - Environment: Does it work locally but fail in CI? (see [Debugging in CI](#debugging-in-ci))
 
 5. **Apply fix and verify**
-   - Fix the root cause (not just symptoms)
-   - Run multiple times to confirm stability: `--repeat-each=10`
-   - Check related tests aren't affected
+    - Fix the root cause (not just symptoms)
+    - Run multiple times to confirm stability: `--repeat-each=10`
+    - Check related tests aren't affected
 
 ## Related References
 
 - **Flaky tests**: See [flaky-tests.md](flaky-tests.md) for comprehensive flaky test guide
 - **Locator issues**: See [locators.md](../core/locators.md) for selector strategies
-- **Waiting problems**: See [assertions-waiting.md](../core/assertions-waiting.md) for waiting patterns
+- **Waiting problems**: See [assertions-waiting.md](../core/assertions-waiting.md) for waiting
+  patterns
 - **Test isolation**: See [fixtures-hooks.md](../core/fixtures-hooks.md) for fixtures and isolation
 - **CI issues**: See [ci-cd.md](../infrastructure-ci-cd/ci-cd.md) for CI configuration

@@ -1,8 +1,9 @@
-## Configuration Management
+# Configuration Management
 
-**Note on Smart Shield Evolution:** Argo Smart Routing is being integrated into Smart Shield. Configuration methods below remain valid; Terraform and IaC patterns unchanged.
+**Note on Smart Shield Evolution:** Argo Smart Routing is being integrated into Smart Shield.
+Configuration methods below remain valid; Terraform and IaC patterns unchanged.
 
-### Infrastructure as Code (Terraform)
+## Infrastructure as Code (Terraform)
 
 ```hcl
 # terraform/argo.tf
@@ -25,7 +26,7 @@ output "argo_enabled" {
 }
 ```
 
-### Environment-Based Configuration
+## Environment-Based Configuration
 
 ```typescript
 // config/argo.ts
@@ -70,7 +71,7 @@ export function getArgoConfig(env: string): ArgoEnvironmentConfig {
 }
 ```
 
-### Pulumi Configuration
+## Pulumi Configuration
 
 ```typescript
 // pulumi/argo.ts
@@ -96,20 +97,24 @@ export const zoneId = zone.id;
 Before enabling Argo Smart Routing, ensure billing is configured for the account:
 
 **Prerequisites:**
+
 1. Valid payment method on file
 2. Enterprise or higher plan
 3. Zone must have billing enabled
 
 **Check Billing Status via Dashboard:**
+
 1. Navigate to Account → Billing
 2. Verify payment method configured
 3. Check zone subscription status
 
-**Note:** Attempting to enable Argo without billing configured will result in `editable: false` in API responses.
+**Note:** Attempting to enable Argo without billing configured will result in `editable: false` in
+API responses.
 
 ## Environment Variable Setup
 
 **Required Environment Variables:**
+
 ```bash
 # .env
 CLOUDFLARE_API_TOKEN=your_api_token_here
@@ -122,6 +127,7 @@ ARGO_TIERED_CACHE=true
 ```
 
 **TypeScript Configuration Loader:**
+
 ```typescript
 // config/env.ts
 import { z } from 'zod';
@@ -145,6 +151,7 @@ export const argoConfig = {
 ## CI/CD Integration
 
 **GitHub Actions Example:**
+
 ```yaml
 # .github/workflows/deploy-argo.yml
 name: Deploy Argo Configuration
@@ -181,16 +188,19 @@ jobs:
 For early access to Argo Smart Routing features and Smart Shield integration:
 
 **Eligibility:**
+
 - Enterprise plan customers
 - Active Cloudflare support contract
 - Production traffic >100GB/month
 
 **How to Join:**
+
 1. Contact Cloudflare account team or support
 2. Request Argo/Smart Shield preview access
 3. Receive preview zone configuration
 
 **Preview Features:**
+
 - Enhanced analytics and reporting
 - Smart Shield DDoS integration
 - Advanced routing policies

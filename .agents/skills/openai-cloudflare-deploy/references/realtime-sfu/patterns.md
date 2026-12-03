@@ -2,7 +2,7 @@
 
 ## Architecture
 
-```
+```text
 Client (WebRTC) <---> CF Edge <---> Backend (HTTP)
                            |
                     CF Backbone (310+ DCs)
@@ -13,16 +13,17 @@ Client (WebRTC) <---> CF Edge <---> Backend (HTTP)
 Anycast: Last-mile <50ms (95%), no region select, NACK shield, distributed consensus
 
 Cascading trees auto-scale to millions:
-```
+
+```text
 Publisher -> Edge A -> Edge B -> Sub1
                     \-> Edge C -> Sub2,3
 ```
 
 ## Use Cases
 
-**1:1:** A creates session+publishes, B creates+subscribes to A+publishes, A subscribes to B
-**N:N:** All create session+publish, backend broadcasts track IDs, all subscribe to others
-**1:N:** Publisher creates+publishes, viewers each create+subscribe (no fan-out limit)
+**1:1:** A creates session+publishes, B creates+subscribes to A+publishes, A subscribes to B **N:
+N:** All create session+publish, backend broadcasts track IDs, all subscribe to others **1:N:**
+Publisher creates+publishes, viewers each create+subscribe (no fan-out limit)
 **Breakout:** Same PeerConnection! Backend closes/adds tracks, no recreation
 
 ## PartyTracks (Recommended)
@@ -70,6 +71,7 @@ await pt.publishTrack(screen, {trackName: 'my-screen'});
 ## Backend
 
 Express:
+
 ```js
 app.post('/api/new-session', async (req, res) => {
   const r = await fetch(`${CALLS_API}/apps/${process.env.CALLS_APP_ID}/sessions/new`,
@@ -143,6 +145,7 @@ function updateStage(topSpeakers: string[]) {
 ## Advanced
 
 Bandwidth mgmt:
+
 ```ts
 const s = pc.getSenders().find(s => s.track?.kind === 'video');
 const p = s.getParameters();
@@ -152,6 +155,7 @@ await s.setParameters(p);
 ```
 
 Simulcast (CF auto-forwards best layer):
+
 ```ts
 pc.addTransceiver('video', {direction: 'sendonly', sendEncodings: [
   {rid: 'high', maxBitrate: 1200000},
@@ -161,14 +165,17 @@ pc.addTransceiver('video', {direction: 'sendonly', sendEncodings: [
 ```
 
 DataChannel:
+
 ```ts
 const dc = pc.createDataChannel('chat', {ordered: true, maxRetransmits: 3});
 dc.onopen = () => dc.send(JSON.stringify({type: 'chat', text: 'Hi'}));
 dc.onmessage = (e) => console.log('RX:', JSON.parse(e.data));
 ```
 
-**WHIP/WHEP:** For streaming interop (OBS → SFU, SFU → video players), use WHIP (ingest) and WHEP (egress) protocols. See Cloudflare Stream integration docs.
+**WHIP/WHEP:** For streaming interop (OBS → SFU, SFU → video players), use WHIP (ingest) and WHEP
+(egress) protocols. See Cloudflare Stream integration docs.
 
 Integrations: R2 for recording `env.R2_BUCKET.put(...)`, Queues for analytics
 
-Perf: 100-250ms connect, ~50ms latency (95%), 200-400ms glass-to-glass, no participant limit (client: 10-50 tracks)
+Perf: 100-250ms connect, ~50ms latency (95%), 200-400ms glass-to-glass, no participant limit
+(client: 10-50 tracks)

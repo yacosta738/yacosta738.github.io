@@ -142,7 +142,8 @@ test.extend({
 
 ### Worker Scope
 
-Shared across tests in the same worker (each worker gets its own instance; tests in different workers do not share it):
+Shared across tests in the same worker (each worker gets its own instance; tests in different
+workers do not share it):
 
 ```typescript
 type WorkerFixtures = {
@@ -164,7 +165,9 @@ export const test = base.extend<{}, WorkerFixtures>({
 
 ### Isolate test data between parallel workers
 
-When tests in different workers touch the same backend or DB (e.g. same user, same tenant), they can collide and cause flaky failures. Use `testInfo.workerIndex` (or `process.env.TEST_WORKER_INDEX`) in a worker-scoped fixture to create unique data per worker:
+When tests in different workers touch the same backend or DB (e.g. same user, same tenant), they can
+collide and cause flaky failures. Use `testInfo.workerIndex` (or `process.env.TEST_WORKER_INDEX`) in
+a worker-scoped fixture to create unique data per worker:
 
 ```typescript
 import { test as baseTest } from "@playwright/test";
@@ -186,7 +189,8 @@ export const test = baseTest.extend<{}, WorkerFixtures>({
 });
 ```
 
-Then each worker uses a distinct user (e.g. `user-1`, `user-2`), so parallel workers do not overwrite each other’s data.
+Then each worker uses a distinct user (e.g. `user-1`, `user-2`), so parallel workers do not
+overwrite each other’s data.
 
 ## Hooks
 
@@ -335,10 +339,12 @@ export const test = base.extend<{ adminPage: Page; userPage: Page }>({
 
 ## Database Fixtures
 
-This section covers **per-test database fixtures** (isolation, transaction rollback). For related topics:
+This section covers **per-test database fixtures** (isolation, transaction rollback). For related
+topics:
 
 - **Test data factories** (builders, Faker): See [test-data.md](test-data.md)
-- **One-time database setup** (migrations, snapshots): See [global-setup.md](global-setup.md#database-patterns)
+- **One-time database setup** (migrations, snapshots):
+  See [global-setup.md](global-setup.md#database-patterns)
 
 ### Transaction Rollback Pattern
 
@@ -393,7 +399,7 @@ export const test = base.extend<TestData>({
 ## Fixture Tips
 
 | Tip                | Explanation                                 |
-| ------------------ | ------------------------------------------- |
+|--------------------|---------------------------------------------|
 | Fixtures are lazy  | Only created when used                      |
 | Compose fixtures   | Use other fixtures as dependencies          |
 | Keep setup minimal | Do heavy lifting in worker-scoped fixtures  |
@@ -403,7 +409,7 @@ export const test = base.extend<TestData>({
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                              | Problem                                                    | Solution                                                                                                                                                                              |
-| ----------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|-------------------------------------------|------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Shared mutable state between tests        | Race conditions, order dependencies                        | Use fixtures for isolation                                                                                                                                                            |
 | Global variables in tests                 | Tests depend on execution order                            | Use fixtures or beforeEach for setup                                                                                                                                                  |
 | Not cleaning up test data                 | Tests interfere with each other                            | Use fixtures with teardown or database transactions                                                                                                                                   |

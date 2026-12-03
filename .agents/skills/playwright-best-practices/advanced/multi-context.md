@@ -1,6 +1,8 @@
 # Multi-Tab, Window & Popup Testing
 
-This file covers **single-user scenarios** with multiple browser tabs, windows, and popups. For **multi-user collaboration testing** (multiple users interacting simultaneously), see [multi-user.md](multi-user.md).
+This file covers **single-user scenarios** with multiple browser tabs, windows, and popups. For
+**multi-user collaboration testing** (multiple users interacting simultaneously),
+see [multi-user.md](multi-user.md).
 
 ## Table of Contents
 
@@ -197,7 +199,9 @@ test("mock OAuth flow", async ({ page, context }) => {
 
 ### OAuth Fixture
 
-> **For comprehensive OAuth mocking patterns** (fixtures, multiple providers, SAML SSO), see [third-party.md](third-party.md#oauthsso-mocking). This section focuses on popup window handling mechanics for OAuth flows.
+> **For comprehensive OAuth mocking patterns** (fixtures, multiple providers, SAML SSO),
+> see [third-party.md](third-party.md#oauthsso-mocking). This section focuses on popup window handling
+> mechanics for OAuth flows.
 
 ## Multiple Windows
 
@@ -224,7 +228,9 @@ test("sync between windows", async ({ context }) => {
 
 ### Different Users in Different Windows
 
-> **For multi-user collaboration patterns** (admin/user interactions, real-time collaboration, role-based testing, concurrent actions), see [multi-user.md](multi-user.md). This file focuses on single-user scenarios with multiple tabs/windows/popups.
+> **For multi-user collaboration patterns** (admin/user interactions, real-time collaboration,
+> role-based testing, concurrent actions), see [multi-user.md](multi-user.md). This file focuses on
+> single-user scenarios with multiple tabs/windows/popups.
 
 ## Tab Coordination
 
@@ -276,7 +282,7 @@ test("cleanup tabs after test", async ({ context }) => {
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern            | Problem                        | Solution                                   |
-| ----------------------- | ------------------------------ | ------------------------------------------ |
+|-------------------------|--------------------------------|--------------------------------------------|
 | Not waiting for popup   | Race condition                 | Use `waitForEvent("popup")` before trigger |
 | Testing real OAuth      | Slow, flaky, needs credentials | Mock OAuth endpoints                       |
 | Assuming popup opens    | May be blocked                 | Handle both open and blocked cases         |

@@ -11,16 +11,22 @@ cover: src/assets/images/portada-add-images-selector-flutter.webp
 draft: false
 ---
 
-
-El selector de imágenes es un componente común que a menudo se necesita para cambiar las fotos de los perfiles de usuario entre muchas otras opciones donde es necesario subir una imagen. Con el fin de proveer a nuestra aplicación de la opción de subir imágenes seleccionadas desde nuestro dispositivo, ya sea en la cámara o la galería, usaremos el [complemento](https://pub.dev/packages/image_picker) hecho por desarrolladores de Flutter.
+El selector de imágenes es un componente común que a menudo se necesita para cambiar las fotos de
+los perfiles de usuario entre muchas otras opciones donde es necesario subir una imagen.
+Con el fin de proveer a nuestra aplicación de la opción de subir imágenes seleccionadas desde
+nuestro dispositivo, ya sea en la cámara o la galería,
+usaremos el [complemento](https://pub.dev/packages/image_picker)
+hecho por desarrolladores de Flutter.
 
 ## **Paso 1**: Agregar la dependencia a su archivo **_pubspec.yaml_**
 
-    image_picker: ^0.6.7+14
+image_picker: ^0.6.7+14
 
 ## **Paso 2**: Configurar las plataformas nativas
 
-A continuación, necesitamos configurar los ajustes nativos. Para la plataforma Android, no se necesita configurar nada. Para iOS, abra el archivo `Info.plist` que se encuentra en la carpeta `ios/Runner` y agregue las siguientes claves.
+A continuación, necesitamos configurar los ajustes nativos. Para la plataforma Android,
+no se necesita configurar nada. Para iOS, abra el archivo `Info.plist`
+que se encuentra en la carpeta `ios/Runner` y agregue las siguientes claves.
 
 ```text
 <key>NSPhotoLibraryUsageDescription</key>
@@ -35,12 +41,17 @@ A continuación, necesitamos configurar los ajustes nativos. Para la plataforma 
 
 ## **Paso 3**: Función de selector de imágenes
 
-En la clase `State` de `StatefulWidget` de nuestra pantalla, declare una variable de tipo `File` para contener la imagen
+En la clase `State` de `StatefulWidget` de nuestra pantalla, declare una variable de tipo `File`
+para contener la imagen
 elegida por el usuario.
 
-    File _image;
+File _image;
 
-Ahora escriba dos funciones para seleccionar imágenes a través de la cámara y la galería de fotos, respectivamente. El parámetro opcional `imageQuality` acepta cualquier valor entre 0 y 100, este parámetro se puede ajustar según el tamaño y la calidad que requiera la aplicación. Después de obtener el archivo de imagen, lo guardamos en la variable `_image` y llamamos a `setState ()` para que se pueda mostrar en la pantalla.
+Ahora escriba dos funciones para seleccionar imágenes a través de la cámara y la galería de fotos,
+respectivamente. El parámetro opcional `imageQuality` acepta cualquier valor entre 0 y 100,
+este parámetro se puede ajustar según el tamaño y la calidad que requiera la aplicación.
+Después de obtener el archivo de imagen, lo guardamos en la variable `_image`
+y llamamos a `setState ()` para que se pueda mostrar en la pantalla.
 
 ```dart
     _imgFromCamera() async {
@@ -66,7 +77,8 @@ Ahora escriba dos funciones para seleccionar imágenes a través de la cámara y
 
 ## **Paso 4**: Crear un selector de opciones para seleccionar la cámara o la galería
 
-A continuación, se observa la función para mostrar un `bottom sheet` para que el usuario elija la opción de cámara o galería.
+A continuación, se observa la función para mostrar un `bottom sheet`
+para que el usuario elija la opción de cámara o galería.
 
 ```dart
 void _showPicker(context) {
@@ -103,7 +115,8 @@ void _showPicker(context) {
 
 ## **Paso 5**: Crear y configurar la vista de imagen en pantalla
 
-Finalmente, creemos un soporte de imagen de perfil en la pantalla, que abre el selector al hacer clic y muestra la imagen seleccionada.
+Finalmente, creemos un soporte de imagen de perfil en la pantalla,
+que abre el selector al hacer clic y muestra la imagen seleccionada.
 
 ```dart
 @override

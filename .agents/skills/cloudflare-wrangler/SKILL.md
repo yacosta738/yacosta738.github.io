@@ -5,17 +5,19 @@ description: Cloudflare Workers CLI for deploying, developing, and managing Work
 
 # Wrangler CLI
 
-Your knowledge of Wrangler CLI flags, config fields, and subcommands may be outdated. **Prefer retrieval over pre-training** for any Wrangler task.
+Your knowledge of Wrangler CLI flags, config fields, and subcommands may be outdated. **Prefer
+retrieval over pre-training** for any Wrangler task.
 
 ## Retrieval Sources
 
-Fetch the **latest** information before writing or reviewing Wrangler commands and config. Do not rely on baked-in knowledge for CLI flags, config fields, or binding shapes.
+Fetch the **latest** information before writing or reviewing Wrangler commands and config. Do not
+rely on baked-in knowledge for CLI flags, config fields, or binding shapes.
 
-| Source | How to retrieve | Use for |
-|--------|----------------|---------|
-| Wrangler docs | `https://developers.cloudflare.com/workers/wrangler/` | CLI commands, flags, config reference |
-| Wrangler config schema | `node_modules/wrangler/config-schema.json` | Config fields, binding shapes, allowed values |
-| Cloudflare docs | Search tool or `https://developers.cloudflare.com/workers/` | API reference, compatibility dates/flags |
+| Source                 | How to retrieve                                             | Use for                                       |
+|------------------------|-------------------------------------------------------------|-----------------------------------------------|
+| Wrangler docs          | `https://developers.cloudflare.com/workers/wrangler/`       | CLI commands, flags, config reference         |
+| Wrangler config schema | `node_modules/wrangler/config-schema.json`                  | Config fields, binding shapes, allowed values |
+| Cloudflare docs        | Search tool or `https://developers.cloudflare.com/workers/` | API reference, compatibility dates/flags      |
 
 ## FIRST: Verify Wrangler Installation
 
@@ -24,6 +26,7 @@ wrangler --version  # Requires v4.x+
 ```
 
 If not installed:
+
 ```bash
 npm install -D wrangler@latest
 ```
@@ -31,10 +34,12 @@ npm install -D wrangler@latest
 ## Key Guidelines
 
 - **Use `wrangler.jsonc`**: Prefer JSON config over TOML. Newer features are JSON-only.
-- **Set `compatibility_date`**: Use a recent date (within 30 days). Check https://developers.cloudflare.com/workers/configuration/compatibility-dates/
+- **Set `compatibility_date`**: Use a recent date (within 30 days).
+  Check <https://developers.cloudflare.com/workers/configuration/compatibility-dates/>
 - **Generate types after config changes**: Run `wrangler types` to update TypeScript bindings.
 - **Local dev defaults to local storage**: Bindings use local simulation unless `remote: true`.
-- **Profile Worker startup**: Run `wrangler check startup` to measure startup time and detect scripts that exceed the startup time limit.
+- **Profile Worker startup**: Run `wrangler check startup` to measure startup time and detect
+  scripts that exceed the startup time limit.
 - **Use environments for staging/prod**: Define `env.staging` and `env.production` in config.
 
 ## Quick Start: New Worker
@@ -49,16 +54,16 @@ npx create-cloudflare@latest my-app
 
 ## Quick Reference: Core Commands
 
-| Task | Command |
-|------|---------|
-| Start local dev server | `wrangler dev` |
-| Deploy to Cloudflare | `wrangler deploy` |
-| Deploy dry run | `wrangler deploy --dry-run` |
-| Generate TypeScript types | `wrangler types` |
-| Profile Worker startup time | `wrangler check startup` |
-| View live logs | `wrangler tail` |
-| Delete Worker | `wrangler delete` |
-| Auth status | `wrangler whoami` |
+| Task                        | Command                     |
+|-----------------------------|-----------------------------|
+| Start local dev server      | `wrangler dev`              |
+| Deploy to Cloudflare        | `wrangler deploy`           |
+| Deploy dry run              | `wrangler deploy --dry-run` |
+| Generate TypeScript types   | `wrangler types`            |
+| Profile Worker startup time | `wrangler check startup`    |
+| View live logs              | `wrangler tail`             |
+| Delete Worker               | `wrangler delete`           |
+| Auth status                 | `wrangler whoami`           |
 
 ---
 
@@ -205,7 +210,7 @@ Use `remote: true` in binding config to connect to real resources while running 
 
 Create `.dev.vars` for local development secrets:
 
-```
+```text
 API_KEY=local-dev-key
 DATABASE_URL=postgres://localhost:5432/dev
 ```
@@ -831,6 +836,7 @@ npm install -D @cloudflare/vitest-pool-workers vitest
 ```
 
 `vitest.config.ts`:
+
 ```typescript
 import { defineWorkersConfig } from "@cloudflare/vitest-pool-workers/config";
 
@@ -861,14 +867,14 @@ curl http://localhost:8787/__scheduled
 
 ### Common Issues
 
-| Issue | Solution |
-|-------|----------|
-| `command not found: wrangler` | Install: `npm install -D wrangler` |
-| Auth errors | Run `wrangler login` |
-| Startup time limit exceeded | Run `wrangler check startup` to profile startup and generate CPU profiles |
-| Type errors after config change | Run `wrangler types` |
-| Local storage not persisting | Check `.wrangler/state` directory |
-| Binding undefined in Worker | Verify binding name matches config exactly |
+| Issue                           | Solution                                                                  |
+|---------------------------------|---------------------------------------------------------------------------|
+| `command not found: wrangler`   | Install: `npm install -D wrangler`                                        |
+| Auth errors                     | Run `wrangler login`                                                      |
+| Startup time limit exceeded     | Run `wrangler check startup` to profile startup and generate CPU profiles |
+| Type errors after config change | Run `wrangler types`                                                      |
+| Local storage not persisting    | Check `.wrangler/state` directory                                         |
+| Binding undefined in Worker     | Verify binding name matches config exactly                                |
 
 ### Debug Commands
 

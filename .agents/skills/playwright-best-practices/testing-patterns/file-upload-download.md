@@ -1,6 +1,7 @@
 # File Upload and Download Testing
 
-> **When to use**: Testing file uploads (single, multiple, drag-and-drop), downloads (content verification, filename, type), upload progress indicators, or file type/size restrictions.
+> **When to use**: Testing file uploads (single, multiple, drag-and-drop), downloads (content
+> verification, filename, type), upload progress indicators, or file type/size restrictions.
 
 ## Table of Contents
 
@@ -241,7 +242,8 @@ test('removes one file from selection', async ({ page }) => {
 
 ## Drag-and-Drop Zones
 
-Drop zones always have an underlying `input[type="file"]`—target it directly instead of simulating OS-level drag events.
+Drop zones always have an underlying `input[type="file"]`—target it directly instead of simulating
+OS-level drag events.
 
 ```typescript
 test('uploads via drop zone', async ({ page }) => {
@@ -551,12 +553,18 @@ test('downloads file requiring authentication', async ({ page, request }) => {
 
 ## Tips
 
-1. **Use `setInputFiles` for uploads**. Even drag-and-drop zones have an underlying `input[type="file"]`. Target it directly instead of simulating OS-level drag events.
+1. **Use `setInputFiles` for uploads**. Even drag-and-drop zones have an underlying
+   `input[type="file"]`. Target it directly instead of simulating OS-level drag events.
 
-2. **Prefer in-memory buffers**. Creating files with `Buffer.from()` keeps tests self-contained. Use fixture files only when you need real content (e.g., a valid PDF your app parses).
+2. **Prefer in-memory buffers**. Creating files with `Buffer.from()` keeps tests self-contained. Use
+   fixture files only when you need real content (e.g., a valid PDF your app parses).
 
-3. **Set up download listener before clicking**. Call `page.waitForEvent('download')` before the click that triggers the download—otherwise you may miss the event.
+3. **Set up download listener before clicking**. Call `page.waitForEvent('download')` before the
+   click that triggers the download—otherwise you may miss the event.
 
-4. **Use `createReadStream()` for content verification**. Reading directly from the stream avoids disk I/O and cleanup of temporary files.
+4. **Use `createReadStream()` for content verification**. Reading directly from the stream avoids
+   disk I/O and cleanup of temporary files.
 
-5. **Test both `accept` attribute and JavaScript validation**. The HTML `accept` attribute only filters the OS file dialog. `setInputFiles()` bypasses it, which is exactly what you need to test your app's JavaScript validation.
+5. **Test both `accept` attribute and JavaScript validation**. The HTML `accept` attribute only
+   filters the OS file dialog. `setInputFiles()` bypasses it, which is exactly what you need to test
+   your app's JavaScript validation.

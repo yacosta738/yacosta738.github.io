@@ -1,6 +1,8 @@
 # Dynamic Deployment Adapter Configuration
 
-This project supports dynamic adapter configuration based on the `DEPLOYMENT_ADAPTER` environment variable. This allows you to deploy the same codebase to different hosting platforms without changing code.
+This project supports dynamic adapter configuration based on the `DEPLOYMENT_ADAPTER` environment
+variable. This allows you to deploy the same codebase to different hosting platforms without
+changing code.
 
 ## Supported Adapters
 
@@ -76,7 +78,8 @@ DEPLOYMENT_ADAPTER=cloudflare
 - Access to Cloudflare bindings (KV, R2, D1, etc.)
 
 **Configuration:**
-The adapter uses `imageService: "passthrough"` by default. If you want to use Cloudflare Images, change it to `"cloudflare"` in `astro.config.mjs`.
+The adapter uses `imageService: "passthrough"` by default. If you want to use Cloudflare Images,
+change it to `"cloudflare"` in `astro.config.mjs`.
 
 ---
 
@@ -195,7 +198,8 @@ The project is configured with `output: "server"` mode, which enables:
 - ✅ Dynamic routes
 - ✅ On-demand rendering
 
-If you want to optimize for mostly static content with some server routes, you can change to `output: "hybrid"` and use `export const prerender = false` in pages that need SSR.
+If you want to optimize for mostly static content with some server routes, you can change to
+`output: "hybrid"` and use `export const prerender = false` in pages that need SSR.
 
 ## Testing Different Adapters Locally
 

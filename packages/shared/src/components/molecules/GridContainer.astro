@@ -83,14 +83,17 @@ for (let i = 0; i < totalPosts; i++) {
 	>
 		{finalDisplayPosts.map((post, index) => {
 			// Determine special grid classes based on position
+
 			let specialClasses = "";
 
 			// Apply large layout to positions defined in largePositions array
+
 			if (largePositions.includes(index)) {
 				specialClasses = "md:col-span-2 md:row-span-2";
 			}
 
 			// Set loading strategy: eager for first 6 articles that are likely in initial viewport
+
 			const imageLoading = index < 6 ? "eager" : "lazy";
 
 			return (

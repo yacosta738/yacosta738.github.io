@@ -495,7 +495,7 @@ export const test = base.extend({
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                          | Problem                      | Solution                                     |
-| ------------------------------------- | ---------------------------- | -------------------------------------------- |
+|---------------------------------------|------------------------------|----------------------------------------------|
 | Not closing ElectronApplication       | Resource leaks               | Always call `electronApp.close()` in cleanup |
 | Hardcoded executable paths            | Breaks cross-platform        | Use platform detection                       |
 | Testing packaged app without building | Outdated code                | Build before testing or test dev mode        |
@@ -505,5 +505,6 @@ export const test = base.extend({
 ## Related References
 
 - **Fixtures**: See [fixtures-hooks.md](../core/fixtures-hooks.md) for custom fixture patterns
-- **Component Testing**: See [component-testing.md](component-testing.md) for renderer testing patterns
+- **Component Testing**: See [component-testing.md](component-testing.md) for renderer testing
+  patterns
 - **Debugging**: See [debugging.md](../debugging/debugging.md) for troubleshooting

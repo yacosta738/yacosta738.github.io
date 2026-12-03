@@ -390,7 +390,7 @@ test("reconnects after connection loss", async ({ page }) => {
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                          | Problem                       | Solution                           |
-| ------------------------------------- | ----------------------------- | ---------------------------------- |
+|---------------------------------------|-------------------------------|------------------------------------|
 | Not waiting for WebSocket ready       | Messages sent too early       | Wait for `readyState === 1`        |
 | Testing against real WebSocket server | Flaky, timing-dependent       | Mock WebSocket messages            |
 | Ignoring connection state             | Tests pass but feature broken | Test connected/disconnected states |
@@ -400,4 +400,5 @@ test("reconnects after connection loss", async ({ page }) => {
 
 - **Network**: See [network-advanced.md](../advanced/network-advanced.md) for HTTP mocking patterns
 - **Assertions**: See [assertions-waiting.md](../core/assertions-waiting.md) for polling patterns
-- **Multi-User**: See [multi-user.md](../advanced/multi-user.md) for real-time collaboration testing with multiple users
+- **Multi-User**: See [multi-user.md](../advanced/multi-user.md) for real-time collaboration testing
+  with multiple users

@@ -1,10 +1,13 @@
 # Pipeline Cost Optimization Guide
 
-This guide documents the cost optimization strategies implemented in the CI/CD pipeline to reduce resource usage and GitHub Actions minutes.
+This guide documents the cost optimization strategies implemented in the CI/CD pipeline to reduce
+resource usage and GitHub Actions minutes.
 
 ## Overview
 
-Pipeline cost optimization focuses on **reducing unnecessary work** while maintaining quality and developer experience. Our strategy achieves a **10%+ reduction in CI minutes** through smart job skipping, efficient caching, and resource management.
+Pipeline cost optimization focuses on **reducing unnecessary work** while maintaining quality and
+developer experience. Our strategy achieves a **10%+ reduction in CI minutes** through smart job
+skipping, efficient caching, and resource management.
 
 ## Key Optimization Strategies
 
@@ -73,7 +76,8 @@ jobs:
 
 ### 3. Efficient Caching Strategy
 
-**Problem**: Repeatedly downloading and installing dependencies increases pipeline duration and bandwidth costs.
+**Problem**: Repeatedly downloading and installing dependencies increases pipeline duration and
+bandwidth costs.
 
 **Solution**: Multi-level caching with pnpm and composite actions.
 
@@ -146,12 +150,12 @@ jobs:
 
 **Timeout Policy**:
 
-| Job Type | Timeout | Rationale |
-|----------|---------|-----------|
-| lint | 10 min | Static analysis is fast |
-| test | 20 min | Unit tests should complete quickly |
-| e2e | 60 min | Browser tests can be slow |
-| deploy | 30 min | Deployment should be predictable |
+| Job Type | Timeout | Rationale                          |
+|----------|---------|------------------------------------|
+| lint     | 10 min  | Static analysis is fast            |
+| test     | 20 min  | Unit tests should complete quickly |
+| e2e      | 60 min  | Browser tests can be slow          |
+| deploy   | 30 min  | Deployment should be predictable   |
 
 **Impact**: Prevents runaway jobs from consuming excessive minutes
 
@@ -213,20 +217,20 @@ jobs:
 Track these metrics to validate cost optimizations:
 
 1. **CI Minutes Consumed** (monthly)
-   - Target: ≥10% reduction from baseline
-   - Monitor in GitHub Actions usage dashboard
+    - Target: ≥10% reduction from baseline
+    - Monitor in GitHub Actions usage dashboard
 
 2. **Average Workflow Duration**
-   - Target: ≥20% reduction
-   - Tracked by `collect-metrics.sh`
+    - Target: ≥20% reduction
+    - Tracked by `collect-metrics.sh`
 
 3. **Job Skip Rate**
-   - Percentage of commits that skip full CI
-   - Calculated from workflow runs
+    - Percentage of commits that skip full CI
+    - Calculated from workflow runs
 
 4. **Cache Hit Rate**
-   - Percentage of runs with successful cache hits
-   - Monitor via workflow logs
+    - Percentage of runs with successful cache hits
+    - Monitor via workflow logs
 
 ### Cost Estimation
 
