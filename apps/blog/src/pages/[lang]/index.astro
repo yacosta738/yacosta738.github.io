@@ -43,6 +43,7 @@ const postsPerPage = 16;
 const totalPages = Math.ceil(visiblePosts.length / postsPerPage);
 const basePath = translatePath("/page");
 const indexUrl = translatePath("/");
+const featuredImageIndex = featuredPosts.findIndex((post) => post.cover);
 ---
 
 <Layout {title}>
@@ -57,13 +58,14 @@ const indexUrl = translatePath("/");
 					<h2>{t({ en: "Top reads", es: "Lecturas clave" })}</h2>
 				</div>
 				<div class="blog-featured__grid">
-					{featuredPosts.map((post) => (
+					{featuredPosts.map((post, index) => (
 						<ArticleCard
 							image={post.cover}
 							title={post.title}
 							description={post.description}
 							url={getBlogPostUrl(post, currentLocale, Astro.site?.origin)}
 							loading="eager"
+							fetchpriority={index === featuredImageIndex ? "high" : undefined}
 							disableHoverAnimation={true}
 						/>
 					))}
@@ -73,6 +75,8 @@ const indexUrl = translatePath("/");
 		<BlogGridContainer
 			class="blog-grid blog-stagger"
 			posts={visiblePosts.slice(0, postsPerPage)}
+			prioritizeFirstImage={featuredImageIndex === -1}
+			eagerFirstImage={featuredImageIndex === -1}
 		/>
 		<Pagination
 			class="blog-pagination"
