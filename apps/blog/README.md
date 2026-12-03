@@ -1,6 +1,7 @@
 # Blog Application
 
-A personal blog application built with [Astro](https://astro.build/). It shares thoughts on software development, productivity, and technology.
+A personal blog application built with [Astro](https://astro.build/). It shares thoughts on software
+development, productivity, and technology.
 
 ## 🚀 Features
 
@@ -14,19 +15,20 @@ A personal blog application built with [Astro](https://astro.build/). It shares 
 
 All commands are run from the root of the monorepo or from this directory:
 
-| Command | Action |
-| :--- | :--- |
-| `pnpm dev` | Starts local dev server |
-| `pnpm build` | Build the production site |
-| `pnpm preview` | Preview the build locally |
-| `pnpm check` | Run type checks and linting |
-| `pnpm test:unit` | Run unit tests with Vitest |
-| `pnpm test:e2e` | Run end-to-end tests with Playwright |
+| Command          | Action                               |
+|:-----------------|:-------------------------------------|
+| `pnpm dev`       | Starts local dev server              |
+| `pnpm build`     | Build the production site            |
+| `pnpm preview`   | Preview the build locally            |
+| `pnpm check`     | Run type checks and linting          |
+| `pnpm test:unit` | Run unit tests with Vitest           |
+| `pnpm test:e2e`  | Run end-to-end tests with Playwright |
 
 ## 📚 Notion Content
 
 - Configure `NOTION_TOKEN` and `NOTION_DATABASE_ID` (server-side only) to load Notion articles.
-- Optionally set `NOTION_PLATFORM_ID` to override the default platform filter (defaults to the YAP page id).
+- Optionally set `NOTION_PLATFORM_ID` to override the default platform filter (defaults to the YAP
+  page id).
 - Optional defaults if your Notion DB does not include author/category/tags yet:
   - `NOTION_DEFAULT_AUTHOR_ID` (default: `en/yuniel-acosta-perez`)
   - `NOTION_DEFAULT_CATEGORY_ID` (default: `en/software-development`)
@@ -41,10 +43,12 @@ pnpm notion:sync-authors
 ```
 
 Required env:
+
 - `NOTION_TOKEN`
 - `NOTION_DATABASE_ID` (or `NOTION_AUTHORS_DATABASE_ID` to override)
 
 Optional property overrides:
+
 - `NOTION_AUTHORS_NAME_PROPERTY` (default: `Author`)
 - `NOTION_AUTHORS_LOCALE_PROPERTY` (default: `Locale`)
 - `NOTION_AUTHORS_LOCALES` (default: `en`)
@@ -58,10 +62,12 @@ pnpm notion:sync-taxonomy
 ```
 
 Required env:
+
 - `NOTION_TOKEN`
 - `NOTION_DATABASE_ID` (or `NOTION_TAXONOMY_DATABASE_ID` to override)
 
 Optional property overrides:
+
 - `NOTION_TAXONOMY_TAGS_PROPERTY` (default: `Tags`)
 - `NOTION_TAXONOMY_CATEGORIES_PROPERTY` (default: `Category`)
 - `NOTION_TAXONOMY_LOCALES` (default: `en,es`)
@@ -69,6 +75,7 @@ Optional property overrides:
 ## Auto-sync on dev/build
 
 Set `NOTION_SYNC=1` to run the Notion sync scripts before `pnpm dev` and `pnpm build`.
+
 - The loader cache is stored at `apps/blog/.cache/notion-loader.json` (ignored in git).
 - If Notion is unavailable, the build falls back to the cache or skips Notion entries with warnings.
 

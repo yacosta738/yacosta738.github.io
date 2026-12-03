@@ -4,9 +4,12 @@ Process incoming emails programmatically using Cloudflare Workers runtime.
 
 ## Overview
 
-Email Workers enable custom email processing logic at the edge. Build spam filters, auto-responders, ticket systems, notification handlers, and more using the same Workers runtime you use for HTTP requests.
+Email Workers enable custom email processing logic at the edge. Build spam filters, auto-responders,
+ticket systems, notification handlers, and more using the same Workers runtime you use for HTTP
+requests.
 
 **Key capabilities**:
+
 - Process inbound emails with full message access
 - Forward to verified destinations
 - Send replies with proper threading
@@ -34,12 +37,12 @@ export default {
 
 ### Core Operations
 
-| Operation | Method | Use Case |
-|-----------|--------|----------|
-| Forward | `message.forward(to, headers?)` | Route to verified destination |
-| Reject | `message.setReject(reason)` | Block with SMTP error |
-| Reply | `message.reply(emailMessage)` | Auto-respond with threading |
-| Parse | postal-mime library | Extract subject, body, attachments |
+| Operation | Method                          | Use Case                           |
+|-----------|---------------------------------|------------------------------------|
+| Forward   | `message.forward(to, headers?)` | Route to verified destination      |
+| Reject    | `message.setReject(reason)`     | Block with SMTP error              |
+| Reply     | `message.reply(emailMessage)`   | Auto-respond with threading        |
+| Parse     | postal-mime library             | Extract subject, body, attachments |
 
 ## Reading Order
 
@@ -53,16 +56,16 @@ For comprehensive understanding, read files in this order:
 
 ## In This Reference
 
-| File | Description | Key Topics |
-|------|-------------|------------|
-| [api.md](./api.md) | Complete API reference | ForwardableEmailMessage, SendEmail bindings, reply() method, postal-mime/mimetext APIs |
-| [configuration.md](./configuration.md) | Setup and configuration | wrangler.jsonc, bindings, deployment, dependencies |
-| [patterns.md](./patterns.md) | Real-world examples | Allowlists from KV, auto-reply with threading, attachment extraction, webhook notifications |
-| [gotchas.md](./gotchas.md) | Pitfalls and debugging | Stream consumption, ctx.waitUntil errors, security, limits |
+| File                                   | Description             | Key Topics                                                                                  |
+|----------------------------------------|-------------------------|---------------------------------------------------------------------------------------------|
+| [api.md](./api.md)                     | Complete API reference  | ForwardableEmailMessage, SendEmail bindings, reply() method, postal-mime/mimetext APIs      |
+| [configuration.md](./configuration.md) | Setup and configuration | wrangler.jsonc, bindings, deployment, dependencies                                          |
+| [patterns.md](./patterns.md)           | Real-world examples     | Allowlists from KV, auto-reply with threading, attachment extraction, webhook notifications |
+| [gotchas.md](./gotchas.md)             | Pitfalls and debugging  | Stream consumption, ctx.waitUntil errors, security, limits                                  |
 
 ## Architecture
 
-```
+```text
 Incoming Email → Email Routing → Email Worker
                                     ↓
                               Process + Decide
@@ -73,6 +76,7 @@ Incoming Email → Email Routing → Email Worker
 ```
 
 **Event flow**:
+
 1. Email arrives at your domain
 2. Email Routing matches route (e.g., `support@example.com`)
 3. Bound Email Worker receives `ForwardableEmailMessage`
@@ -90,7 +94,8 @@ Use envelope addresses for security decisions.
 
 ### Single-Use Streams
 
-`message.raw` is a ReadableStream that can only be read once. Buffer to ArrayBuffer for multiple uses.
+`message.raw` is a ReadableStream that can only be read once. Buffer to ArrayBuffer for multiple
+uses.
 
 ```typescript
 // Buffer first
@@ -102,7 +107,8 @@ See [gotchas.md](./gotchas.md#readablestream-can-only-be-consumed-once) for deta
 
 ### Verified Destinations
 
-`forward()` only works with addresses verified in the Cloudflare Email Routing dashboard. Add destinations before deployment.
+`forward()` only works with addresses verified in the Cloudflare Email Routing dashboard. Add
+destinations before deployment.
 
 ## Use Cases
 
@@ -117,13 +123,13 @@ See [gotchas.md](./gotchas.md#readablestream-can-only-be-consumed-once) for deta
 
 ## Limits
 
-| Limit | Value |
-|-------|-------|
-| Max message size | 25 MiB |
-| Max routing rules | 200 |
-| Max destinations | 200 |
-| CPU time (free tier) | 10ms |
-| CPU time (paid tier) | 50ms |
+| Limit                | Value  |
+|----------------------|--------|
+| Max message size     | 25 MiB |
+| Max routing rules    | 200    |
+| Max destinations     | 200    |
+| CPU time (free tier) | 10ms   |
+| CPU time (paid tier) | 50ms   |
 
 See [gotchas.md](./gotchas.md#limits-reference) for complete limits table.
 
@@ -140,7 +146,8 @@ See [configuration.md](./configuration.md) for detailed setup.
 
 ## Service Worker Syntax (Deprecated)
 
-Modern projects should use ES modules format shown above. Service Worker syntax (`addEventListener('email', ...)`) is deprecated but still supported.
+Modern projects should use ES modules format shown above. Service Worker syntax
+(`addEventListener('email', ...)`) is deprecated but still supported.
 
 ## See Also
 

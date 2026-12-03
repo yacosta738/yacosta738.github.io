@@ -92,7 +92,9 @@ export class RandomSelectionStrategy implements ArticleSelectionStrategy {
 		return shuffled.slice(0, count);
 	}
 }
+
 export type SortingStrategy = "newest" | "position" | "random";
+
 // Factory to get the appropriate strategy
 export function getSelectionStrategy(
 	strategy: SortingStrategy,

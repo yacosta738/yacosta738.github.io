@@ -40,6 +40,7 @@ const t = useTranslations(currentLocale);
 				})
 				.filter(({ url }) => {
 					// Compare normalized paths without trailing slash for robustness
+
 					const normalize = (p: string) => p.replace(/\/+$/g, "") || "/";
 					return normalize(url) !== normalize(pathname);
 				})

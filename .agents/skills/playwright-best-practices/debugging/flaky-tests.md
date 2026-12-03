@@ -17,7 +17,7 @@
 Most flaky tests fall into distinct categories requiring different remediation:
 
 | Category                    | Symptoms                        | Common Causes                                          |
-| --------------------------- | ------------------------------- | ------------------------------------------------------ |
+|-----------------------------|---------------------------------|--------------------------------------------------------|
 | **UI-driven**               | Element not found, click missed | Missing waits, animations, dynamic rendering           |
 | **Environment-driven**      | CI-only failures                | Slower CPU, memory limits, cold browser starts         |
 | **Data/parallelism-driven** | Fails with multiple workers     | Shared backend data, reused accounts, state collisions |
@@ -25,7 +25,7 @@ Most flaky tests fall into distinct categories requiring different remediation:
 
 ### Flakiness Decision Tree
 
-```
+```text
 Test fails intermittently
 ├─ Fails locally too?
 │  ├─ YES → Timing/async issue → Check waits and assertions
@@ -100,7 +100,8 @@ test.beforeEach(async ({ page }) => {
 });
 ```
 
-> **For comprehensive console error handling** (fail on errors, allowed patterns, fixtures), see [console-errors.md](console-errors.md).
+> **For comprehensive console error handling** (fail on errors, allowed patterns, fixtures),
+> see [console-errors.md](console-errors.md).
 
 ### Network Timing Analysis
 
@@ -137,7 +138,7 @@ npx playwright test tests/flaky.spec.ts --trace on
 
 ### UI-Driven Flakiness
 
-**Problem: Element not ready when action executes**
+#### Problem: Element not ready when action executes
 
 ```typescript
 // ❌ BAD: No wait for element state
@@ -149,7 +150,7 @@ await page.getByRole("button", { name: "Submit" }).click();
 await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 ```
 
-**Problem: Animations or transitions interfere**
+##### Problem: Animations or transitions interfere
 
 ```typescript
 // ❌ BAD: Click during animation
@@ -162,7 +163,7 @@ await expect(page.getByRole("dialog")).toBeVisible();
 await page.emulateMedia({ reducedMotion: "reduce" });
 ```
 
-**Problem: Brittle selectors**
+###### Problem: Brittle selectors
 
 ```typescript
 // ❌ BAD: Fragile CSS chain
@@ -176,7 +177,7 @@ await page.getByLabel("Email address").fill("test@example.com");
 
 ### Async/Timing Flakiness
 
-**Problem: Race between test and application**
+#### Problem: Race between test and application
 
 ```typescript
 // ❌ BAD: Arbitrary sleep
@@ -199,9 +200,10 @@ await responsePromise;
 await expect(page.locator(".data-row")).toHaveCount(10);
 ```
 
-> **For comprehensive waiting strategies** (navigation, element state, network, polling with `toPass()`), see [assertions-waiting.md](assertions-waiting.md#waiting-strategies).
+> **For comprehensive waiting strategies** (navigation, element state, network, polling with
+> `toPass()`), see [assertions-waiting.md](assertions-waiting.md#waiting-strategies).
 
-**Problem: Complex async state**
+##### Problem: Complex async state
 
 ```typescript
 // Custom wait for application-specific conditions
@@ -220,7 +222,7 @@ await Promise.all([
 
 ### Data/Parallelism-Driven Flakiness
 
-**Problem: Tests share backend data**
+#### Problem: Tests share backend data
 
 ```typescript
 // ❌ BAD: All workers use same user
@@ -245,7 +247,7 @@ export const test = base.extend<
 });
 ```
 
-**Problem: Shared storageState across workers**
+##### Problem: Shared storageState across workers
 
 ```typescript
 // ❌ BAD: All workers share same auth state
@@ -276,7 +278,7 @@ export const test = base.extend<{}, { workerStorageState: string }>({
 
 ### Test-Suite-Driven Flakiness (State Leaks)
 
-**Problem: Tests affect each other**
+#### Problem: Tests affect each other
 
 ```typescript
 // ❌ BAD: Module-level state persists across tests
@@ -296,7 +298,7 @@ test("second test", async ({ page }) => {
 });
 ```
 
-**Problem: Fixture cleanup not happening**
+##### Problem: Fixture cleanup not happening
 
 ```typescript
 // ✅ GOOD: Proper fixture with cleanup
@@ -320,7 +322,7 @@ export const test = base.extend<{ tempFile: string }>({
 ### Why Tests Fail Only in CI
 
 | CI Condition       | Impact                                | Solution                                             |
-| ------------------ | ------------------------------------- | ---------------------------------------------------- |
+|--------------------|---------------------------------------|------------------------------------------------------|
 | Slower CPU         | Actions complete later than expected  | Use auto-waiting, not timeouts                       |
 | Cold browser start | No cached assets, slower initial load | Add explicit waits for first navigation              |
 | Headless mode      | Different rendering behavior          | Test locally in headless mode                        |
@@ -478,7 +480,7 @@ export default defineConfig({
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                              | Problem                             | Solution                                       |
-| ----------------------------------------- | ----------------------------------- | ---------------------------------------------- |
+|-------------------------------------------|-------------------------------------|------------------------------------------------|
 | `waitForTimeout()` as primary wait        | Arbitrary, hides real timing issues | Use auto-waiting assertions                    |
 | Increasing global timeout to "fix" flakes | Masks root cause, slows all tests   | Find and fix actual timing issue               |
 | Retrying until pass                       | Hides systemic problems             | Fix root cause, use retries for diagnosis only |
@@ -491,6 +493,8 @@ export default defineConfig({
 
 - **Debugging**: See [debugging.md](debugging.md) for trace viewer and inspector
 - **Fixtures**: See [fixtures-hooks.md](../core/fixtures-hooks.md) for worker-scoped isolation
-- **Performance**: See [performance.md](../infrastructure-ci-cd/performance.md) for parallel execution patterns
-- **Assertions**: See [assertions-waiting.md](../core/assertions-waiting.md) for auto-waiting patterns
+- **Performance**: See [performance.md](../infrastructure-ci-cd/performance.md) for parallel
+  execution patterns
+- **Assertions**: See [assertions-waiting.md](../core/assertions-waiting.md) for auto-waiting
+  patterns
 - **Global Setup**: See [global-setup.md](../core/global-setup.md) for setup vs fixtures decision

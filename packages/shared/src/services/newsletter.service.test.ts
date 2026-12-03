@@ -13,6 +13,7 @@ vi.mock("./api-client", async () => {
 			this.name = "ApiClientError";
 		}
 	}
+
 	return {
 		ApiClientError: MockApiClientError,
 		apiClient: {

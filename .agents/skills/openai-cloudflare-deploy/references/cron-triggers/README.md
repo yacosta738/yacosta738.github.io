@@ -1,6 +1,7 @@
 # Cloudflare Cron Triggers
 
-Schedule Workers execution using cron expressions. Runs on Cloudflare's global network during underutilized periods.
+Schedule Workers execution using cron expressions. Runs on Cloudflare's global network during
+underutilized periods.
 
 ## Key Features
 
@@ -13,7 +14,7 @@ Schedule Workers execution using cron expressions. Runs on Cloudflare's global n
 
 ## Cron Syntax
 
-```
+```text
  ┌─────────── minute (0-59)
  │ ┌───────── hour (0-23)
  │ │ ┌─────── day of month (1-31)
@@ -22,7 +23,8 @@ Schedule Workers execution using cron expressions. Runs on Cloudflare's global n
  * * * * *
 ```
 
-**Special chars:** `*` (any), `,` (list), `-` (range), `/` (step), `L` (last), `W` (weekday), `#` (nth)
+**Special chars:** `*` (any), `,` (list), `-` (range), `/` (step), `L` (last), `W` (weekday), `#`
+(nth)
 
 ## Common Schedules
 
@@ -40,6 +42,7 @@ Schedule Workers execution using cron expressions. Runs on Cloudflare's global n
 ## Quick Start
 
 **wrangler.jsonc:**
+
 ```jsonc
 {
   "name": "my-cron-worker",
@@ -50,6 +53,7 @@ Schedule Workers execution using cron expressions. Runs on Cloudflare's global n
 ```
 
 **Handler:**
+
 ```typescript
 export default {
   async scheduled(
@@ -66,6 +70,7 @@ export default {
 ```
 
 **Test locally:**
+
 ```bash
 npx wrangler dev
 curl "http://localhost:8787/__scheduled?cron=*/5+*+*+*+*"
@@ -81,6 +86,7 @@ curl "http://localhost:8787/__scheduled?cron=*/5+*+*+*+*"
 ## Reading Order
 
 **New to cron triggers?** Start here:
+
 1. This README - Overview and quick start
 2. [configuration.md](./configuration.md) - Set up your first cron trigger
 3. [api.md](./api.md) - Understand the handler API
@@ -89,11 +95,13 @@ curl "http://localhost:8787/__scheduled?cron=*/5+*+*+*+*"
 **Troubleshooting?** Jump to [gotchas.md](./gotchas.md)
 
 ## In This Reference
+
 - [configuration.md](./configuration.md) - wrangler config, env-specific schedules, Green Compute
 - [api.md](./api.md) - ScheduledController, noRetry(), waitUntil, testing patterns
 - [patterns.md](./patterns.md) - Use cases, monitoring, queue integration, Durable Objects
 - [gotchas.md](./gotchas.md) - Timezone issues, idempotency, security, testing
 
 ## See Also
+
 - [workflows](../workflows/) - Alternative for long-running scheduled tasks
 - [workers](../workers/) - Worker runtime documentation

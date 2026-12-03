@@ -1,8 +1,9 @@
-## Common Use Cases
+# Common Use Cases
 
-### 1. SSH Server Protection
+## 1. SSH Server Protection
 
 **Terraform:**
+
 ```hcl
 resource "cloudflare_spectrum_application" "ssh" {
   zone_id  = var.zone_id
@@ -21,9 +22,10 @@ resource "cloudflare_spectrum_application" "ssh" {
 
 **Benefits:** Hide origin IP, DDoS protection, IP firewall, Argo reduces latency
 
-### 2. Game Server
+## 2. Game Server
 
 **TypeScript (Minecraft):**
+
 ```typescript
 const app = await client.spectrum.apps.create({
   zone_id: 'your-zone-id',
@@ -35,13 +37,15 @@ const app = await client.spectrum.apps.create({
 });
 ```
 
-**Benefits:** DDoS protection, hide origin IP, Proxy Protocol for player IPs/bans, Argo reduces latency
+**Benefits:** DDoS protection, hide origin IP, Proxy Protocol for player IPs/bans, Argo reduces
+latency
 
-### 3. MQTT Broker
+## 3. MQTT Broker
 
 IoT device communication.
 
 **TypeScript:**
+
 ```typescript
 const mqttApp = await client.spectrum.apps.create({
   zone_id: 'your-zone-id',
@@ -54,11 +58,12 @@ const mqttApp = await client.spectrum.apps.create({
 
 **Benefits:** DDoS protection, hide broker IP, TLS termination at edge
 
-### 4. SMTP Relay
+## 4. SMTP Relay
 
 Email submission (port 587). **WARNING**: See [gotchas.md](gotchas.md#smtp-reverse-dns)
 
 **Terraform:**
+
 ```hcl
 resource "cloudflare_spectrum_application" "smtp" {
   zone_id  = var.zone_id
@@ -75,15 +80,17 @@ resource "cloudflare_spectrum_application" "smtp" {
 ```
 
 **Limitations:**
+
 - Spectrum IPs lack reverse DNS (PTR records)
 - Many mail servers reject without valid rDNS
 - Best for internal/trusted relay only
 
-### 5. Database Proxy
+## 5. Database Proxy
 
 MySQL/PostgreSQL. **Use with caution** - security critical.
 
 **PostgreSQL:**
+
 ```typescript
 const postgresApp = await client.spectrum.apps.create({
   zone_id: 'your-zone-id',
@@ -97,6 +104,7 @@ const postgresApp = await client.spectrum.apps.create({
 ```
 
 **MySQL:**
+
 ```hcl
 resource "cloudflare_spectrum_application" "mysql" {
   zone_id  = var.zone_id
@@ -118,17 +126,19 @@ resource "cloudflare_spectrum_application" "mysql" {
 ```
 
 **Security:**
+
 - ALWAYS use `tls: "strict"`
 - ALWAYS use `ip_firewall: true`
 - Restrict to known IPs via zone firewall
 - Use strong DB authentication
 - Consider VPN or Cloudflare Access instead
 
-### 6. RDP (Remote Desktop)
+## 6. RDP (Remote Desktop)
 
 **Requires IP firewall.**
 
 **Terraform:**
+
 ```hcl
 resource "cloudflare_spectrum_application" "rdp" {
   zone_id  = var.zone_id
@@ -147,11 +157,12 @@ resource "cloudflare_spectrum_application" "rdp" {
 
 **Security:** ALWAYS `ip_firewall: true`, whitelist admin IPs, RDP is DDoS/brute-force target
 
-### 7. Multi-Origin Failover
+## 7. Multi-Origin Failover
 
 High availability with load balancer.
 
 **Terraform:**
+
 ```hcl
 resource "cloudflare_load_balancer" "database_lb" {
   zone_id          = var.zone_id

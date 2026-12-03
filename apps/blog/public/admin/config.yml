@@ -34,9 +34,9 @@ collections:
     extension: "json"
     create: true
     fields:
-      - { label: "ID", name: "id", widget: "string" }
-      - { label: "Name", name: "name", widget: "string" }
-      - { label: "Icon", name: "icon", widget: "string", required: false }
+      - {label: "ID", name: "id", widget: "string"}
+      - {label: "Name", name: "name", widget: "string"}
+      - {label: "Icon", name: "icon", widget: "string", required: false}
 
   # Languages Library Collection
   - name: "languagesLibrary"
@@ -47,8 +47,8 @@ collections:
     extension: "json"
     create: true
     fields:
-      - { label: "Code", name: "code", widget: "string" }
-      - { label: "Native Name", name: "nativeName", widget: "string" }
+      - {label: "Code", name: "code", widget: "string"}
+      - {label: "Native Name", name: "nativeName", widget: "string"}
       - label: "Names"
         name: "names"
         widget: "object"
@@ -62,8 +62,8 @@ collections:
             widget: "string"
             required: false
           # Add more languages as needed
-      - { label: "Flag", name: "flag", widget: "string", required: false }
-      - { label: "Direction", name: "direction", widget: "select", options: ["ltr", "rtl"], default: "ltr" }
+      - {label: "Flag", name: "flag", widget: "string", required: false}
+      - {label: "Direction", name: "direction", widget: "select", options: ["ltr", "rtl"], default: "ltr"}
 
   - name: 'projectMetadata'
     i18n: true
@@ -73,50 +73,50 @@ collections:
     extension: 'json'
     slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
     fields:
-      - { label: 'Title', name: 'title', widget: 'string', i18n: true }
-      - { label: 'Cover', name: 'cover', widget: 'image', i18n: 'duplicate' }
-      - { label: 'Date', name: 'date', widget: 'datetime', i18n: 'duplicate' }
+      - {label: 'Title', name: 'title', widget: 'string', i18n: true}
+      - {label: 'Cover', name: 'cover', widget: 'image', i18n: 'duplicate'}
+      - {label: 'Date', name: 'date', widget: 'datetime', i18n: 'duplicate'}
       - {
-          label: 'Repository',
-          name: 'repository',
-          widget: 'string',
-          required: false,
-          i18n: 'duplicate',
-        }
-      - { label: 'URL', name: 'url', widget: 'string', required: false, i18n: 'duplicate' }
-      - { label: 'Company', name: 'company', widget: 'string', required: false, i18n: true }
+        label: 'Repository',
+        name: 'repository',
+        widget: 'string',
+        required: false,
+        i18n: 'duplicate',
+      }
+      - {label: 'URL', name: 'url', widget: 'string', required: false, i18n: 'duplicate'}
+      - {label: 'Company', name: 'company', widget: 'string', required: false, i18n: true}
       - {
-          label: 'Technologies',
-          name: 'tech',
-          widget: 'relation',
-          collection: 'skillsLibrary',
-          search_fields: ['name'],
-          value_field: 'name',
-          display_fields: ['name'],
-          i18n: 'duplicate',
-        }
+        label: 'Technologies',
+        name: 'tech',
+        widget: 'relation',
+        collection: 'skillsLibrary',
+        search_fields: ['name'],
+        value_field: 'name',
+        display_fields: ['name'],
+        i18n: 'duplicate',
+      }
       - {
-          label: 'Show in projects',
-          name: 'showInProjects',
-          widget: 'boolean',
-          default: false,
-          i18n: 'duplicate',
-        }
+        label: 'Show in projects',
+        name: 'showInProjects',
+        widget: 'boolean',
+        default: false,
+        i18n: 'duplicate',
+      }
       - {
-          label: 'Featured',
-          name: 'featured',
-          widget: 'boolean',
-          default: false,
-          i18n: 'duplicate',
-        }
-      - { label: 'Priority', name: 'priority', widget: 'number', default: 0, i18n: 'duplicate' }
+        label: 'Featured',
+        name: 'featured',
+        widget: 'boolean',
+        default: false,
+        i18n: 'duplicate',
+      }
+      - {label: 'Priority', name: 'priority', widget: 'number', default: 0, i18n: 'duplicate'}
       - {
-          label: 'Published',
-          name: 'published',
-          widget: 'boolean',
-          default: true,
-          i18n: 'duplicate',
-        }
+        label: 'Published',
+        name: 'published',
+        widget: 'boolean',
+        default: true,
+        i18n: 'duplicate',
+      }
 
   # Main Resume Collection (Multiple Languages)
   - name: "resume"
@@ -132,42 +132,42 @@ collections:
         name: "basics"
         widget: "object"
         fields:
-          - { label: "Name", name: "name", widget: "string", i18n: true }
-          - { label: "Label", name: "label", widget: "string", i18n: true }
-          - { label: "Image", name: "image", widget: "image" }
-          - { label: "Email", name: "email", widget: "string" }
-          - { label: "Phone", name: "phone", widget: "string", required: false}
-          - { label: "URL", name: "url", widget: "string", required: false, i18n: true }
-          - { label: "Summary", name: "summary", widget: "text", i18n: true }
+          - {label: "Name", name: "name", widget: "string", i18n: true}
+          - {label: "Label", name: "label", widget: "string", i18n: true}
+          - {label: "Image", name: "image", widget: "image"}
+          - {label: "Email", name: "email", widget: "string"}
+          - {label: "Phone", name: "phone", widget: "string", required: false}
+          - {label: "URL", name: "url", widget: "string", required: false, i18n: true}
+          - {label: "Summary", name: "summary", widget: "text", i18n: true}
 
           # Location
           - label: "Location"
             name: "location"
             widget: "object"
             fields:
-              - { label: "Address", name: "address", widget: "string", required: false }
-              - { label: "Postal Code", name: "postalCode", widget: "string", required: false }
-              - { label: "City", name: "city", widget: "string" }
-              - { label: "Country Code", name: "countryCode", widget: "string" }
-              - { label: "Region", name: "region", widget: "string" }
+              - {label: "Address", name: "address", widget: "string", required: false}
+              - {label: "Postal Code", name: "postalCode", widget: "string", required: false}
+              - {label: "City", name: "city", widget: "string"}
+              - {label: "Country Code", name: "countryCode", widget: "string"}
+              - {label: "Region", name: "region", widget: "string"}
 
           # Profiles
           - label: "Profiles"
             name: "profiles"
             widget: "list"
             fields:
-              - { label: "Network", name: "network", widget: "string" }
-              - { label: "Username", name: "username", widget: "string" }
-              - { label: "URL", name: "url", widget: "string" }
+              - {label: "Network", name: "network", widget: "string"}
+              - {label: "Username", name: "username", widget: "string"}
+              - {label: "URL", name: "url", widget: "string"}
 
       # Work Experience
       - label: "Work Experience"
         name: "work"
         widget: "list"
         fields:
-          - { label: "Company Name", name: "name", widget: "string" }
-          - { label: "Position", name: "position", widget: "string",i18n: true }
-          - { label: "URL", name: "url", widget: "string", required: false }
+          - {label: "Company Name", name: "name", widget: "string"}
+          - {label: "Position", name: "position", widget: "string", i18n: true}
+          - {label: "URL", name: "url", widget: "string", required: false}
           - label: "Start Date"
             name: "startDate"
             widget: "datetime"
@@ -181,18 +181,18 @@ collections:
             date_format: "YYYY-MM-DD"
             pattern:
               - "^\\d{4}-\\d{2}-\\d{2}$"
-          - { label: "Summary", name: "summary", widget: "text", required: false, i18n: true }
-          - { label: "Highlights", name: "highlights", widget: "list", required: false, i18n: true }
+          - {label: "Summary", name: "summary", widget: "text", required: false, i18n: true}
+          - {label: "Highlights", name: "highlights", widget: "list", required: false, i18n: true}
 
       # Education
       - label: "Education"
         name: "education"
         widget: "list"
         fields:
-          - { label: "Institution", name: "institution", widget: "string", i18n: true }
-          - { label: "URL", name: "url", widget: "string", required: false }
-          - { label: "Area of Study", name: "area", widget: "string", i18n: true }
-          - { label: "Study Type", name: "studyType", widget: "string", i18n: true }
+          - {label: "Institution", name: "institution", widget: "string", i18n: true}
+          - {label: "URL", name: "url", widget: "string", required: false}
+          - {label: "Area of Study", name: "area", widget: "string", i18n: true}
+          - {label: "Study Type", name: "studyType", widget: "string", i18n: true}
           - label: "Start Date"
             name: "startDate"
             widget: "date"
@@ -206,8 +206,8 @@ collections:
             date_format: "YYYY-MM-DD"
             pattern:
               - "^\\d{4}-\\d{2}-\\d{2}$"
-          - { label: "Score", name: "score", widget: "string", required: false }
-          - { label: "Courses", name: "courses", widget: "list", required: false, i18n: true }
+          - {label: "Score", name: "score", widget: "string", required: false}
+          - {label: "Courses", name: "courses", widget: "list", required: false, i18n: true}
 
       # Volunteer Experience
       - label: "Volunteer Experience"
@@ -215,9 +215,9 @@ collections:
         widget: "list"
         required: false
         fields:
-          - { label: "Organization", name: "organization", widget: "string", i18n: true }
-          - { label: "Position", name: "position", widget: "string", i18n: true }
-          - { label: "URL", name: "url", widget: "string", required: false }
+          - {label: "Organization", name: "organization", widget: "string", i18n: true}
+          - {label: "Position", name: "position", widget: "string", i18n: true}
+          - {label: "URL", name: "url", widget: "string", required: false}
           - label: "Start Date"
             name: "startDate"
             widget: "date"
@@ -231,8 +231,8 @@ collections:
             date_format: "YYYY-MM-DD"
             pattern:
               - "^\\d{4}-\\d{2}-\\d{2}$"
-          - { label: "Summary", name: "summary", widget: "text", required: false, i18n: true }
-          - { label: "Highlights", name: "highlights", widget: "list", required: false, i18n: true }
+          - {label: "Summary", name: "summary", widget: "text", required: false, i18n: true}
+          - {label: "Highlights", name: "highlights", widget: "list", required: false, i18n: true}
 
       # Awards
       - label: "Awards"
@@ -240,15 +240,15 @@ collections:
         widget: "list"
         required: false
         fields:
-          - { label: "Title", name: "title", widget: "string", i18n: true }
+          - {label: "Title", name: "title", widget: "string", i18n: true}
           - label: "Date"
             name: "date"
             widget: "date"
             date_format: "YYYY-MM-DD"
             pattern:
               - "^\\d{4}-\\d{2}-\\d{2}$"
-          - { label: "Awarder", name: "awarder", widget: "string", i18n: true }
-          - { label: "Summary", name: "summary", widget: "text", required: false, i18n: true }
+          - {label: "Awarder", name: "awarder", widget: "string", i18n: true}
+          - {label: "Summary", name: "summary", widget: "text", required: false, i18n: true}
 
       # Certificates
       - label: "Certificates"
@@ -256,15 +256,15 @@ collections:
         widget: "list"
         required: false
         fields:
-          - { label: "Name", name: "name", widget: "string", i18n: true }
+          - {label: "Name", name: "name", widget: "string", i18n: true}
           - label: "Date"
             name: "date"
             widget: "date"
             date_format: "YYYY-MM-DD"
             pattern:
               - "^\\d{4}-\\d{2}-\\d{2}$"
-          - { label: "Issuer", name: "issuer", widget: "string", i18n: true }
-          - { label: "URL", name: "url", widget: "string", required: false }
+          - {label: "Issuer", name: "issuer", widget: "string", i18n: true}
+          - {label: "URL", name: "url", widget: "string", required: false}
 
       # Publications
       - label: "Publications"
@@ -272,25 +272,25 @@ collections:
         widget: "list"
         required: false
         fields:
-          - { label: "Name", name: "name", widget: "string", i18n: true }
-          - { label: "Publisher", name: "publisher", widget: "string", i18n: true }
+          - {label: "Name", name: "name", widget: "string", i18n: true}
+          - {label: "Publisher", name: "publisher", widget: "string", i18n: true}
           - label: "Release Date"
             name: "releaseDate"
             widget: "date"
             date_format: "YYYY-MM-DD"
             pattern:
               - "^\\d{4}-\\d{2}-\\d{2}$"
-          - { label: "URL", name: "url", widget: "string", required: false }
-          - { label: "Summary", name: "summary", widget: "text", required: false, i18n: true }
+          - {label: "URL", name: "url", widget: "string", required: false}
+          - {label: "Summary", name: "summary", widget: "text", required: false, i18n: true}
 
       # Skills
       - label: "Skills"
         name: "skills"
         widget: "list"
         fields:
-          - { label: "Name", name: "name", widget: "string", i18n: true }
-          - { label: "Level", name: "level", widget: "string", required: false, i18n: true }
-          - { label: "Keywords", name: "keywords", widget: "list", required: false, i18n: true }
+          - {label: "Name", name: "name", widget: "string", i18n: true}
+          - {label: "Level", name: "level", widget: "string", required: false, i18n: true}
+          - {label: "Keywords", name: "keywords", widget: "list", required: false, i18n: true}
 
       # Languages
       - label: "Languages"
@@ -298,8 +298,8 @@ collections:
         widget: "list"
         required: false
         fields:
-          - { label: "Language", name: "language", widget: "string", hint: "Use language code (e.g., 'en', 'es')", i18n: true }
-          - { label: "Fluency", name: "fluency", widget: "string", i18n: true }
+          - {label: "Language", name: "language", widget: "string", hint: "Use language code (e.g., 'en', 'es')", i18n: true}
+          - {label: "Fluency", name: "fluency", widget: "string", i18n: true}
 
       # Interests
       - label: "Interests"
@@ -307,8 +307,8 @@ collections:
         widget: "list"
         required: false
         fields:
-          - { label: "Name", name: "name", widget: "string", i18n: true }
-          - { label: "Keywords", name: "keywords", widget: "list", required: false, i18n: true }
+          - {label: "Name", name: "name", widget: "string", i18n: true}
+          - {label: "Keywords", name: "keywords", widget: "list", required: false, i18n: true}
 
       # References
       - label: "References"
@@ -316,8 +316,8 @@ collections:
         widget: "list"
         required: false
         fields:
-          - { label: "Name", name: "name", widget: "string", i18n: true }
-          - { label: "Reference", name: "reference", widget: "text", i18n: true }
+          - {label: "Name", name: "name", widget: "string", i18n: true}
+          - {label: "Reference", name: "reference", widget: "text", i18n: true}
 
       # Projects
       - label: "Projects"
@@ -325,9 +325,9 @@ collections:
         widget: "list"
         required: false
         fields:
-          - { label: "Name", name: "name", widget: "string", i18n: true }
-          - { label: "Description", name: "description", widget: "text", i18n: true }
-          - { label: "Highlights", name: "highlights", widget: "list", required: false, i18n: true }
+          - {label: "Name", name: "name", widget: "string", i18n: true}
+          - {label: "Description", name: "description", widget: "text", i18n: true}
+          - {label: "Highlights", name: "highlights", widget: "list", required: false, i18n: true}
           - label: "Start Date"
             name: "startDate"
             widget: "date"
@@ -342,9 +342,9 @@ collections:
             date_format: "YYYY-MM-DD"
             pattern:
               - "^\\d{4}-\\d{2}-\\d{2}$"
-          - { label: "URL", name: "url", widget: "string", required: false }
+          - {label: "URL", name: "url", widget: "string", required: false}
 
-  - name: 'articles'  
+  - name: 'articles'
     label: 'Articles'
     label_singular: 'Article'
     folder: 'apps/portfolio/src/data/articles'
@@ -500,7 +500,7 @@ collections:
             label: Icon (e.g., tabler:brand-github)
             i18n: 'duplicate'
 
-  - name: 'externalArticles'  
+  - name: 'externalArticles'
     label: 'External Articles'
     label_singular: 'Article'
     folder: 'apps/portfolio/src/data/external-articles'

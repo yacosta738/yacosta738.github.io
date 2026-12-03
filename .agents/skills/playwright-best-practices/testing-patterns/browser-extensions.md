@@ -8,7 +8,6 @@
 4. [Background Script Testing](#background-script-testing)
 5. [Content Script Testing](#content-script-testing)
 6. [Extension APIs](#extension-apis)
-7. [Cross-Browser Testing](#cross-browser-testing)
 
 ## Setup & Configuration
 
@@ -492,7 +491,7 @@ test("request permissions", async ({ context, extensionId }) => {
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                   | Problem               | Solution                                 |
-| ------------------------------ | --------------------- | ---------------------------------------- |
+|--------------------------------|-----------------------|------------------------------------------|
 | Testing in headless mode       | Extensions don't load | Use `headless: false`                    |
 | Not waiting for service worker | Race conditions       | Wait for `serviceworker` event           |
 | Hardcoding extension ID        | ID changes on reload  | Extract ID from service worker URL       |
@@ -501,6 +500,7 @@ test("request permissions", async ({ context, extensionId }) => {
 
 ## Related References
 
-- **Service Workers**: See [service-workers.md](../browser-apis/service-workers.md) for SW testing patterns
+- **Service Workers**: See [service-workers.md](../browser-apis/service-workers.md) for SW testing
+  patterns
 - **Multi-Context**: See [multi-context.md](../advanced/multi-context.md) for popup handling
 - **Browser APIs**: See [browser-apis.md](../browser-apis/browser-apis.md) for permissions testing

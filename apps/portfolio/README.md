@@ -1,6 +1,7 @@
 # Portfolio Application
 
-This is the main portfolio application, built with [Astro](https://astro.build/). It showcases projects, experience, and skills.
+This is the main portfolio application, built with [Astro](https://astro.build/). It showcases
+projects, experience, and skills.
 
 ## 🚀 Features
 
@@ -15,14 +16,14 @@ This is the main portfolio application, built with [Astro](https://astro.build/)
 
 All commands are run from the root of the monorepo or from this directory:
 
-| Command | Action |
-| :--- | :--- |
-| `pnpm dev` | Starts local dev server at `localhost:4321` |
-| `pnpm build` | Build the production site to `./dist/` |
-| `pnpm preview` | Preview the build locally |
-| `pnpm check` | Run type checks and linting |
-| `pnpm test:unit` | Run unit tests with Vitest |
-| `pnpm test:e2e` | Run end-to-end tests with Playwright |
+| Command          | Action                                      |
+|:-----------------|:--------------------------------------------|
+| `pnpm dev`       | Starts local dev server at `localhost:4321` |
+| `pnpm build`     | Build the production site to `./dist/`      |
+| `pnpm preview`   | Preview the build locally                   |
+| `pnpm check`     | Run type checks and linting                 |
+| `pnpm test:unit` | Run unit tests with Vitest                  |
+| `pnpm test:e2e`  | Run end-to-end tests with Playwright        |
 
 ## 📁 Structure
 

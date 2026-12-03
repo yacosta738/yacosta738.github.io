@@ -17,8 +17,10 @@
 13. [Anti-Patterns](#anti-patterns)
 14. [Related](#related)
 
-> **When to use**: Testing Angular applications with reactive forms, Angular Material components, Router navigation, lazy-loaded modules, signals, observables, and Zone.js change detection.
-> **Prerequisites**: [core/configuration.md](../core/configuration.md), [core/locators.md](../core/locators.md)
+> **When to use**: Testing Angular applications with reactive forms, Angular Material components,
+> Router navigation, lazy-loaded modules, signals, observables, and Zone.js change detection.
+>
+**Prerequisites**: [core/configuration.md](../core/configuration.md), [core/locators.md](../core/locators.md)
 
 ## Configuration
 
@@ -88,7 +90,8 @@ my-angular-app/
 
 ## Locator Strategies
 
-Angular generates internal attributes (`_ngcontent-*`, `_nghost-*`, `ng-reflect-*`) that change every build. Always use semantic locators.
+Angular generates internal attributes (`_ngcontent-*`, `_nghost-*`, `ng-reflect-*`) that change
+every build. Always use semantic locators.
 
 ```typescript
 test('use semantic locators for Angular apps', async ({ page }) => {
@@ -116,7 +119,8 @@ test('use semantic locators for Angular apps', async ({ page }) => {
 
 ## Reactive Forms
 
-Playwright interacts with the rendered DOM, so reactive forms (`FormGroup`, `FormControl`, `FormArray`) are transparent.
+Playwright interacts with the rendered DOM, so reactive forms (`FormGroup`, `FormControl`,
+`FormArray`) are transparent.
 
 ```typescript
 test.describe('form validation', () => {
@@ -191,7 +195,8 @@ test.describe('form validation', () => {
 
 ## Angular Material Components
 
-Angular Material uses proper ARIA attributes. Use role-based locators instead of CSS classes like `.mat-mdc-button`.
+Angular Material uses proper ARIA attributes. Use role-based locators instead of CSS classes like
+`.mat-mdc-button`.
 
 ```typescript
 test.describe('Material components', () => {
@@ -375,7 +380,8 @@ test('lazy module loads without chunk errors', async ({ page }) => {
 
 ## Signals and Observables
 
-Playwright cannot subscribe to observables or read signals directly. Test through the rendered output.
+Playwright cannot subscribe to observables or read signals directly. Test through the rendered
+output.
 
 ```typescript
 test.describe('signals through UI', () => {
@@ -437,11 +443,15 @@ test.describe('observables through UI', () => {
 
 ## Zone.js and Change Detection
 
-Angular uses Zone.js for change detection. Playwright does not depend on Zone.js and interacts with the DOM directly.
+Angular uses Zone.js for change detection. Playwright does not depend on Zone.js and interacts with
+the DOM directly.
 
-- **Change detection timing**: After interactions, Angular schedules change detection via Zone.js. Playwright's auto-waiting handles this.
-- **Zoneless Angular**: Angular 17+ supports zoneless change detection. Tests work identically since Playwright waits for DOM changes.
-- **Long-running async**: `setInterval` or long-running observables keep Angular "not stable." This does not affect Playwright (unlike Protractor).
+- **Change detection timing**: After interactions, Angular schedules change detection via Zone.js.
+  Playwright's auto-waiting handles this.
+- **Zoneless Angular**: Angular 17+ supports zoneless change detection. Tests work identically since
+  Playwright waits for DOM changes.
+- **Long-running async**: `setInterval` or long-running observables keep Angular "not stable." This
+  does not affect Playwright (unlike Protractor).
 
 ## SSR Testing
 
@@ -475,33 +485,34 @@ test('no hydration errors', async ({ page }) => {
 
 ## Protractor Migration Reference
 
-| Protractor | Playwright |
-|---|---|
-| `element(by.css('.btn'))` | `page.getByRole('button', { name: '...' })` |
-| `element(by.id('login'))` | `page.getByTestId('login')` |
-| `element(by.buttonText('Submit'))` | `page.getByRole('button', { name: 'Submit' })` |
-| `element(by.model('user.name'))` | `page.getByLabel('Name')` |
-| `element(by.binding('user.name'))` | `page.getByText(expectedValue)` |
-| `element(by.repeater('item in items'))` | `page.getByRole('listitem')` |
-| `browser.waitForAngular()` | Not needed — Playwright auto-waits |
-| `browser.sleep(3000)` | `await expect(locator).toBeVisible()` |
-| `browser.get('/path')` | `await page.goto('/path')` |
-| `protractor.ExpectedConditions` | `await expect(locator).toBeVisible()` |
+| Protractor                              | Playwright                                     |
+|-----------------------------------------|------------------------------------------------|
+| `element(by.css('.btn'))`               | `page.getByRole('button', { name: '...' })`    |
+| `element(by.id('login'))`               | `page.getByTestId('login')`                    |
+| `element(by.buttonText('Submit'))`      | `page.getByRole('button', { name: 'Submit' })` |
+| `element(by.model('user.name'))`        | `page.getByLabel('Name')`                      |
+| `element(by.binding('user.name'))`      | `page.getByText(expectedValue)`                |
+| `element(by.repeater('item in items'))` | `page.getByRole('listitem')`                   |
+| `browser.waitForAngular()`              | Not needed — Playwright auto-waits             |
+| `browser.sleep(3000)`                   | `await expect(locator).toBeVisible()`          |
+| `browser.get('/path')`                  | `await page.goto('/path')`                     |
+| `protractor.ExpectedConditions`         | `await expect(locator).toBeVisible()`          |
 
 ## Build Configurations
 
-| Scenario | Command | Notes |
-|---|---|---|
-| Local dev | `npx ng serve` | Fast rebuild, source maps |
-| CI production | `npx ng build && npx http-server dist/app/browser -p 4200 -s` | Tests production bundle |
-| CI SSR | `npx ng build --ssr && node dist/app/server/server.mjs` | Tests server-side rendering |
-| Staging | No `webServer` | Point `baseURL` to staging URL |
+| Scenario      | Command                                                       | Notes                          |
+|---------------|---------------------------------------------------------------|--------------------------------|
+| Local dev     | `npx ng serve`                                                | Fast rebuild, source maps      |
+| CI production | `npx ng build && npx http-server dist/app/browser -p 4200 -s` | Tests production bundle        |
+| CI SSR        | `npx ng build --ssr && node dist/app/server/server.mjs`       | Tests server-side rendering    |
+| Staging       | No `webServer`                                                | Point `baseURL` to staging URL |
 
 The `-s` flag on `http-server` enables SPA fallback for Angular Router.
 
 ## CDK Overlay Container
 
-Angular Material and CDK render overlays (dialogs, menus, selects) in a special container outside the component tree. Playwright sees these as regular DOM elements:
+Angular Material and CDK render overlays (dialogs, menus, selects) in a special container outside
+the component tree. Playwright sees these as regular DOM elements:
 
 ```typescript
 const dialog = page.getByRole('dialog');
@@ -511,20 +522,21 @@ const listbox = page.getByRole('listbox');
 
 ## Anti-Patterns
 
-| Anti-Pattern | Problem | Solution |
-|---|---|---|
-| `page.locator('[_ngcontent-xyz]')` | Scoped style attributes change every build | Use `getByRole`, `getByLabel`, `getByTestId` |
-| `page.locator('[ng-reflect-model]')` | Only exists in dev mode | Test rendered value: `expect(input).toHaveValue()` |
-| `page.locator('app-my-component')` | Component selectors are implementation details | Target rendered content with semantic locators |
-| `page.locator('.mat-mdc-button')` | Material classes change between versions | `page.getByRole('button', { name: '...' })` |
-| `page.evaluate(() => window.ng)` | Not available in production builds | Test through the DOM |
-| `await page.waitForTimeout(500)` | Zone.js timing varies | Use auto-retrying assertions |
-| `browser.waitForAngular()` | Does not exist in Playwright | Remove entirely |
-| `ng serve` in CI | Slower, includes debug code | Use `ng build && http-server` |
+| Anti-Pattern                         | Problem                                        | Solution                                           |
+|--------------------------------------|------------------------------------------------|----------------------------------------------------|
+| `page.locator('[_ngcontent-xyz]')`   | Scoped style attributes change every build     | Use `getByRole`, `getByLabel`, `getByTestId`       |
+| `page.locator('[ng-reflect-model]')` | Only exists in dev mode                        | Test rendered value: `expect(input).toHaveValue()` |
+| `page.locator('app-my-component')`   | Component selectors are implementation details | Target rendered content with semantic locators     |
+| `page.locator('.mat-mdc-button')`    | Material classes change between versions       | `page.getByRole('button', { name: '...' })`        |
+| `page.evaluate(() => window.ng)`     | Not available in production builds             | Test through the DOM                               |
+| `await page.waitForTimeout(500)`     | Zone.js timing varies                          | Use auto-retrying assertions                       |
+| `browser.waitForAngular()`           | Does not exist in Playwright                   | Remove entirely                                    |
+| `ng serve` in CI                     | Slower, includes debug code                    | Use `ng build && http-server`                      |
 
 ## Related
 
 - [core/locators.md](../core/locators.md) — locator strategies for Angular Material
 - [core/assertions-waiting.md](../core/assertions-waiting.md) — auto-waiting assertions
 - [core/forms-validation.md](../testing-patterns/forms-validation.md) — form testing patterns
-- [architecture/test-architecture.md](../architecture/test-architecture.md) — E2E vs unit tests with TestBed
+- [architecture/test-architecture.md](../architecture/test-architecture.md) — E2E vs unit tests with
+  TestBed

@@ -141,7 +141,8 @@ export default {
 }
 ```
 
-**Use replicas for**: Analytics dashboards, search results, public queries (eventual consistency OK)  
+**Use replicas for**: Analytics dashboards, search results, public queries (eventual consistency
+OK)  
 **Use primary for**: Read-after-write, financial transactions, authentication (consistency required)
 
 ## Sessions API Pattern (Paid Plans)

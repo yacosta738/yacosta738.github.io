@@ -13,11 +13,15 @@ draft: true
 
 ## **Description**
 
-This tutorial explains how to run software on Windows without requiring administrator privileges by using a simple Bash script. This method is useful when you want to avoid User Account Control (UAC) prompts or when you lack elevated permissions.
+This tutorial explains how to run software on Windows without requiring administrator privileges by
+using a simple Bash script. This method is useful when you want to avoid User Account Control (UAC)
+prompts or when you lack elevated permissions.
 
 ⚠️ **Warning:**
 
-This method should be used responsibly. It is not recommended for running software from untrusted sources, as it can compromise your system's security.
+This method should be used responsibly.
+It is not recommended for running software from untrusted sources,
+as it can compromise your system's security.
 
 ## **Implementation Steps**
 
@@ -26,7 +30,8 @@ Open your preferred text editor (Notepad, Notepad++, VSCode).
 2. **Write the Following Content:**Set_COMPAT_LAYER=RunAsInvoker
 Start SteamSetup.exe
 
-    - `Set_COMPAT_LAYER=RunAsInvoker`: Tells Windows to run the program without elevating privileges.
+    - `Set_COMPAT_LAYER=RunAsInvoker`:
+   Tells Windows to run the program without elevating privileges.
     - `Start SteamSetup.exe`: Launches the Steam installer (you can replace it with any executable).
 
 3. **Save the File:**
@@ -46,7 +51,8 @@ Start SteamSetup.exe
 
 ## **Additional Notes**
 
-- Not all programs can be run using this method, especially those requiring access to protected system resources.
+- Not all programs can be run using this method,
+especially those requiring access to protected system resources.
 - You can create shortcuts to the script for process automation.
 
 ## **Related Resources**

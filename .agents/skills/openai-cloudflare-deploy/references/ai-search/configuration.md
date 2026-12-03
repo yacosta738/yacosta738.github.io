@@ -33,13 +33,14 @@ Dashboard: AI Search → Create Instance → Select R2 bucket
 ### Website Crawler
 
 Requirements:
+
 - Domain on Cloudflare
 - `sitemap.xml` at root
 - Bot protection must allow `CloudflareAISearch` user agent
 
 ## Path Filtering (R2)
 
-```
+```text
 docs/**/*.md          # All .md in docs/ recursively
 **/*.draft.md         # Exclude (use in exclude patterns)
 ```
@@ -55,10 +56,12 @@ docs/**/*.md          # All .md in docs/ recursively
 Dashboard: AI Search → Instance → Use AI Search → API → Create Token
 
 Permissions:
+
 - **Read** - search operations
 - **Edit** - instance management
 
 Store securely:
+
 ```bash
 wrangler secret put AI_SEARCH_TOKEN
 ```

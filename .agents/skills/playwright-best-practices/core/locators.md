@@ -159,7 +159,8 @@ await page.getByRole("button").waitFor({ state: "visible" });
 await page.getByText("Loading").waitFor({ state: "hidden" });
 ```
 
-> **For comprehensive waiting strategies** (element state, navigation, network, polling with `toPass()`), see [assertions-waiting.md](assertions-waiting.md#waiting-strategies).
+> **For comprehensive waiting strategies** (element state, navigation, network, polling with
+> `toPass()`), see [assertions-waiting.md](assertions-waiting.md#waiting-strategies).
 
 ### Lists with Dynamic Items
 
@@ -220,7 +221,7 @@ const exists = (await page.getByRole("button").count()) > 0;
 ## Common Issues & Solutions
 
 | Issue                   | Solution                                         |
-| ----------------------- | ------------------------------------------------ |
+|-------------------------|--------------------------------------------------|
 | Multiple elements match | Add filters or use `nth()`, `first()`, `last()`  |
 | Element not found       | Check visibility, wait for load, verify selector |
 | Stale element           | Locators are lazy; re-query if DOM changes       |
@@ -230,7 +231,7 @@ const exists = (await page.getByRole("button").count()) > 0;
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                      | Problem                           | Solution                                          |
-| --------------------------------- | --------------------------------- | ------------------------------------------------- |
+|-----------------------------------|-----------------------------------|---------------------------------------------------|
 | `page.locator('.btn-primary')`    | Brittle, implementation-dependent | `page.getByRole('button', { name: 'Submit' })`    |
 | `page.locator('#dynamic-id-123')` | Breaks when IDs change            | Use stable attributes like role, text, or test-id |
 | Testing implementation details    | Breaks on refactoring             | Test user-visible behavior                        |
@@ -238,5 +239,7 @@ const exists = (await page.getByRole("button").count()) > 0;
 ## Related References
 
 - **Debugging selector issues**: See [debugging.md](../debugging/debugging.md) for troubleshooting
-- **Waiting for elements**: See [assertions-waiting.md](assertions-waiting.md) for waiting strategies
-- **Using in Page Objects**: See [page-object-model.md](page-object-model.md) for organizing locators
+- **Waiting for elements**: See [assertions-waiting.md](assertions-waiting.md) for waiting
+  strategies
+- **Using in Page Objects**: See [page-object-model.md](page-object-model.md) for organizing
+  locators

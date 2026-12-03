@@ -10,6 +10,7 @@ const LOCAL_NOTION_IMAGE_PATTERN = /\/images\/notion\/[^"'\s)]+/g;
 
 export interface SnapshotEntryData {
 	cover?: string;
+
 	[key: string]: unknown;
 }
 

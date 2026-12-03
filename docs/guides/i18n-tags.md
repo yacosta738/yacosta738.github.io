@@ -2,11 +2,14 @@
 
 ## Overview
 
-This document explains the comprehensive solution implemented for handling language switching on tag pages in this Astro-based multilingual portfolio site.
+This document explains the comprehensive solution implemented for handling language switching on tag
+pages in this Astro-based multilingual portfolio site.
 
 ## Problem Statement
 
-When users changed languages while viewing a tag page (e.g., `/en/tag/security`), the system would maintain the same tag slug but change the language prefix (e.g., `/es/tag/security`), resulting in 404 errors because:
+When users changed languages while viewing a tag page (e.g., `/en/tag/security`), the system would
+maintain the same tag slug but change the language prefix (e.g., `/es/tag/security`), resulting in
+404 errors because:
 
 1. Tag slugs might not exist in all languages
 2. Tag titles differ between languages (e.g., "security" vs "seguridad")
@@ -18,18 +21,22 @@ The solution consists of three main components:
 
 ### 1. Tag Locale Service (`src/core/tag/tag-locale.service.ts`)
 
-This service provides utilities for matching tags across languages and generating appropriate fallback paths.
+This service provides utilities for matching tags across languages and generating appropriate
+fallback paths.
 
 **Key Functions:**
 
-- `findTagInLanguage(sourceTagSlug, targetLang)`: Attempts to find an equivalent tag in the target language by matching slugs
-- `getTagLocalePaths(currentTagSlug, currentLang, availableLanguages)`: Generates locale paths for a tag page with smart fallbacks
+- `findTagInLanguage(sourceTagSlug, targetLang)`: Attempts to find an equivalent tag in the target
+  language by matching slugs
+- `getTagLocalePaths(currentTagSlug, currentLang, availableLanguages)`: Generates locale paths for a
+  tag page with smart fallbacks
 - `extractTagSlugFromPath(pathname)`: Extracts the tag slug from a URL path
 - `isTagPage(pathname)`: Determines if a given pathname represents a tag page
 
 **Matching Strategy:**
 
-- Tags are matched by slug across languages (e.g., both English and Spanish might use the slug "security" even though titles differ)
+- Tags are matched by slug across languages (e.g., both English and Spanish might use the slug
+  "security" even though titles differ)
 - If no match is found, the system falls back to the tags index page for that language
 
 ### 2. Enhanced i18n Module (`src/i18n/i18n.ts`)
@@ -40,14 +47,15 @@ Added `getLocalePathsEnhanced()` function that:
 2. If yes, uses the Tag Locale Service to generate smart paths
 3. If no, uses the standard `getLocalePaths()` behavior
 
-This function is used by language switcher components and the Layout component for alternate language links.
+This function is used by language switcher components and the Layout component for alternate
+language links.
 
 ### 3. Updated Components
 
 **Components updated to use `getLocalePathsEnhanced()`:**
 
 - `src/i18n/components/LocaleSelect.astro` - Dropdown language switcher
-- `src/i18n/components/LocaleSelectSingle.astro` - Simple two-language switcher  
+- `src/i18n/components/LocaleSelectSingle.astro` - Simple two-language switcher
 - `src/layouts/Layout.astro` - Generates `<link rel="alternate">` tags for SEO
 
 ## Implementation Details
@@ -62,7 +70,8 @@ title: security
 ---
 ```
 
-The slug is generated from the filename (e.g., `security.md` → slug: `security`). Tags with the same slug across languages are considered equivalent, even if their titles differ.
+The slug is generated from the filename (e.g., `security.md` → slug: `security`). Tags with the same
+slug across languages are considered equivalent, even if their titles differ.
 
 ### Fallback Behavior
 
@@ -167,7 +176,8 @@ Possible improvements:
 
 ## Maintenance Notes
 
-- When adding new tag-related pages (e.g., tag pagination), ensure URL patterns are detected correctly
+- When adding new tag-related pages (e.g., tag pagination), ensure URL patterns are detected
+  correctly
 - If changing the tag slug generation logic, update the matching logic accordingly
 - Consider the fallback strategy when adding new languages
 

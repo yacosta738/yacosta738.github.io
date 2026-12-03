@@ -1,6 +1,7 @@
 # Cloudflare Workers OpenAPI 3.1
 
-This is a Cloudflare Worker with OpenAPI 3.1 using [chanfana](https://github.com/cloudflare/chanfana) and [Hono](https://github.com/honojs/hono).
+This is a Cloudflare Worker with OpenAPI 3.1
+using [chanfana](https://github.com/cloudflare/chanfana) and [Hono](https://github.com/honojs/hono).
 
 This API provides secure endpoints for:
 
@@ -9,7 +10,8 @@ This API provides secure endpoints for:
 
 ## Get started
 
-1. Sign up for [Cloudflare Workers](https://workers.dev). The free tier is more than enough for most use cases.
+1. Sign up for [Cloudflare Workers](https://workers.dev). The free tier is more than enough for most
+   use cases.
 2. Clone this project and install dependencies with `pnpm install`
 3. Run `wrangler login` to login to your Cloudflare account in wrangler
 4. Configure environment variables (see Configuration section)
@@ -74,30 +76,34 @@ WEBHOOK_FORM_TOKEN_ID=your_form_token_id_here
 
 ### Required Variables Summary
 
-| Variable | Type | Description |
-|----------|------|-------------|
-| `CONTACT_WEBHOOK_URL` | Plaintext | Webhook URL for contact form submissions |
-| `NEWSLETTER_WEBHOOK_URL` | Plaintext | Webhook URL for newsletter subscriptions |
-| `HCAPTCHA_SECRET_KEY` | Secret | hCaptcha secret key for validation |
-| `WEBHOOK_AUTH_TOKEN` | Secret | Authentication token for webhook requests |
-| `WEBHOOK_FORM_TOKEN_ID` | Secret | Form-specific token for validation |
+| Variable                 | Type      | Description                               |
+|--------------------------|-----------|-------------------------------------------|
+| `CONTACT_WEBHOOK_URL`    | Plaintext | Webhook URL for contact form submissions  |
+| `NEWSLETTER_WEBHOOK_URL` | Plaintext | Webhook URL for newsletter subscriptions  |
+| `HCAPTCHA_SECRET_KEY`    | Secret    | hCaptcha secret key for validation        |
+| `WEBHOOK_AUTH_TOKEN`     | Secret    | Authentication token for webhook requests |
+| `WEBHOOK_FORM_TOKEN_ID`  | Secret    | Form-specific token for validation        |
 
-For more details, see the [Cloudflare Workers Environment Variables documentation](https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables).
+For more details, see
+the [Cloudflare Workers Environment Variables documentation](https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables).
 
 ## Project structure
 
 1. Your main router is defined in `src/index.ts`.
 2. Each endpoint has its own file in `src/endpoints/`.
-   - `contact.ts` - Contact form endpoint
-   - `newsletter.ts` - Newsletter subscription endpoint
+    - `contact.ts` - Contact form endpoint
+    - `newsletter.ts` - Newsletter subscription endpoint
 3. Type definitions are in `src/types.ts`.
-4. For more information read the [chanfana documentation](https://chanfana.pages.dev/) and [Hono documentation](https://hono.dev/docs).
+4. For more information read the [chanfana documentation](https://chanfana.pages.dev/)
+   and [Hono documentation](https://hono.dev/docs).
 
 ## Development
 
 1. Run `wrangler dev` to start a local instance of the API.
-2. Open `http://localhost:8787/` in your browser to see the Swagger interface where you can try the endpoints.
-3. Changes made in the `src/` folder will automatically trigger the server to reload, you only need to refresh the Swagger interface.
+2. Open `http://localhost:8787/` in your browser to see the Swagger interface where you can try the
+   endpoints.
+3. Changes made in the `src/` folder will automatically trigger the server to reload, you only need
+   to refresh the Swagger interface.
 
 ## Testing
 
@@ -125,7 +131,9 @@ AssertionError: The expression evaluated to a falsy value:
   assert4(fileMf !== void 0)
 ```
 
-This is a known compatibility issue between the Vitest Explorer extension and `@cloudflare/vitest-pool-workers`. The extension tries to reuse Cloudflare Workers runtimes but fails with assertion errors.
+This is a known compatibility issue between the Vitest Explorer extension and
+`@cloudflare/vitest-pool-workers`. The extension tries to reuse Cloudflare Workers runtimes but
+fails with assertion errors.
 
 **Workaround:** Run tests from the terminal instead:
 
@@ -134,13 +142,14 @@ cd apps/api
 pnpm test
 ```
 
-The tests work perfectly from the command line. We've disabled the Vitest extension for this workspace (`.vscode/settings.json`) to avoid confusion.
+The tests work perfectly from the command line. We've disabled the Vitest extension for this
+workspace (`.vscode/settings.json`) to avoid confusion.
 
 ### Test coverage
 
 - **20 tests** covering both endpoints and core functionality
 - Contact endpoint tests
-- Newsletter endpoint tests  
+- Newsletter endpoint tests
 - Integration tests
 
 Tests cover both endpoints and core functionality, including integration tests.
@@ -176,7 +185,8 @@ Subscribe to the newsletter.
 }
 ```
 
-**Note:** The `_gotcha` field is a honeypot for spam protection. Leave it empty for legitimate requests.
+**Note:** The `_gotcha` field is a honeypot for spam protection. Leave it empty for legitimate
+requests.
 
 ## Security Features
 

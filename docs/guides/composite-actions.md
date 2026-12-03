@@ -1,11 +1,14 @@
 # GitHub Actions - Composite Actions Architecture
 
 **Date**: 2025-10-16  
-**Purpose**: Complete guide for the optimized GitHub Actions architecture with reusable composite actions
+**Purpose**: Complete guide for the optimized GitHub Actions architecture with reusable composite
+actions
 
 ## 📋 Overview
 
-This project uses a modular GitHub Actions architecture with reusable composite actions to optimize CI/CD pipelines. This approach reduces duplication, improves maintainability, and enables intelligent caching strategies.
+This project uses a modular GitHub Actions architecture with reusable composite actions to optimize
+CI/CD pipelines. This approach reduces duplication, improves maintainability, and enables
+intelligent caching strategies.
 
 ## 🏗️ Architecture
 
@@ -19,10 +22,12 @@ Reusable building blocks for common tasks:
 **Purpose**: Set up Node.js with caching support
 
 **Inputs**:
+
 - `node-version` (optional, default: '22'): Node.js version to install
 - `cache` (optional, default: 'pnpm'): Package manager to cache (npm, pnpm, yarn)
 
 **Usage**:
+
 ```yaml
 steps:
   - uses: actions/checkout@v4
@@ -33,6 +38,7 @@ steps:
 ```
 
 **When to use**:
+
 - When you need Node.js without installing dependencies
 - When you want to customize the Node.js version
 - When you need just the Node.js environment setup
@@ -43,10 +49,12 @@ steps:
 **Purpose**: Install dependencies using pnpm with optimized caching
 
 **Inputs**:
+
 - `frozen-lockfile` (optional, default: 'true'): Use --frozen-lockfile flag
 - `pnpm-version` (optional, default: auto-detect): pnpm version to use
 
 **Usage**:
+
 ```yaml
 steps:
   - uses: actions/checkout@v4
@@ -57,11 +65,13 @@ steps:
 ```
 
 **When to use**:
+
 - When you need to install dependencies with caching
 - When you want automatic pnpm store caching
 - In most CI/CD workflows that need dependencies
 
 **Caching behavior**:
+
 - Caches pnpm store directory
 - Cache key based on `pnpm-lock.yaml` hash
 - Restore-keys for partial cache hits
@@ -72,11 +82,13 @@ steps:
 **Purpose**: Set up Docker Buildx with layer caching
 
 **Inputs**:
+
 - `cache-key` (optional, default: 'docker-buildx'): Cache key for Docker layers
 - `cache-from` (optional, default: 'type=gha'): Cache sources
 - `cache-to` (optional, default: 'type=gha,mode=max'): Cache destinations
 
 **Usage**:
+
 ```yaml
 steps:
   - uses: actions/checkout@v4
@@ -91,6 +103,7 @@ steps:
 ```
 
 **When to use**:
+
 - When building Docker images in workflows
 - When you want to cache Docker layers for faster builds
 - In deployment workflows
@@ -101,6 +114,7 @@ steps:
 **Purpose**: Complete setup including Node.js, pnpm, and dependency installation
 
 **Usage**:
+
 ```yaml
 steps:
   - uses: actions/checkout@v4
@@ -108,6 +122,7 @@ steps:
 ```
 
 **When to use**:
+
 - When you need the full setup (Node.js + pnpm + dependencies)
 - In most CI/CD workflows
 - This is the most common action to use
@@ -191,11 +206,13 @@ jobs:
 ### 1. Always Use Composite Actions
 
 **Do this**:
+
 ```yaml
 - uses: ./.github/actions/setup
 ```
 
 **Not this**:
+
 ```yaml
 - uses: actions/setup-node@v4
 - uses: pnpm/action-setup@v4
@@ -207,6 +224,7 @@ jobs:
 ### 2. Leverage Caching
 
 All composite actions include optimized caching:
+
 - `setup-node`: Caches Node.js itself
 - `install-deps`: Caches pnpm store
 - `cache-docker`: Caches Docker layers
@@ -235,6 +253,7 @@ act -j lint -W .github/workflows/ci.yml
 ### 5. Keep Actions Simple
 
 Composite actions should:
+
 - Have a single, clear purpose
 - Accept minimal, well-documented inputs
 - Fail fast with clear error messages
@@ -247,6 +266,7 @@ Composite actions should:
 **Symptom**: Dependencies re-installed on every run
 
 **Solution**:
+
 1. Check `pnpm-lock.yaml` is committed
 2. Verify cache key in action output
 3. Check GitHub Actions cache dashboard
@@ -256,6 +276,7 @@ Composite actions should:
 **Symptom**: `Error: Unable to resolve action ./.github/actions/setup`
 
 **Solution**:
+
 1. Ensure `actions/checkout@v4` runs first
 2. Verify action path is correct
 3. Check `action.yml` file exists
@@ -265,10 +286,13 @@ Composite actions should:
 **Symptom**: Scripts fail with permission errors
 
 **Solution**:
+
 1. Ensure scripts in actions are executable:
+
    ```bash
    chmod +x .github/scripts/*.sh
    ```
+
 2. Commit the permission change
 
 ## Migration Guide
@@ -276,6 +300,7 @@ Composite actions should:
 ### Migrating Existing Workflows
 
 **Before**:
+
 ```yaml
 steps:
   - uses: actions/checkout@v4
@@ -288,6 +313,7 @@ steps:
 ```
 
 **After**:
+
 ```yaml
 steps:
   - uses: actions/checkout@v4
@@ -295,6 +321,7 @@ steps:
 ```
 
 **Benefits**:
+
 - Less boilerplate
 - Automatic caching optimization
 - Consistent configuration

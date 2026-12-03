@@ -4,17 +4,17 @@
 
 Tunnels use one of two config sources:
 
-| Config Source | Storage | Updates | Use Case |
-|---------------|---------|---------|----------|
-| Local | `config.yml` file | Edit file, restart | Dev, multi-env, version control |
-| Cloudflare | Dashboard/API | Instant, no restart | Production, centralized management |
+| Config Source | Storage           | Updates             | Use Case                           |
+|---------------|-------------------|---------------------|------------------------------------|
+| Local         | `config.yml` file | Edit file, restart  | Dev, multi-env, version control    |
+| Cloudflare    | Dashboard/API     | Instant, no restart | Production, centralized management |
 
-**Token-based tunnels** = config source: Cloudflare
-**Locally-managed tunnels** = config source: local
+**Token-based tunnels** = config source: Cloudflare **Locally-managed tunnels** = config source:
+local
 
 ## Config File Location
 
-```
+```text
 ~/.cloudflared/config.yml          # User config
 /etc/cloudflared/config.yml        # System-wide (Linux)
 ```
@@ -55,6 +55,7 @@ ingress:
 ```
 
 **Validation**:
+
 ```bash
 cloudflared tunnel ingress validate
 cloudflared tunnel ingress rule https://foo.example.com
@@ -62,19 +63,20 @@ cloudflared tunnel ingress rule https://foo.example.com
 
 ## Service Types
 
-| Protocol | Format | Client Requirement |
-|----------|--------|-------------------|
-| HTTP | `http://localhost:8000` | Browser |
-| HTTPS | `https://localhost:8443` | Browser |
-| TCP | `tcp://localhost:2222` | `cloudflared access tcp` |
-| SSH | `ssh://localhost:22` | `cloudflared access ssh` |
-| RDP | `rdp://localhost:3389` | `cloudflared access rdp` |
-| Unix | `unix:/path/to/socket` | Browser |
-| Test | `hello_world` | Browser |
+| Protocol | Format                   | Client Requirement       |
+|----------|--------------------------|--------------------------|
+| HTTP     | `http://localhost:8000`  | Browser                  |
+| HTTPS    | `https://localhost:8443` | Browser                  |
+| TCP      | `tcp://localhost:2222`   | `cloudflared access tcp` |
+| SSH      | `ssh://localhost:22`     | `cloudflared access ssh` |
+| RDP      | `rdp://localhost:3389`   | `cloudflared access rdp` |
+| Unix     | `unix:/path/to/socket`   | Browser                  |
+| Test     | `hello_world`            | Browser                  |
 
 ## Origin Configuration
 
 ### Connection Settings
+
 ```yaml
 originRequest:
   connectTimeout: 30s
@@ -85,6 +87,7 @@ originRequest:
 ```
 
 ### TLS Settings
+
 ```yaml
 originRequest:
   noTLSVerify: true                      # Disable cert verification
@@ -93,6 +96,7 @@ originRequest:
 ```
 
 ### HTTP Settings
+
 ```yaml
 originRequest:
   disableChunkedEncoding: true
@@ -118,6 +122,7 @@ cloudflared tunnel route ip add 192.168.1.100/32 my-tunnel
 ## Config Source Comparison
 
 ### Local Config
+
 ```yaml
 # config.yml
 tunnel: <UUID>
@@ -133,19 +138,21 @@ ingress:
 cloudflared tunnel run my-tunnel
 ```
 
-**Pros:** Version control, multi-environment, offline edits
-**Cons:** Requires file distribution, manual restarts
+**Pros:** Version control, multi-environment, offline edits **Cons:** Requires file distribution,
+manual restarts
 
 ### Cloudflare Config (Token-Based)
+
 ```bash
 # No config file needed
 cloudflared tunnel --no-autoupdate run --token <TOKEN>
 ```
 
-Configure routes in dashboard: **Zero Trust** > **Networks** > **Tunnels** > [Tunnel] > **Public Hostname**
+Configure routes in dashboard: **Zero Trust** > **Networks** > **Tunnels** > [Tunnel] > **Public
+Hostname**
 
-**Pros:** Centralized updates, no file management, instant route changes
-**Cons:** Requires dashboard/API access, less portable
+**Pros:** Centralized updates, no file management, instant route changes **Cons:** Requires
+dashboard/API access, less portable
 
 ## Environment Variables
 

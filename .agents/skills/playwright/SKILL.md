@@ -25,7 +25,7 @@ Unified skill for planning, generating, and healing Playwright E2E tests in this
 
 ### Monorepo Structure
 
-```
+```text
 packages/testing-e2e/          # Shared E2E package (canonical source)
 ├── tests/
 │   ├── e2e/                   # All E2E spec files
@@ -48,7 +48,8 @@ apps/blog/
 
 - **Centralized tests**: All E2E specs live in `packages/testing-e2e/tests/e2e/`
 - **Shared fixtures**: Import helpers and selectors from `../fixtures`
-- **App-specific configs**: Each app has its own `playwright.config.ts` with different `baseURL` and `testIgnore`
+- **App-specific configs**: Each app has its own `playwright.config.ts` with different `baseURL` and
+  `testIgnore`
 - **Blog ignores** `contact-form.spec.ts` (contact form only exists in portfolio)
 - **Playwright version**: 1.58.2 (aligned across all packages)
 - **Accessibility**: `@axe-core/playwright` 4.11.1 available for a11y testing
@@ -172,7 +173,8 @@ test.describe("Contact Form Validation", () => {
 - **`test.describe` matches** the top-level plan item (without ordinal)
 - **Test title matches** the scenario name (without ordinal)
 - **Comment before each step** — do not duplicate comments for multi-action steps
-- **Use shared fixtures**: Import `selectors`, `helpers`, `testData`, `mockResponses` from `../fixtures`
+- **Use shared fixtures**: Import `selectors`, `helpers`, `testData`, `mockResponses` from
+  `../fixtures`
 - **Use best practices from the log** when generating tests
 - **Place generated tests** in `packages/testing-e2e/tests/e2e/` (or subdirectories)
 
@@ -190,14 +192,14 @@ test.describe("Contact Form Validation", () => {
 1. **Run all tests**: Use `test_run` to identify failing tests
 2. **Debug each failure**: For each failing test, run `test_debug`
 3. **Investigate errors**: When the test pauses on errors:
-   - Examine error details
-   - Capture page snapshot for context
-   - Analyze selectors, timing issues, or assertion failures
+    - Examine error details
+    - Capture page snapshot for context
+    - Analyze selectors, timing issues, or assertion failures
 4. **Root cause analysis**: Determine the underlying cause:
-   - Selectors that changed
-   - Timing and synchronization issues
-   - Data dependencies or environment problems
-   - Application changes that broke test assumptions
+    - Selectors that changed
+    - Timing and synchronization issues
+    - Data dependencies or environment problems
+    - Application changes that broke test assumptions
 5. **Fix the code**: Edit the test to address identified issues
 6. **Verify**: Restart the test after each fix
 7. **Iterate**: Repeat until the test passes cleanly
@@ -208,25 +210,27 @@ test.describe("Contact Form Validation", () => {
 - Prefer robust, maintainable solutions over quick hacks
 - For dynamic data, use **regular expressions** for resilient locators
 - **Never** wait for `networkidle` or use deprecated APIs
-- If the test is correct but the app is broken, mark as `test.fixme()` with a comment explaining the issue
+- If the test is correct but the app is broken, mark as `test.fixme()` with a comment explaining the
+  issue
 - Do not ask user questions — make the most reasonable fix possible
 
 ## Locator Best Practices
 
 ### Preferred Locator Strategy (in priority order)
 
-| Priority | Locator | Example |
-|----------|---------|---------|
-| 1 | Role-based | `page.getByRole('button', { name: 'Submit' })` |
-| 2 | Label-based | `page.getByLabel('Email address')` |
-| 3 | Placeholder | `page.getByPlaceholder('Search...')` |
-| 4 | Text content | `page.getByText('Welcome back')` |
-| 5 | Test ID | `page.getByTestId('submit-btn')` |
-| 6 | CSS selector | `page.locator('[data-test="form"]')` |
+| Priority | Locator      | Example                                        |
+|----------|--------------|------------------------------------------------|
+| 1        | Role-based   | `page.getByRole('button', { name: 'Submit' })` |
+| 2        | Label-based  | `page.getByLabel('Email address')`             |
+| 3        | Placeholder  | `page.getByPlaceholder('Search...')`           |
+| 4        | Text content | `page.getByText('Welcome back')`               |
+| 5        | Test ID      | `page.getByTestId('submit-btn')`               |
+| 6        | CSS selector | `page.locator('[data-test="form"]')`           |
 
 ### Use Shared Selectors
 
-**ALWAYS check `packages/testing-e2e/tests/fixtures/index.ts`** for existing selectors before creating new ones:
+**ALWAYS check `packages/testing-e2e/tests/fixtures/index.ts`** for existing selectors before
+creating new ones:
 
 ```ts
 import { selectors } from "../fixtures";
@@ -347,17 +351,17 @@ test("contact page has no a11y violations", async ({ page }) => {
 
 ## Config Reference
 
-| Setting | Portfolio | Blog |
-|---------|-----------|------|
-| Base URL | `http://127.0.0.1:4173` | `http://127.0.0.1:4174` |
-| Timeout | 120s | 120s |
-| Expect timeout | 10s | 10s |
-| Action timeout | 15s | 15s |
-| Retries (CI) | 2 | 2 |
-| Retries (local) | 1 | 1 |
-| Workers (CI) | 2 | 2 |
-| Browsers | Chromium, Firefox, WebKit, Mobile Chrome, Mobile Safari | Same |
-| Test ignore | — | `contact-form.spec.ts` |
+| Setting         | Portfolio                                               | Blog                    |
+|-----------------|---------------------------------------------------------|-------------------------|
+| Base URL        | `http://127.0.0.1:4173`                                 | `http://127.0.0.1:4174` |
+| Timeout         | 120s                                                    | 120s                    |
+| Expect timeout  | 10s                                                     | 10s                     |
+| Action timeout  | 15s                                                     | 15s                     |
+| Retries (CI)    | 2                                                       | 2                       |
+| Retries (local) | 1                                                       | 1                       |
+| Workers (CI)    | 2                                                       | 2                       |
+| Browsers        | Chromium, Firefox, WebKit, Mobile Chrome, Mobile Safari | Same                    |
+| Test ignore     | —                                                       | `contact-form.spec.ts`  |
 
 ## Resources
 

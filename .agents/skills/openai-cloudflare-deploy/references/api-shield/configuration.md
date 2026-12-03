@@ -5,7 +5,8 @@
 > ⚠️ **Classic Schema Validation deprecated.** Use Schema Validation 2.0.
 
 **Upload schema (Dashboard):**
-```
+
+```text
 Security > API Shield > Schema Validation > Add validation
 - Upload .yml/.yaml/.json (OpenAPI v3.0)
 - Endpoints auto-added to Endpoint Management
@@ -14,14 +15,16 @@ Security > API Shield > Schema Validation > Add validation
 ```
 
 **Change validation action:**
-```
+
+```text
 Security > API Shield > Settings > Schema Validation
 Per-endpoint: Filter → ellipses → Change action
 Default action: Set global mitigation action
 ```
 
 **Migration from Classic:**
-```
+
+```text
 1. Export existing schema (if available)
 2. Delete all Classic schema validation rules
 3. Wait 5 min for cache clear
@@ -30,19 +33,22 @@ Default action: Set global mitigation action
 ```
 
 **Fallthrough rule** (catch-all unknown endpoints):
-```
+
+```text
 Security > API Shield > Settings > Fallthrough > Use Template
 - Select hostnames
 - Create rule with cf.api_gateway.fallthrough_triggered
 - Action: Log (discover) or Block (strict)
 ```
 
-**Body inspection:** Supports `application/json`, `*/*`, `application/*`. Disable origin MIME sniffing to prevent bypasses.
+**Body inspection:** Supports `application/json`, `*/*`, `application/*`. Disable origin MIME
+sniffing to prevent bypasses.
 
 ## JWT Validation
 
 **Setup token config:**
-```
+
+```text
 Security > API Shield > Settings > JWT Settings > Add configuration
 - Name: "Auth0 JWT Config"
 - Location: Header/Cookie + name (e.g., "Authorization")
@@ -50,7 +56,8 @@ Security > API Shield > Settings > JWT Settings > Add configuration
 ```
 
 **Create validation rule:**
-```
+
+```text
 Security > API Shield > API Rules > Add rule
 - Hostname: api.example.com
 - Deselect endpoints to ignore
@@ -60,11 +67,13 @@ Security > API Shield > API Rules > Add rule
 ```
 
 **Rate limit by JWT claim:**
+
 ```wirefilter
 lookup_json_string(http.request.jwt.claims["{config_id}"][0], "sub")
 ```
 
 **Special cases:**
+
 - Two JWTs, different IdPs: Create 2 configs, select both, "Validate all"
 - IdP migration: 2 configs + 2 rules, adjust actions per state
 - Bearer prefix: API Shield handles with/without
@@ -73,14 +82,16 @@ lookup_json_string(http.request.jwt.claims["{config_id}"][0], "sub")
 ## Mutual TLS (mTLS)
 
 **Setup:**
-```
+
+```text
 SSL/TLS > Client Certificates > Create Certificate
 - Generate CF-managed CA (all plans)
 - Upload custom CA (Enterprise, max 5)
 ```
 
 **Configure mTLS rule:**
-```
+
+```text
 Security > API Shield > mTLS
 - Select hostname(s)
 - Choose certificate(s)
@@ -88,6 +99,7 @@ Security > API Shield > mTLS
 ```
 
 **Test:**
+
 ```bash
 openssl req -x509 -newkey rsa:4096 -keyout client-key.pem -out client-cert.pem -days 365
 curl https://api.example.com/endpoint --cert client-cert.pem --key client-key.pem
@@ -95,12 +107,14 @@ curl https://api.example.com/endpoint --cert client-cert.pem --key client-key.pe
 
 ## Session Identifiers
 
-Critical for BOLA Detection, Sequence Mitigation, and analytics. Configure header/cookie that uniquely IDs API users.
+Critical for BOLA Detection, Sequence Mitigation, and analytics. Configure header/cookie that
+uniquely IDs API users.
 
 **Examples:** JWT sub claim, session token, API key, custom user ID header
 
 **Configure:**
-```
+
+```text
 Security > API Shield > Settings > Session Identifiers
 - Type: Header/Cookie
 - Name: "X-User-ID" or "Authorization"
@@ -111,7 +125,8 @@ Security > API Shield > Settings > Session Identifiers
 Detects Broken Object Level Authorization attacks (enumeration + parameter pollution).
 
 **Enable:**
-```
+
+```text
 Security > API Shield > Schema Validation > [Select Schema] > BOLA Detection
 - Enable detection
 - Threshold: Sensitivity level (Low/Medium/High)
@@ -119,6 +134,7 @@ Security > API Shield > Schema Validation > [Select Schema] > BOLA Detection
 ```
 
 **Requirements:**
+
 - Schema Validation 2.0 enabled
 - Session identifiers configured
 - Minimum traffic: 1000+ requests/day per endpoint
@@ -128,13 +144,15 @@ Security > API Shield > Schema Validation > [Select Schema] > BOLA Detection
 Identifies unprotected or inconsistently protected endpoints.
 
 **View report:**
-```
+
+```text
 Security > API Shield > Authentication Posture
 - Shows endpoints lacking JWT/mTLS
 - Highlights mixed authentication patterns
 ```
 
 **Remediate:**
+
 1. Review flagged endpoints
 2. Add JWT validation rules
 3. Configure mTLS for sensitive endpoints
@@ -144,10 +162,12 @@ Security > API Shield > Authentication Posture
 
 **Volumetric Abuse Detection:**
 `Security > API Shield > Settings > Volumetric Abuse Detection`
+
 - Enable per-endpoint monitoring, set thresholds, action: Log | Challenge | Block
 
 **GraphQL Protection:**
 `Security > API Shield > Settings > GraphQL Protection`
+
 - Max query depth: 10, max size: 100KB, block introspection (production)
 
 ## Terraform

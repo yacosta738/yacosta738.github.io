@@ -68,6 +68,7 @@ export function buildProcessor(
 		return { vFile, headings };
 	};
 }
+
 // #endregion
 
 async function awaitAll<T>(iterable: AsyncIterable<T>) {

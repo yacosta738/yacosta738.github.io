@@ -7,15 +7,16 @@
 3. [Anti-Patterns](#anti-patterns)
 4. [Troubleshooting](#troubleshooting)
 
-> **When to use**: Testing REST APIs directly — validating endpoints, seeding test data, or verifying backend behavior without browser overhead.
+> **When to use**: Testing REST APIs directly — validating endpoints, seeding test data, or
+> verifying backend behavior without browser overhead.
 > **See also**: [graphql-testing.md](graphql-testing.md) for GraphQL-specific patterns.
 
 ## Patterns
 
 ### Request Fixtures for Authenticated Clients
 
-**Use when**: Multiple tests need an authenticated API client with shared configuration.
-**Avoid when**: A single test makes one-off API calls — use the built-in `request` fixture directly.
+**Use when**: Multiple tests need an authenticated API client with shared configuration. **Avoid
+when**: A single test makes one-off API calls — use the built-in `request` fixture directly.
 
 ```typescript
 // fixtures/api-fixtures.ts
@@ -82,8 +83,9 @@ test("admin retrieves all accounts", async ({ adminApi }) => {
 
 ### CRUD Operations
 
-**Use when**: Making HTTP requests — GET, POST, PUT, PATCH, DELETE with headers, query params, and bodies.
-**Avoid when**: You need to test browser-rendered responses (redirects, cookies with `HttpOnly`).
+**Use when**: Making HTTP requests — GET, POST, PUT, PATCH, DELETE with headers, query params, and
+bodies. **Avoid when**: You need to test browser-rendered responses (redirects, cookies with
+`HttpOnly`).
 
 ```typescript
 import { test, expect } from "@playwright/test";
@@ -179,8 +181,8 @@ export default defineConfig({
 
 ### Response Assertions
 
-**Use when**: Validating response status, headers, and body structure.
-**Avoid when**: Never skip these — every API test should assert on status and body.
+**Use when**: Validating response status, headers, and body structure. **Avoid when**: Never skip
+these — every API test should assert on status and body.
 
 ```typescript
 import { test, expect } from "@playwright/test";
@@ -256,8 +258,9 @@ test("list response structure", async ({ request }) => {
 
 ### API Data Seeding
 
-**Use when**: E2E tests need specific data to exist before running. API seeding is 10-100x faster than UI-based setup.
-**Avoid when**: The test specifically validates the creation flow through the UI.
+**Use when**: E2E tests need specific data to exist before running. API seeding is 10-100x faster
+than UI-based setup. **Avoid when**: The test specifically validates the creation flow through the
+UI.
 
 ```typescript
 import { test as base, expect } from "@playwright/test";
@@ -323,7 +326,8 @@ test("user sees workspace on dashboard", async ({
 
 ### Error Response Testing
 
-**Use when**: Every API has error paths — test them. A missing 401 test today is a security hole tomorrow.
+**Use when**: Every API has error paths — test them. A missing 401 test today is a security hole
+tomorrow.
 
 ```typescript
 import { test, expect } from "@playwright/test";
@@ -411,8 +415,8 @@ test.describe("Error responses", () => {
 
 ### File Upload via API
 
-**Use when**: Testing file upload endpoints with multipart form data.
-**Avoid when**: You need to test the browser file picker dialog — use `page.setInputFiles()` instead.
+**Use when**: Testing file upload endpoints with multipart form data. **Avoid when**: You need to
+test the browser file picker dialog — use `page.setInputFiles()` instead.
 
 ```typescript
 import { test, expect } from "@playwright/test";
@@ -464,8 +468,9 @@ test("rejects oversized files", async ({ request }) => {
 
 ### Chained API Calls
 
-**Use when**: Testing multi-step workflows — create, read, update, delete sequences; order flows; state machine transitions.
-**Avoid when**: You can test each endpoint in isolation and the interactions are trivial.
+**Use when**: Testing multi-step workflows — create, read, update, delete sequences; order flows;
+state machine transitions. **Avoid when**: You can test each endpoint in isolation and the
+interactions are trivial.
 
 ```typescript
 import { test, expect } from "@playwright/test";
@@ -574,8 +579,9 @@ test("API + E2E hybrid — seed via API, verify in browser", async ({
 
 ### Schema Validation with Zod
 
-**Use when**: Verifying API responses match a contract — field types, required fields, value constraints.
-**Avoid when**: You only need to check one or two specific fields — use `toMatchObject` instead.
+**Use when**: Verifying API responses match a contract — field types, required fields, value
+constraints. **Avoid when**: You only need to check one or two specific fields — use `toMatchObject`
+instead.
 
 ```typescript
 import { test, expect } from "@playwright/test";
@@ -622,7 +628,7 @@ test("GET /api/items matches schema", async ({ request }) => {
 ## Decision Guide
 
 | Scenario                                         | Use API Tests               | Use E2E Tests                  | Why                                                                |
-| ------------------------------------------------ | --------------------------- | ------------------------------ | ------------------------------------------------------------------ |
+|--------------------------------------------------|-----------------------------|--------------------------------|--------------------------------------------------------------------|
 | Validate response status/body/headers            | Yes                         | No                             | No browser needed; 10-100x faster                                  |
 | Test business logic (calculations, rules)        | Yes                         | No                             | API tests isolate backend logic from UI                            |
 | Verify form submission creates correct data      | Seed via API, submit via UI | Yes                            | UI test validates the form; API check confirms persistence         |
@@ -639,7 +645,7 @@ test("GET /api/items matches schema", async ({ request }) => {
 ## Anti-Patterns
 
 | Don't Do This                                        | Problem                                                                                | Do This Instead                                                   |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+|------------------------------------------------------|----------------------------------------------------------------------------------------|-------------------------------------------------------------------|
 | Use E2E tests to validate pure API responses         | Slow, flaky, launches a browser for no reason                                          | Use `request` fixture — no browser, direct HTTP                   |
 | Ignore `response.status()`                           | A 500 with a fallback body can pass all body assertions                                | Always assert status first: `expect(response.status()).toBe(200)` |
 | Skip response header checks                          | Missing `Content-Type`, `Cache-Control`, CORS headers cause production bugs            | Assert critical headers                                           |
@@ -656,7 +662,8 @@ test("GET /api/items matches schema", async ({ request }) => {
 
 **Cause**: The API server is not running, or `baseURL` points to the wrong host/port.
 
-**Fix**: Verify the server is running before tests. Use `webServer` in config to start it automatically.
+**Fix**: Verify the server is running before tests. Use `webServer` in config to start it
+automatically.
 
 ```typescript
 // playwright.config.ts
@@ -674,7 +681,8 @@ export default defineConfig({
 
 **Cause**: The endpoint returned HTML (error page), plain text, or an empty body instead of JSON.
 
-**Fix**: Check `response.status()` first — a 500 or 302 often returns HTML. Log `await response.text()` to see the actual body. Verify the `Accept: application/json` header is set.
+**Fix**: Check `response.status()` first — a 500 or 302 often returns HTML. Log
+`await response.text()` to see the actual body. Verify the `Accept: application/json` header is set.
 
 ```typescript
 const resp = await request.get("/api/endpoint");
@@ -686,9 +694,11 @@ const body = await resp.json();
 
 ### "401 Unauthorized" when using `request` fixture
 
-**Cause**: The built-in `request` fixture does not carry browser cookies or auth tokens automatically.
+**Cause**: The built-in `request` fixture does not carry browser cookies or auth tokens
+automatically.
 
-**Fix**: Set `extraHTTPHeaders` in config or create a custom authenticated fixture. If you need cookies from a browser login, use `page.request` instead.
+**Fix**: Set `extraHTTPHeaders` in config or create a custom authenticated fixture. If you need
+cookies from a browser login, use `page.request` instead.
 
 ```typescript
 // Option A: config-level headers
@@ -716,4 +726,6 @@ test("API call with browser auth", async ({ page }) => {
 
 **Cause**: Different environments, database state, or missing environment variables.
 
-**Fix**: Use `process.env` for secrets and base URLs. Run database seeds or migrations in `globalSetup`. Use unique identifiers (timestamps, UUIDs) for test data. Check that the CI `baseURL` matches the deployed service.
+**Fix**: Use `process.env` for secrets and base URLs. Run database seeds or migrations in
+`globalSetup`. Use unique identifiers (timestamps, UUIDs) for test data. Check that the CI `baseURL`
+matches the deployed service.

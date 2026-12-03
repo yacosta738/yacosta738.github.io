@@ -2,13 +2,16 @@
 
 ## Purpose
 
-Define expected behavior for loader-based, dual-source blog content (Astro content collections and Notion-derived content), including schema mapping, filtering, slug collision handling, listing/rendering consistency, and fallback behavior when Notion is unavailable.
+Define expected behavior for loader-based, dual-source blog content (Astro content collections and
+Notion-derived content), including schema mapping, filtering, slug collision handling,
+listing/rendering consistency, and fallback behavior when Notion is unavailable.
 
 ## Requirements
 
 ### Requirement: Dual-Source Availability
 
-The system MUST include content from both the Astro content collection and the Notion-derived source in the blog experience when both sources are available at build time.
+The system MUST include content from both the Astro content collection and the Notion-derived source
+in the blog experience when both sources are available at build time.
 
 #### Scenario: Combined sources render in listing
 
@@ -26,7 +29,8 @@ The system MUST include content from both the Astro content collection and the N
 
 ### Requirement: Published Filtering
 
-The system MUST filter Notion-derived entries using the same published/draft intent as local content, treating unpublished entries as drafts.
+The system MUST filter Notion-derived entries using the same published/draft intent as local
+content, treating unpublished entries as drafts.
 
 #### Scenario: Published Notion entry appears
 
@@ -43,11 +47,13 @@ The system MUST filter Notion-derived entries using the same published/draft int
 
 ### Requirement: Schema Mapping and Validation
 
-The system MUST map Notion properties to the blog schema and exclude entries that do not meet required fields.
+The system MUST map Notion properties to the blog schema and exclude entries that do not meet
+required fields.
 
 #### Scenario: Notion properties map to schema fields
 
-- GIVEN a Notion-derived entry with mapped properties for title, description, date, lastModified, cover, author, tags, category, featured, and draft
+- GIVEN a Notion-derived entry with mapped properties for title, description, date, lastModified,
+  cover, author, tags, category, featured, and draft
 - WHEN the entry is normalized
 - THEN it conforms to the same required fields used by Astro collection entries
 - AND it is eligible for listing and rendering
@@ -61,7 +67,8 @@ The system MUST map Notion properties to the blog schema and exclude entries tha
 
 ### Requirement: Slug Collision Handling
 
-The system MUST detect slug collisions across sources and enforce deterministic resolution to avoid duplicate routes, favoring existing Astro entries by default.
+The system MUST detect slug collisions across sources and enforce deterministic resolution to avoid
+duplicate routes, favoring existing Astro entries by default.
 
 #### Scenario: Collision resolves deterministically
 
@@ -79,7 +86,8 @@ The system MUST detect slug collisions across sources and enforce deterministic 
 
 ### Requirement: Listing and Sorting Behavior
 
-The system MUST apply consistent listing, sorting, and filtering rules to the combined set of entries.
+The system MUST apply consistent listing, sorting, and filtering rules to the combined set of
+entries.
 
 #### Scenario: Combined entries follow ordering rules
 
@@ -96,7 +104,8 @@ The system MUST apply consistent listing, sorting, and filtering rules to the co
 
 ### Requirement: Rendering and Block Fallbacks
 
-The system MUST render Notion-derived content using the same blog template, and MUST degrade gracefully for unsupported Notion block types.
+The system MUST render Notion-derived content using the same blog template, and MUST degrade
+gracefully for unsupported Notion block types.
 
 #### Scenario: Notion content renders with template
 
@@ -107,14 +116,16 @@ The system MUST render Notion-derived content using the same blog template, and 
 
 #### Scenario: Unsupported blocks degrade gracefully
 
-- GIVEN a Notion-derived entry containing unsupported blocks (such as images, callouts, or embeds that cannot be rendered)
+- GIVEN a Notion-derived entry containing unsupported blocks (such as images, callouts, or embeds
+  that cannot be rendered)
 - WHEN the entry is rendered
 - THEN the unsupported blocks are omitted or replaced with a safe fallback
 - AND the page still renders without runtime errors
 
 ### Requirement: Notion Unavailable Fallback
 
-The system MUST remain buildable when the Notion source is unavailable by falling back to the last successful Notion data if present, or to Astro content only.
+The system MUST remain buildable when the Notion source is unavailable by falling back to the last
+successful Notion data if present, or to Astro content only.
 
 #### Scenario: Notion outage uses last successful data
 

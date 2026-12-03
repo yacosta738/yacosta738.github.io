@@ -1,11 +1,12 @@
 # Security Policy
 
-This repository is maintained by [@yacosta738](https://github.com/yacosta738). We take security vulnerabilities seriously and appreciate your efforts to disclose them responsibly.
+This repository is maintained by [@yacosta738](https://github.com/yacosta738). We take security
+vulnerabilities seriously and appreciate your efforts to disclose them responsibly.
 
 ## Supported Versions
 
 | Version | Supported          |
-| ------- | ------------------ |
+|---------|--------------------|
 | main    | :white_check_mark: |
 
 ## Reporting a Vulnerability
@@ -14,7 +15,9 @@ If you discover a security vulnerability within this repository, please follow o
 
 ### 1. GitHub Private Vulnerability Reporting (Preferred)
 
-Submit your finding through GitHub's [Private vulnerability reporting](https://github.com/yacosta738/yacosta738.github.io/security/advisories/new) feature.
+Submit your finding through
+GitHub's [Private vulnerability reporting](https://github.com/yacosta738/yacosta738.github.io/security/advisories/new)
+feature.
 
 ### 2. Email
 
@@ -56,11 +59,13 @@ This policy does **not** cover:
 
 ## Security Updates
 
-Security patches will be released as quickly as possible following responsible disclosure. Critical vulnerabilities may result in emergency releases outside the normal development cycle.
+Security patches will be released as quickly as possible following responsible disclosure. Critical
+vulnerabilities may result in emergency releases outside the normal development cycle.
 
 ## Recognition
 
-We value the security community and will recognize contributors who help improve the security of this project (unless you prefer to remain anonymous).
+We value the security community and will recognize contributors who help improve the security of
+this project (unless you prefer to remain anonymous).
 
 ---
 

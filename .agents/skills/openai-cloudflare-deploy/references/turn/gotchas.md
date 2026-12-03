@@ -4,24 +4,24 @@ Common mistakes, security best practices, and troubleshooting for Cloudflare TUR
 
 ## Quick Reference
 
-| Issue | Solution | Details |
-|-------|----------|---------|
-| Credentials not working | Check TTL ≤ 48hrs | [See Troubleshooting](#issue-turn-credentials-not-working) |
-| Connection drops after ~48hrs | Implement credential refresh | [See Connection Drops](#issue-connection-drops-after-48-hours) |
-| Port 53 fails in browser | Filter server-side | [See Port 53](#using-port-53-in-browsers) |
-| High packet loss | Check rate limits | [See Rate Limits](#limits-per-turn-allocation) |
-| Connection fails after maintenance | Implement ICE restart | [See ICE Restart](#ice-restart-required-scenarios) |
+| Issue                              | Solution                     | Details                                                        |
+|------------------------------------|------------------------------|----------------------------------------------------------------|
+| Credentials not working            | Check TTL ≤ 48hrs            | [See Troubleshooting](#issue-turn-credentials-not-working)     |
+| Connection drops after ~48hrs      | Implement credential refresh | [See Connection Drops](#issue-connection-drops-after-48-hours) |
+| Port 53 fails in browser           | Filter server-side           | [See Port 53](#using-port-53-in-browsers)                      |
+| High packet loss                   | Check rate limits            | [See Rate Limits](#limits-per-turn-allocation)                 |
+| Connection fails after maintenance | Implement ICE restart        | [See ICE Restart](#ice-restart-required-scenarios)             |
 
 ## Critical Constraints
 
-| Constraint | Value | Consequence if Violated |
-|------------|-------|-------------------------|
-| Max credential TTL | 48 hours (172800s) | API rejects request |
-| Credential revocation delay | ~seconds | Billing stops immediately, connection drops shortly |
-| IP allowlist update window | 14 days (if IPs change) | Connection fails if IPs change |
-| Packet rate | 5-10k pps per allocation | Packet drops |
-| Data rate | 50-100 Mbps per allocation | Packet drops |
-| Unique IP rate | >5 new IPs/sec | Packet drops |
+| Constraint                  | Value                      | Consequence if Violated                             |
+|-----------------------------|----------------------------|-----------------------------------------------------|
+| Max credential TTL          | 48 hours (172800s)         | API rejects request                                 |
+| Credential revocation delay | ~seconds                   | Billing stops immediately, connection drops shortly |
+| IP allowlist update window  | 14 days (if IPs change)    | Connection fails if IPs change                      |
+| Packet rate                 | 5-10k pps per allocation   | Packet drops                                        |
+| Data rate                   | 50-100 Mbps per allocation | Packet drops                                        |
+| Unique IP rate              | >5 new IPs/sec             | Packet drops                                        |
 
 ## Limits Per TURN Allocation
 
@@ -150,6 +150,7 @@ Reference: [RFC 8445 Section 2.4](https://datatracker.ietf.org/doc/html/rfc8445#
 ### Issue: TURN credentials not working
 
 **Check:**
+
 - Key ID and secret are correct
 - Credentials haven't expired (check TTL)
 - TTL doesn't exceed 172800 seconds (48 hours)
@@ -157,6 +158,7 @@ Reference: [RFC 8445 Section 2.4](https://datatracker.ietf.org/doc/html/rfc8445#
 - Network allows outbound HTTPS
 
 **Solution:**
+
 ```typescript
 // Validate before using
 if (ttl > 172800) {
@@ -167,6 +169,7 @@ if (ttl > 172800) {
 ### Issue: Slow connection establishment
 
 **Solutions:**
+
 - Ensure proper ICE candidate gathering
 - Check network latency to Cloudflare edge
 - Verify firewall allows WebRTC ports (3478, 5349, 443)
@@ -175,6 +178,7 @@ if (ttl > 172800) {
 ### Issue: High packet loss
 
 **Check:**
+
 - Not exceeding rate limits (5-10k pps)
 - Not exceeding bandwidth limits (50-100 Mbps)
 - Not connecting to too many unique IPs (>5/sec)
@@ -184,7 +188,8 @@ if (ttl > 172800) {
 
 **Cause**: Credentials expired (48hr max)
 
-**Solution**: 
+**Solution**:
+
 - Set TTL to expected session duration
 - Implement credential refresh with setConfiguration()
 - Use ICE restart if connection fails
@@ -211,7 +216,8 @@ const filtered = urls.filter(url => !url.includes(':53'));
 
 **Cause**: Cloudflare changed IP addresses (14-day notice)
 
-**Solution**: 
+**Solution**:
+
 - Use DNS hostnames (`turn.cloudflare.com`)
 - Monitor DNS changes with automated alerts
 - Update allowlists within 14 days if using IP allowlisting

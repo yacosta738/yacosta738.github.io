@@ -261,7 +261,7 @@ await loginPage.login("user@example.com", "password");
 
 ### Directory Structure
 
-```
+```text
 tests/
 ├── pages/
 │   ├── base.page.ts
@@ -312,4 +312,5 @@ test("can login", async ({ loginPage }) => {
 
 - **Locator strategies**: See [locators.md](locators.md) for selecting elements
 - **Fixtures**: See [fixtures-hooks.md](fixtures-hooks.md) for advanced fixture patterns
-- **Test organization**: See [test-suite-structure.md](test-suite-structure.md) for structuring test suites
+- **Test organization**: See [test-suite-structure.md](test-suite-structure.md) for structuring test
+  suites

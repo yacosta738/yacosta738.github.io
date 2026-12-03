@@ -13,6 +13,7 @@ Expert guidance for building stateful applications with Cloudflare Durable Objec
 ## Overview
 
 Durable Objects combine compute with storage in globally-unique, strongly-consistent packages:
+
 - **Globally unique instances**: Each DO has unique ID for multi-client coordination
 - **Co-located storage**: Fast, strongly-consistent storage with compute
 - **Automatic placement**: Objects spawn near first request location
@@ -33,11 +34,13 @@ Critical rules preventing most production issues:
 ## Core Concepts
 
 ### Class Structure
-All DOs extend `DurableObject` base class with constructor receiving `DurableObjectState` (storage, WebSockets, alarms) and `Env` (bindings).
+
+All DOs extend `DurableObject` base class with constructor receiving `DurableObjectState` (storage,
+WebSockets, alarms) and `Env` (bindings).
 
 ### Lifecycle States
 
-```
+```text
 [Not Created] → [Active] ⇄ [Hibernated] → [Evicted]
                    ↓
               [Destroyed]
@@ -50,10 +53,13 @@ All DOs extend `DurableObject` base class with constructor receiving `DurableObj
 - **Destroyed**: Data deleted via migration or manual deletion
 
 ### Accessing from Workers
-Workers use bindings to get stubs, then call RPC methods directly (recommended) or use fetch handler (legacy).
+
+Workers use bindings to get stubs, then call RPC methods directly (recommended) or use fetch handler
+(legacy).
 
 **RPC vs fetch() decision:**
-```
+
+```text
 ├─ New project + compat ≥2024-04-03 → RPC (type-safe, simpler)
 ├─ Need HTTP semantics (headers, status) → fetch()
 ├─ Proxying requests to DO → fetch()
@@ -63,6 +69,7 @@ Workers use bindings to get stubs, then call RPC methods directly (recommended) 
 See [Patterns: RPC vs fetch()](./patterns.md) for examples.
 
 ### ID Generation
+
 - `idFromName()`: Deterministic, named coordination (rate limiting, locks)
 - `newUniqueId()`: Random IDs for sharding high-throughput workloads
 - `idFromString()`: Derive from existing IDs
@@ -71,7 +78,8 @@ See [Patterns: RPC vs fetch()](./patterns.md) for examples.
 ### Storage Options
 
 **Which storage API?**
-```
+
+```text
 ├─ Structured data, relations, transactions → SQLite (recommended)
 ├─ Simple KV on SQLite DO → ctx.storage.kv (sync KV)
 └─ Legacy KV-only DO → ctx.storage (async KV)
@@ -84,6 +92,7 @@ See [Patterns: RPC vs fetch()](./patterns.md) for examples.
 See [DO Storage](../do-storage/README.md) for deep dive.
 
 ### Special Features
+
 - **Alarms**: Schedule future execution per-DO (1 per DO - use queue pattern for multiple)
 - **WebSocket Hibernation**: Zero-cost idle connections (memory cleared on hibernation)
 - **Point-in-Time Recovery**: Restore to any point in 30 days (SQLite only)
@@ -119,7 +128,7 @@ export default {
 
 ### What do you need?
 
-```
+```text
 ├─ Coordinate requests (rate limit, lock, session)
 │   → idFromName(identifier) → [Patterns: Rate Limiting/Locks](./patterns.md)
 │
@@ -138,7 +147,7 @@ export default {
 
 ### Which access pattern?
 
-```
+```text
 ├─ New project + typed methods → RPC (compat ≥2024-04-03)
 ├─ Need HTTP semantics → fetch()
 ├─ Proxying to DO → fetch()
@@ -149,7 +158,7 @@ See [Patterns: RPC vs fetch()](./patterns.md) for examples.
 
 ### Which storage?
 
-```
+```text
 ├─ Structured data, SQL queries, transactions → SQLite (recommended)
 ├─ Simple KV on SQLite DO → ctx.storage.kv (sync API)
 └─ Legacy KV-only DO → ctx.storage (async API)
@@ -167,9 +176,9 @@ npx wrangler deploy           # Deploy + auto-apply migrations
 
 ## Resources
 
-**Docs**: https://developers.cloudflare.com/durable-objects/  
-**API Reference**: https://developers.cloudflare.com/durable-objects/api/  
-**Examples**: https://developers.cloudflare.com/durable-objects/examples/
+**Docs**: <https://developers.cloudflare.com/durable-objects/>  
+**API Reference**: <https://developers.cloudflare.com/durable-objects/api/>  
+**Examples**: <https://developers.cloudflare.com/durable-objects/examples/>
 
 ## In This Reference
 

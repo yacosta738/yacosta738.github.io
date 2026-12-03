@@ -3,7 +3,8 @@
 ## Original Problem
 
 The hCaptcha widget was not rendering correctly in Astro, showing the error:
-```
+
+```text
 hCaptcha has failed to initialize. Please see the developer tools console for more information.
 Missing sitekey - https://docs.hcaptcha.com/configuration#javascript-api
 ```
@@ -12,9 +13,12 @@ Missing sitekey - https://docs.hcaptcha.com/configuration#javascript-api
 
 The problem had two main aspects:
 
-1. **Auto-rendering vs. Explicit Rendering**: hCaptcha's auto-render mode (`data-sitekey` on the div) doesn't work well with Astro's hydration system, causing the widget to try to render before the script is fully loaded.
+1. **Auto-rendering vs. Explicit Rendering**: hCaptcha's auto-render mode (`data-sitekey` on the
+   div) doesn't work well with Astro's hydration system, causing the widget to try to render before
+   the script is fully loaded.
 
-2. **Initialization Timing**: Astro scripts run in a specific order that can cause race conditions with external libraries like hCaptcha.
+2. **Initialization Timing**: Astro scripts run in a specific order that can cause race conditions
+   with external libraries like hCaptcha.
 
 ## Implemented Solution
 
@@ -45,6 +49,7 @@ window.hcaptchaWidgets.set(captchaId, widgetId);
 ```
 
 This enables:
+
 - Multiple hCaptcha widgets on the same page
 - Reset specific widgets by their container ID
 - Get responses from specific widgets
@@ -105,6 +110,7 @@ declare global {
 ## Modified Files
 
 ### 1. `/packages/shared/src/components/atoms/HCaptcha.astro`
+
 - **Main change**: Complete explicit render implementation
 - **Improvements**:
   - Manual rendering with `hcaptcha.render()`
@@ -114,14 +120,17 @@ declare global {
   - Better error handling and timeouts
 
 ### 2. `/packages/shared/src/components/organisms/CtaNewsletterSubscription.astro`
+
 - **Change**: Removed duplicate type declarations
 - **Reason**: Types are now centralized in `hcaptcha.d.ts`
 
 ### 3. `/packages/shared/src/components/sections/Contact.astro`
+
 - **Change**: Removed duplicate type declarations
 - **Reason**: Types are now centralized in `hcaptcha.d.ts`
 
 ### 4. `/apps/portfolio/src/types/hcaptcha.d.ts` (NEW)
+
 - **Purpose**: Centralized hCaptcha type definitions
 - **Benefits**:
   - Full IntelliSense across the application
@@ -131,6 +140,7 @@ declare global {
 ## Usage in Forms
 
 ### Template (Astro)
+
 ```astro
 <form id="my-form">
   <input type="email" name="email" required />
@@ -143,6 +153,7 @@ declare global {
 ```
 
 ### Form Script
+
 ```javascript
 form.addEventListener('submit', async (e) => {
   e.preventDefault();

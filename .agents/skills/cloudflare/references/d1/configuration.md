@@ -94,7 +94,8 @@ wrangler d1 execute <db-name> --remote --command="SELECT * FROM users"
 wrangler d1 execute <db-name> --local --file=./schema.sql
 ```
 
-**Migration tracking**: Wrangler creates `d1_migrations` table automatically to track applied migrations
+**Migration tracking**: Wrangler creates `d1_migrations` table automatically to track applied
+migrations
 
 ## Indexing Strategy
 
@@ -166,19 +167,20 @@ wrangler d1 execute <db-name> --remote --file=./backup.sql
 
 ## Plan Tiers
 
-| Feature | Free (Workers Free) | Paid (Workers Paid) |
-|---------|---------------------|---------------------|
-| Rows read | 5 million / day | First 25 billion / month included |
-| Rows written | 100,000 / day | First 50 million / month included |
-| Storage | 5 GB (total) | First 5 GB included |
-| Database size | 500 MB | 10 GB |
-| Batch size | 1,000 statements | 10,000 statements |
-| Time Travel | 7 days | 30 days |
-| Read replicas | ❌ | ✅ |
-| Sessions API | ❌ | ✅ (up to 15 min) |
-| Pricing | Free | $5/mo + usage |
+| Feature       | Free (Workers Free) | Paid (Workers Paid)               |
+|---------------|---------------------|-----------------------------------|
+| Rows read     | 5 million / day     | First 25 billion / month included |
+| Rows written  | 100,000 / day       | First 50 million / month included |
+| Storage       | 5 GB (total)        | First 5 GB included               |
+| Database size | 500 MB              | 10 GB                             |
+| Batch size    | 1,000 statements    | 10,000 statements                 |
+| Time Travel   | 7 days              | 30 days                           |
+| Read replicas | ❌                  | ✅                                |
+| Sessions API  | ❌                  | ✅ (up to 15 min)                 |
+| Pricing       | Free                | $5/mo + usage                     |
 
-**Usage pricing** (paid plans, beyond included allowances): $0.001 per million rows read + $1.00 per million rows written + $0.75/GB-mo storage
+**Usage pricing** (paid plans, beyond included allowances): $0.001 per million rows read + $1.00 per
+million rows written + $0.75/GB-mo storage
 
 ## Local Development
 

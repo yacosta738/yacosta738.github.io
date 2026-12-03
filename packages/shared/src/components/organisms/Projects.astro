@@ -35,8 +35,11 @@ const translated = (
 			{projects.map(
 				({ url, description, highlights, name, isActive, github }, i) => {
 					// Bento grid classes based on index
+
 					const isLarge = i % 5 === 0; // Every 5th item is large (0, 5)
+
 					const isMedium = i % 5 === 1 || i % 5 === 2; // Medium items (1, 2)
+
 					const isTall = i % 5 === 3; // Tall item (3)
 
 					const bentoClasses = isLarge

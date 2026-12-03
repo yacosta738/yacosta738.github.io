@@ -412,12 +412,13 @@ test("CSP blocks inline scripts", async ({ page }) => {
 });
 ```
 
-> **For comprehensive console monitoring** (fixtures, allowed patterns, fail on errors), see [console-errors.md](../debugging/console-errors.md).
+> **For comprehensive console monitoring** (fixtures, allowed patterns, fail on errors),
+> see [console-errors.md](../debugging/console-errors.md).
 
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern               | Problem               | Solution                      |
-| -------------------------- | --------------------- | ----------------------------- |
+|----------------------------|-----------------------|-------------------------------|
 | Testing only happy path    | Misses security holes | Test malicious inputs         |
 | Hardcoded test credentials | Security risk         | Use environment variables     |
 | Skipping auth tests in dev | Bugs reach production | Test auth in all environments |

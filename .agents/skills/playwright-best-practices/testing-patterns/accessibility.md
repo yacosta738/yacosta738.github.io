@@ -347,7 +347,7 @@ export default defineConfig({
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                  | Problem                      | Solution                                   |
-| ----------------------------- | ---------------------------- | ------------------------------------------ |
+|-------------------------------|------------------------------|--------------------------------------------|
 | Testing a11y only on homepage | Misses issues on other pages | Test all critical user flows               |
 | Ignoring all violations       | No value from tests          | Address or explicitly exclude known issues |
 | Only automated testing        | Misses many a11y issues      | Combine with manual testing                |
@@ -356,4 +356,5 @@ export default defineConfig({
 ## Related References
 
 - **Locators**: See [locators.md](../core/locators.md) for role-based selectors
-- **Visual testing**: See [test-suite-structure.md](../core/test-suite-structure.md) for screenshot comparison
+- **Visual testing**: See [test-suite-structure.md](../core/test-suite-structure.md) for screenshot
+  comparison

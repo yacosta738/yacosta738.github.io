@@ -13,17 +13,18 @@ const response = await client.chat.completions.create({
 
 ## Node Types
 
-| Node | Purpose | Use Case |
-|------|---------|----------|
-| **Conditional** | Branch on metadata | Paid vs free users, geo routing |
-| **Percentage** | A/B split traffic | Model testing, gradual rollouts |
-| **Rate Limit** | Enforce quotas | Per-user/team limits |
-| **Budget Limit** | Cost quotas | Per-user spending caps |
-| **Model** | Call provider | Final destination |
+| Node             | Purpose            | Use Case                        |
+|------------------|--------------------|---------------------------------|
+| **Conditional**  | Branch on metadata | Paid vs free users, geo routing |
+| **Percentage**   | A/B split traffic  | Model testing, gradual rollouts |
+| **Rate Limit**   | Enforce quotas     | Per-user/team limits            |
+| **Budget Limit** | Cost quotas        | Per-user spending caps          |
+| **Model**        | Call provider      | Final destination               |
 
 ## Metadata
 
 Pass via header (max 5 entries, flat only):
+
 ```typescript
 headers: {
   'cf-aig-metadata': JSON.stringify({
@@ -37,24 +38,28 @@ headers: {
 ## Common Patterns
 
 **Multi-model fallback:**
-```
+
+```text
 Start → GPT-4 → On error: Claude → On error: Llama
 ```
 
 **Tiered access:**
-```
+
+```text
 Conditional: tier == 'enterprise' → GPT-4 (no limit)
 Conditional: tier == 'pro' → Rate Limit 1000/hr → GPT-4o
 Conditional: tier == 'free' → Rate Limit 10/hr → GPT-4o-mini
 ```
 
 **Gradual rollout:**
-```
+
+```text
 Percentage: 10% → New model, 90% → Old model
 ```
 
 **Cost-based fallback:**
-```
+
+```text
 Budget Limit: $100/day per teamId
   < 80%: GPT-4
   >= 80%: GPT-4o-mini
@@ -70,6 +75,7 @@ Budget Limit: $100/day per teamId
 ## Monitoring
 
 Dashboard → Gateway → Dynamic Routes:
+
 - Request count per path
 - Success/error rates
 - Latency/cost by path

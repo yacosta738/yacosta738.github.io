@@ -37,7 +37,9 @@ export default defineConfig({
 });
 ```
 
-> **Authentication in Global Setup**: For authentication patterns using storage state in global setup, see [fixtures-hooks.md](fixtures-hooks.md#authentication-patterns). Setup projects are generally preferred for authentication as they provide access to Playwright fixtures.
+> **Authentication in Global Setup**: For authentication patterns using storage state in global
+> setup, see [fixtures-hooks.md](fixtures-hooks.md#authentication-patterns). Setup projects are
+> generally preferred for authentication as they provide access to Playwright fixtures.
 
 ### Global Setup with Return Value
 
@@ -123,9 +125,11 @@ export default globalTeardown;
 
 ## Database Patterns
 
-This section covers **one-time database setup** (migrations, snapshots, per-worker databases). For related topics:
+This section covers **one-time database setup** (migrations, snapshots, per-worker databases). For
+related topics:
 
-- **Per-test database fixtures** (isolation, transaction rollback): See [fixtures-hooks.md](fixtures-hooks.md#database-fixtures)
+- **Per-test database fixtures** (isolation, transaction rollback):
+  See [fixtures-hooks.md](fixtures-hooks.md#database-fixtures)
 - **Test data factories** (builders, Faker): See [test-data.md](test-data.md)
 
 ### Database Migration in Setup
@@ -309,7 +313,7 @@ export default globalSetup;
 ### When to Use Each
 
 | Use Global Setup                      | Use Setup Projects                       |
-| ------------------------------------- | ---------------------------------------- |
+|---------------------------------------|------------------------------------------|
 | One-time setup (migrations, services) | Per-project setup (auth states)          |
 | No access to Playwright fixtures      | Need page, request fixtures              |
 | Runs once before all projects         | Can run per-project or have dependencies |
@@ -341,7 +345,8 @@ export default defineConfig({
 });
 ```
 
-> **For complete authentication setup patterns**, see [fixtures-hooks.md](fixtures-hooks.md#authentication-patterns).
+> **For complete authentication setup patterns**,
+> see [fixtures-hooks.md](fixtures-hooks.md#authentication-patterns).
 
 ### Combining Both
 
@@ -371,7 +376,7 @@ export default defineConfig({
 
 ### Understanding Global Setup Execution
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  globalSetup runs ONCE                                      │
 │  ↓                                                          │
@@ -396,7 +401,7 @@ export default defineConfig({
 Use **worker-scoped fixtures** instead of globalSetup when:
 
 | Scenario                             | Why Fixtures Are Better                              |
-| ------------------------------------ | ---------------------------------------------------- |
+|--------------------------------------|------------------------------------------------------|
 | Each worker needs isolated resources | Fixtures can create per-worker databases, servers    |
 | Setup needs Playwright APIs          | Fixtures have access to `page`, `request`, `browser` |
 | Setup depends on test configuration  | Fixtures receive test context and options            |
@@ -414,12 +419,13 @@ async function globalSetup() {
 // Uses workerInfo.workerIndex to create unique data per worker
 ```
 
-> **For worker-scoped fixture patterns** (per-worker databases, unique test data, `workerIndex` isolation), see [fixtures-hooks.md](fixtures-hooks.md#isolate-test-data-between-parallel-workers).
+> **For worker-scoped fixture patterns** (per-worker databases, unique test data, `workerIndex`
+> isolation), see [fixtures-hooks.md](fixtures-hooks.md#isolate-test-data-between-parallel-workers).
 
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                   | Problem                          | Solution                                   |
-| ------------------------------ | -------------------------------- | ------------------------------------------ |
+|--------------------------------|----------------------------------|--------------------------------------------|
 | Heavy setup in globalSetup     | Slow test startup                | Use setup projects for parallelizable work |
 | Not cleaning up in teardown    | Leaks resources, flaky CI        | Always clean up or use containers          |
 | Hardcoded URLs in setup        | Breaks in different environments | Use config.projects[0].use.baseURL         |
@@ -429,6 +435,7 @@ async function globalSetup() {
 
 ## Related References
 
-- **Fixtures & Auth**: See [fixtures-hooks.md](fixtures-hooks.md) for worker-scoped fixtures and auth patterns
+- **Fixtures & Auth**: See [fixtures-hooks.md](fixtures-hooks.md) for worker-scoped fixtures and
+  auth patterns
 - **CI/CD**: See [ci-cd.md](../infrastructure-ci-cd/ci-cd.md) for CI setup patterns
 - **Projects**: See [projects-dependencies.md](projects-dependencies.md) for project configuration

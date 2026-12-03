@@ -10,17 +10,17 @@
 
 ## Triggers
 
-| Type | When | Use Case |
-|------|------|----------|
-| Pageview | Page load | Track page views |
-| Click | Element clicked | Button tracking |
-| Form Submission | Form submitted | Lead capture |
-| History Change | URL changes (SPA) | React/Vue routing |
-| Variable Match | Custom condition | Conditional firing |
+| Type            | When              | Use Case           |
+|-----------------|-------------------|--------------------|
+| Pageview        | Page load         | Track page views   |
+| Click           | Element clicked   | Button tracking    |
+| Form Submission | Form submitted    | Lead capture       |
+| History Change  | URL changes (SPA) | React/Vue routing  |
+| Variable Match  | Custom condition  | Conditional firing |
 
 ### History Change (SPA)
 
-```
+```text
 Type: History Change
 Event: pageview
 ```
@@ -29,7 +29,7 @@ Fires on `pushState`, `replaceState`, hash changes. **No manual tracking needed.
 
 ### Click Trigger
 
-```
+```text
 Type: Click
 CSS Selector: .buy-button
 Event: purchase_intent
@@ -40,19 +40,22 @@ Properties:
 ## Tool Configuration
 
 **GA4:**
-```
+
+```text
 Measurement ID: G-XXXXXXXXXX
 Events: page_view, purchase, user_engagement
 ```
 
 **Facebook Pixel:**
-```
+
+```text
 Pixel ID: 1234567890123456
 Events: PageView, Purchase, AddToCart
 ```
 
 **Google Ads:**
-```
+
+```text
 Conversion ID: AW-XXXXXXXXX
 Conversion Label: YYYYYYYYYY
 ```
@@ -64,17 +67,18 @@ Conversion Label: YYYYYYYYYY
 3. Set behavior: "Do not load until consent granted"
 
 **Programmatic consent:**
+
 ```javascript
 zaraz.consent.setAll({ analytics: true, marketing: true });
 ```
 
 ## Privacy Features
 
-| Feature | Default |
-|---------|---------|
-| IP Anonymization | Enabled |
-| Cookie Control | Via consent purposes |
-| GDPR/CCPA | Consent modal |
+| Feature          | Default              |
+|------------------|----------------------|
+| IP Anonymization | Enabled              |
+| Cookie Control   | Via consent purposes |
+| GDPR/CCPA        | Consent modal        |
 
 ## Testing
 
@@ -84,7 +88,7 @@ zaraz.consent.setAll({ analytics: true, marketing: true });
 
 ## Limits
 
-| Resource | Limit |
-|----------|-------|
+| Resource         | Limit |
+|------------------|-------|
 | Event properties | 100KB |
-| Consent purposes | 20 |
+| Consent purposes | 20    |

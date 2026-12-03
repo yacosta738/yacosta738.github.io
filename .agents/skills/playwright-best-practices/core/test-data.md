@@ -1,9 +1,12 @@
 # Test Data Factories & Generators
 
-This file covers **reusable test data builders** (factories, Faker, data generators). For related topics:
+This file covers **reusable test data builders** (factories, Faker, data generators). For related
+topics:
 
-- **Per-test database fixtures** (isolation, transaction rollback): See [fixtures-hooks.md](fixtures-hooks.md#database-fixtures)
-- **One-time database setup** (migrations, snapshots): See [global-setup.md](global-setup.md#database-patterns)
+- **Per-test database fixtures** (isolation, transaction rollback):
+  See [fixtures-hooks.md](fixtures-hooks.md#database-fixtures)
+- **One-time database setup** (migrations, snapshots):
+  See [global-setup.md](global-setup.md#database-patterns)
 
 ## Table of Contents
 
@@ -480,7 +483,7 @@ export const test = base.extend<{}, { db: DbTransaction }>({
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern                    | Problem                         | Solution                   |
-| ------------------------------- | ------------------------------- | -------------------------- |
+|---------------------------------|---------------------------------|----------------------------|
 | Hardcoded test data             | Brittle, repetitive             | Use factories              |
 | Random data without seed        | Non-reproducible failures       | Seed faker per test        |
 | Shared mutable test data        | Tests interfere with each other | Create fresh data per test |

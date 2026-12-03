@@ -10,7 +10,9 @@
 6. [Tips](#tips)
 7. [Related](#related)
 
-> **When to use**: Testing email verification, password reset, session timeout/expiration, or remember-me functionality. For basic auth setup (storage state, OAuth mocking, MFA, role-based access), see [authentication.md](authentication.md).
+> **When to use**: Testing email verification, password reset, session timeout/expiration, or
+> remember-me functionality. For basic auth setup (storage state, OAuth mocking, MFA, role-based
+> access), see [authentication.md](authentication.md).
 
 ---
 
@@ -346,7 +348,8 @@ test('logs out from all devices', async ({ page }) => {
 
 ## Tips
 
-1. **Configure shorter session timeouts in test environments** — Enables testing timeout behavior without slow tests
+1. **Configure shorter session timeouts in test environments** — Enables testing timeout behavior
+   without slow tests
 2. **Test token expiration edge cases** — Expired tokens, invalid tokens, already-used tokens
 3. **Verify cleanup on logout** — Check both cookies and localStorage are cleared
 4. **Test the full flow end-to-end** — Password reset should verify login with new password works
@@ -355,6 +358,7 @@ test('logs out from all devices', async ({ page }) => {
 
 ## Related
 
-- [authentication.md](authentication.md) — Storage state, OAuth mocking, MFA, role-based access, API login
+- [authentication.md](authentication.md) — Storage state, OAuth mocking, MFA, role-based access, API
+  login
 - [fixtures-hooks.md](../core/fixtures-hooks.md) — Creating auth fixtures
 - [third-party.md](./third-party.md) — Mocking external auth providers

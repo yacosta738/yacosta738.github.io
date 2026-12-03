@@ -126,7 +126,9 @@ function processFile(filePath, fileName, langDir) {
 		}
 
 		console.log(
-			`${DRY_RUN ? "[DRY RUN] Would move" : "✅ Moved"}: ${fileName} -> ${newPath.replace(BASE_ARTICLES_DIR, "")}`,
+			`${
+				DRY_RUN ? "[DRY RUN] Would move" : "✅ Moved"
+			}: ${fileName} -> ${newPath.replace(BASE_ARTICLES_DIR, "")}`,
 		);
 	} catch (error) {
 		console.error(`❌ Error processing ${fileName}:`, error.message);

@@ -427,7 +427,7 @@ export default defineConfig({
 ## Best Practices
 
 | Practice                      | Benefit                   |
-| ----------------------------- | ------------------------- |
+|-------------------------------|---------------------------|
 | Use `npm ci`                  | Deterministic installs    |
 | Run headless in CI            | Faster, no display needed |
 | Set retries in CI only        | Handle flakiness          |
@@ -463,6 +463,7 @@ export default defineConfig({
 ## Related References
 
 - **Test tags**: See [test-tags.md](../core/test-tags.md) for tagging and filtering patterns
-- **Performance optimization**: See [performance.md](performance.md) for sharding and parallelization
+- **Performance optimization**: See [performance.md](performance.md) for sharding and
+  parallelization
 - **Debugging CI failures**: See [debugging.md](../debugging/debugging.md) for troubleshooting
 - **Test reporting**: See [debugging.md](../debugging/debugging.md) for trace viewer usage

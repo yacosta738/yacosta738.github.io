@@ -13,15 +13,15 @@ Navigate to [workers.cloudflare.com/playground](https://workers.cloudflare.com/p
 
 ⚠️ **Important Limitations**
 
-| Constraint | Playground | Production Workers |
-|------------|------------|-------------------|
-| **Module Format** | ES modules only | ES modules or Service Worker |
-| **TypeScript** | Not supported (JS only) | Supported via build step |
-| **Bindings** | Not available | KV, D1, R2, Durable Objects, etc. |
-| **wrangler.toml** | Not used | Required for config |
-| **Environment Variables** | Not available | Full support |
-| **Secrets** | Not available | Full support |
-| **Custom Domains** | Not available | Full support |
+| Constraint                | Playground              | Production Workers                |
+|---------------------------|-------------------------|-----------------------------------|
+| **Module Format**         | ES modules only         | ES modules or Service Worker      |
+| **TypeScript**            | Not supported (JS only) | Supported via build step          |
+| **Bindings**              | Not available           | KV, D1, R2, Durable Objects, etc. |
+| **wrangler.toml**         | Not used                | Required for config               |
+| **Environment Variables** | Not available           | Full support                      |
+| **Secrets**               | Not available           | Full support                      |
+| **Custom Domains**        | Not available           | Full support                      |
 
 **Playground is for rapid prototyping only.** For production apps, use `wrangler` CLI.
 
@@ -40,6 +40,7 @@ export default {
 ```
 
 **Key Points:**
+
 - Must use ES modules (`export default`)
 - `fetch` method receives `(request, env, ctx)`
 - Must return `Response` object
@@ -70,6 +71,7 @@ export default {
 ### Browser Tab
 
 Default interactive preview with address bar:
+
 - Enter custom URL paths
 - Automatic reload on code changes
 - DevTools available (right-click → Inspect)
@@ -77,6 +79,7 @@ Default interactive preview with address bar:
 ### HTTP Test Panel
 
 Switch to **HTTP** tab for raw HTTP testing:
+
 - Change HTTP method (GET, POST, PUT, DELETE, PATCH, etc.)
 - Add/edit request headers
 - Modify request body (JSON, form data, text)
@@ -84,7 +87,8 @@ Switch to **HTTP** tab for raw HTTP testing:
 - Test different content types
 
 Example HTTP test:
-```
+
+```text
 Method: POST
 URL: /api/users
 Headers:
@@ -100,6 +104,7 @@ Body:
 ## Sharing Code
 
 **Copy Link** button generates shareable URL:
+
 - Code embedded in URL fragment
 - Links never expire
 - No account required
@@ -118,6 +123,7 @@ Click **Deploy** button to move code to production:
 5. **Manage** from dashboard: add bindings, custom domains, analytics
 
 **After deploy:**
+
 - Code runs on Cloudflare's global network (300+ cities)
 - Can add KV, D1, R2, Durable Objects bindings
 - Configure custom domains and routes
@@ -128,11 +134,11 @@ Click **Deploy** button to move code to production:
 
 ## Browser Compatibility
 
-| Browser | Status | Notes |
-|---------|--------|-------|
-| Chrome/Edge | ✅ Full support | Recommended |
-| Firefox | ✅ Full support | Works well |
-| Safari | ⚠️ Broken | Preview fails with "PreviewRequestFailed" |
+| Browser     | Status          | Notes                                     |
+|-------------|-----------------|-------------------------------------------|
+| Chrome/Edge | ✅ Full support | Recommended                               |
+| Firefox     | ✅ Full support | Works well                                |
+| Safari      | ⚠️ Broken       | Preview fails with "PreviewRequestFailed" |
 
 **Safari users:** Use Chrome, Firefox, or Edge for Workers Playground.
 
@@ -141,23 +147,25 @@ Click **Deploy** button to move code to production:
 1. **Open preview** in browser tab
 2. **Right-click** → Inspect Element
 3. **Console tab** shows Worker logs:
-   - `console.log()` output
-   - Uncaught errors
-   - Network requests (subrequests)
+    - `console.log()` output
+    - Uncaught errors
+    - Network requests (subrequests)
 
-**Note:** DevTools show client-side console, not Worker execution logs. For production logging, use Logpush or Tail Workers.
+**Note:** DevTools show client-side console, not Worker execution logs. For production logging, use
+Logpush or Tail Workers.
 
 ## Limits in Playground
 
 Same as production Free plan:
 
-| Resource | Limit | Notes |
-|----------|-------|-------|
-| CPU time | 10ms | Per request |
-| Memory | 128 MB | Per request |
-| Script size | 1 MB | After compression |
-| Subrequests | 50 | Outbound fetch calls |
-| Request size | 100 MB | Incoming |
-| Response size | Unlimited | Outgoing (streamed) |
+| Resource      | Limit     | Notes                |
+|---------------|-----------|----------------------|
+| CPU time      | 10ms      | Per request          |
+| Memory        | 128 MB    | Per request          |
+| Script size   | 1 MB      | After compression    |
+| Subrequests   | 50        | Outbound fetch calls |
+| Request size  | 100 MB    | Incoming             |
+| Response size | Unlimited | Outgoing (streamed)  |
 
-**Exceeding CPU time** throws error immediately. Optimize hot paths or upgrade to Paid plan (30s default, 5min max CPU).
+**Exceeding CPU time** throws error immediately. Optimize hot paths or upgrade to Paid plan (30s
+default, 5min max CPU).

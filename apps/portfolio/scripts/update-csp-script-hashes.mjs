@@ -20,7 +20,9 @@ const outputPath = join(functionsDir, "_csp-hashes.generated.js");
  * @returns {string[]}
  */
 const walkHtmlFiles = (dir) => {
-	if (!existsSync(dir)) return [];
+	if (!existsSync(dir)) {
+		return [];
+	}
 	const htmlFiles = [];
 	const entries = readdirSync(dir);
 	for (const entry of entries) {
@@ -81,7 +83,9 @@ const extractHashesFromHtml = (html) => {
 
 	while (true) {
 		const startTagIndex = lowerHtml.indexOf("<script", pos);
-		if (startTagIndex === -1) break;
+		if (startTagIndex === -1) {
+			break;
+		}
 
 		const scriptEnd = getScriptEnd(lowerHtml, startTagIndex);
 		if (!scriptEnd) {

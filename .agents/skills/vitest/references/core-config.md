@@ -5,7 +5,8 @@ description: Configure Vitest with vite.config.ts or vitest.config.ts
 
 # Configuration
 
-Vitest reads configuration from `vitest.config.ts` or `vite.config.ts`. It shares the same config format as Vite.
+Vitest reads configuration from `vitest.config.ts` or `vite.config.ts`. It shares the same config
+format as Vite.
 
 ## Basic Setup
 

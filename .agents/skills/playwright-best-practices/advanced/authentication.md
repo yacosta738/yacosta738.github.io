@@ -9,7 +9,8 @@
 5. [Troubleshooting](#troubleshooting)
 6. [Related](#related)
 
-> **When to use**: Apps with login, session management, or protected routes. Authentication is the most common source of slow test suites.
+> **When to use**: Apps with login, session management, or protected routes. Authentication is the
+> most common source of slow test suites.
 
 ## Quick Reference
 
@@ -40,10 +41,11 @@ await context.storageState({ path: ".auth/session.json" });
 
 ### Storage State Reuse
 
-**Use when**: You need authenticated tests and want to avoid logging in before every test.
-**Avoid when**: Tests require completely fresh sessions, or you are testing the login flow itself.
+**Use when**: You need authenticated tests and want to avoid logging in before every test. **Avoid
+when**: Tests require completely fresh sessions, or you are testing the login flow itself.
 
-`storageState` serializes cookies and localStorage to a JSON file. Load it in any browser context to start authenticated instantly.
+`storageState` serializes cookies and localStorage to a JSON file. Load it in any browser context to
+start authenticated instantly.
 
 ```typescript
 // scripts/generate-auth.ts — run once to generate the state file
@@ -91,8 +93,8 @@ test("authenticated user sees home page", async ({ page }) => {
 
 ### Global Setup Authentication
 
-**Use when**: You want to authenticate once before the entire test suite runs.
-**Avoid when**: Different tests need different users, or your tokens expire faster than your suite runs.
+**Use when**: You want to authenticate once before the entire test suite runs. **Avoid when**:
+Different tests need different users, or your tokens expire faster than your suite runs.
 
 ```typescript
 // global-setup.ts
@@ -134,10 +136,14 @@ Add `.auth/` to `.gitignore`. Auth state files contain session tokens and should
 
 ### Per-Worker Authentication
 
-**Use when**: Each parallel worker needs its own authenticated session to avoid race conditions for tests that modify server-side state.
-**Avoid when**: Tests are read-only and a modifying shared session is safe, you can use a single shared account.
+**Use when**: Each parallel worker needs its own authenticated session to avoid race conditions for
+tests that modify server-side state. **Avoid when**: Tests are read-only and a modifying shared
+session is safe, you can use a single shared account.
 
-> **Sharded runs**: `parallelIndex` resets per shard, so different shards can have workers with the same index. To avoid collisions, include the shard identifier in the username (e.g., `worker-${SHARD_INDEX}-${parallelIndex}@example.com`) by passing a `SHARD_INDEX` environment variable from your CI matrix.
+> **Sharded runs**: `parallelIndex` resets per shard, so different shards can have workers with the
+> same index. To avoid collisions, include the shard identifier in the username (e.g.,
+> `worker-${SHARD_INDEX}-${parallelIndex}@example.com`) by passing a `SHARD_INDEX` environment
+> variable from your CI matrix.
 
 ```typescript
 // fixtures/auth.ts
@@ -187,8 +193,8 @@ test("update display name", async ({ authenticatedContext }) => {
 
 ### Multiple Roles
 
-**Use when**: Your app has role-based access control and you need to test different permission levels.
-**Avoid when**: Your app has a single user role.
+**Use when**: Your app has role-based access control and you need to test different permission
+levels. **Avoid when**: Your app has a single user role.
 
 ```typescript
 // global-setup.ts — authenticate all roles
@@ -288,7 +294,8 @@ test("guest cannot access admin panel", async ({ page }) => {
 });
 ```
 
-**Alternative**: Use a fixture that accepts a role parameter when you need role switching within a single spec file.
+**Alternative**: Use a fixture that accepts a role parameter when you need role switching within a
+single spec file.
 
 ```typescript
 // fixtures/auth.ts — role-based fixture
@@ -344,18 +351,26 @@ test("admin sees remove button, guest does not", async ({ loginAs }) => {
 
 ### OAuth/SSO Mocking
 
-**Use when**: Your app authenticates via a third-party OAuth provider and you cannot hit the real provider in tests.
-**Avoid when**: You have a dedicated test tenant on the OAuth provider.
+**Use when**: Your app authenticates via a third-party OAuth provider and you cannot hit the real
+provider in tests. **Avoid when**: You have a dedicated test tenant on the OAuth provider.
 
 A typical OAuth flow works like this:
 
-1. User clicks "Sign in with Provider" → browser navigates to `https://accounts.provider.com/authorize?...`
-2. User authenticates on the provider's page → provider redirects back to your app's **callback route** (e.g. `http://localhost:4000/auth/callback?code=ABC&state=XYZ`)
-3. Your backend exchanges the `code` for an access token, creates a session, and redirects the user to a logged-in page
+1. User clicks "Sign in with Provider" → browser navigates to
+   `https://accounts.provider.com/authorize?...`
+2. User authenticates on the provider's page → provider redirects back to your app's **callback
+   route** (e.g. `http://localhost:4000/auth/callback?code=ABC&state=XYZ`)
+3. Your backend exchanges the `code` for an access token, creates a session, and redirects the user
+   to a logged-in page
 
-In tests you can short-circuit step 2 with `page.route()`: intercept the outbound request to the provider and respond with a `302` redirect straight to your callback route, supplying a mock `code` and `state`. Your backend still executes its normal callback handler — the only part that's mocked is the provider's authorization page.
+In tests you can short-circuit step 2 with `page.route()`: intercept the outbound request to the
+provider and respond with a `302` redirect straight to your callback route, supplying a mock `code`
+and `state`. Your backend still executes its normal callback handler — the only part that's mocked
+is the provider's authorization page.
 
-For cases where you want to skip the browser redirect entirely, a second approach calls a **test-only API endpoint** that creates the session server-side and returns the session cookie directly.
+For cases where you want to skip the browser redirect entirely, a second approach calls a
+**test-only API endpoint** that creates the session server-side and returns the session cookie
+directly.
 
 ```typescript
 // tests/oauth-login.spec.ts — mock the callback route
@@ -403,12 +418,13 @@ test("bypass OAuth entirely via API session injection", async ({
 });
 ```
 
-**Backend requirement**: Your backend must expose a test-only session creation endpoint (guarded by `NODE_ENV=test`) or accept a known test OAuth code.
+**Backend requirement**: Your backend must expose a test-only session creation endpoint (guarded by
+`NODE_ENV=test`) or accept a known test OAuth code.
 
 ### MFA Handling
 
-**Use when**: Your app requires two-factor authentication (TOTP, SMS, email codes).
-**Avoid when**: MFA is optional and you can disable it for test accounts.
+**Use when**: Your app requires two-factor authentication (TOTP, SMS, email codes). **Avoid when**:
+MFA is optional and you can disable it for test accounts.
 
 **Strategy 1**: Generate real TOTP codes from a shared secret.
 
@@ -449,14 +465,15 @@ test("login with TOTP two-factor auth", async ({ page }) => {
 });
 ```
 
-**Strategy 2**: Mock MFA at the backend level. Have your backend accept a known bypass code (e.g., `000000`) when `NODE_ENV=test`.
+**Strategy 2**: Mock MFA at the backend level. Have your backend accept a known bypass code (e.g.,
+`000000`) when `NODE_ENV=test`.
 
 **Strategy 3**: Disable MFA for test accounts at the infrastructure level.
 
 ### Session Refresh
 
-**Use when**: Your tokens expire during long test runs.
-**Avoid when**: Your test suite runs quickly and tokens outlast the entire run.
+**Use when**: Your tokens expire during long test runs. **Avoid when**: Your test suite runs quickly
+and tokens outlast the entire run.
 
 ```typescript
 // fixtures/auth-with-refresh.ts
@@ -608,8 +625,8 @@ test.describe("login page", () => {
 
 ### API-Based Login
 
-**Use when**: You want the fastest possible authentication without any browser interaction.
-**Avoid when**: You are specifically testing the login UI.
+**Use when**: You want the fastest possible authentication without any browser interaction. **Avoid
+when**: You are specifically testing the login UI.
 
 API login is typically 5-10x faster than UI login.
 
@@ -675,10 +692,11 @@ export { expect } from "@playwright/test";
 
 ### Unauthenticated Tests
 
-**Use when**: Testing the login page, signup flow, password reset, public pages, or redirect behavior for unauthenticated users.
-**Avoid when**: The test requires a logged-in user.
+**Use when**: Testing the login page, signup flow, password reset, public pages, or redirect
+behavior for unauthenticated users. **Avoid when**: The test requires a logged-in user.
 
-When your config sets a default `storageState`, you must explicitly clear it for unauthenticated tests.
+When your config sets a default `storageState`, you must explicitly clear it for unauthenticated
+tests.
 
 ```typescript
 // tests/public-pages.spec.ts
@@ -725,7 +743,7 @@ test.describe("unauthenticated access", () => {
 ## Decision Guide
 
 | Scenario                         | Approach                       | Speed    | Isolation      | When to Choose                                                 |
-| -------------------------------- | ------------------------------ | -------- | -------------- | -------------------------------------------------------------- |
+|----------------------------------|--------------------------------|----------|----------------|----------------------------------------------------------------|
 | Most tests need auth             | Global setup + `storageState`  | Fastest  | Shared session | Default for nearly every project                               |
 | Tests modify user state          | Per-worker fixture             | Fast     | Per worker     | Tests update profile, change settings, or mutate data          |
 | Multiple user roles              | Per-project `storageState`     | Fastest  | Per role       | App has admin/member/guest roles                               |
@@ -752,7 +770,7 @@ Need to test the login page itself?
 ## Anti-Patterns
 
 | Don't Do This                                                             | Problem                                     | Do This Instead                                                           |
-| ------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------- |
+|---------------------------------------------------------------------------|---------------------------------------------|---------------------------------------------------------------------------|
 | Log in via UI before every test                                           | Adds 2-5 seconds per test                   | Use `storageState` to skip login entirely                                 |
 | Share a single auth state file across parallel workers that mutate state  | Race conditions                             | Use per-worker fixtures with `{ scope: 'worker' }`                        |
 | Hardcode credentials in test files                                        | Security risk                               | Use environment variables and `.env` files                                |
@@ -768,7 +786,8 @@ Need to test the login page itself?
 
 ### Global setup fails with "Target page, context or browser has been closed"
 
-**Cause**: The login page redirected unexpectedly, or the browser closed before `storageState()` was called.
+**Cause**: The login page redirected unexpectedly, or the browser closed before `storageState()` was
+called.
 
 **Fix**:
 
@@ -814,7 +833,8 @@ await context.storageState({ path: ".auth/session.json" });
 
 ### Different browsers get different cookies
 
-**Cause**: Some auth flows set cookies with `SameSite=Strict` or use browser-specific cookie behavior.
+**Cause**: Some auth flows set cookies with `SameSite=Strict` or use browser-specific cookie
+behavior.
 
 **Fix**:
 
@@ -864,7 +884,8 @@ page.on("request", (req) => {
 ## Related
 
 - [fixtures-hooks.md](../core/fixtures-hooks.md) — custom fixtures for auth setup and teardown
-- [configuration.md](../core/configuration.md) — `storageState`, projects, and global setup configuration
+- [configuration.md](../core/configuration.md) — `storageState`, projects, and global setup
+  configuration
 - [global-setup.md](../core/global-setup.md) — global setup patterns and project dependencies
 - [network-advanced.md](network-advanced.md) — route interception patterns used in OAuth mocking
 - [api-testing.md](../testing-patterns/api-testing.md) — API request context used in API-based login

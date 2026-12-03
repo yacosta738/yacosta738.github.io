@@ -13,11 +13,16 @@ draft: true
 
 ## **Descripción**
 
-Este tutorial explica cómo ejecutar software en Windows sin necesidad de privilegios de administrador, utilizando un sencillo script en Bash. Este método es útil para evitar los mensajes del Control de Cuentas de Usuario (UAC) o cuando no se tiene acceso a permisos elevados.
+Este tutorial explica cómo ejecutar software en Windows sin necesidad de privilegios de
+administrador, utilizando un sencillo script en Bash.
+Este método es útil para evitar los mensajes del Control de Cuentas de Usuario (UAC)
+o cuando no se tiene acceso a permisos elevados.
 
 ⚠️ **Advertencia:**
 
-Este método debe usarse con responsabilidad. No se recomienda para ejecutar software de fuentes no confiables, ya que puede poner en riesgo la seguridad del sistema.
+Este método debe usarse con responsabilidad.
+No se recomienda para ejecutar software de fuentes no confiables,
+ya que puede poner en riesgo la seguridad del sistema.
 
 ## **Pasos para Implementar**
 
@@ -26,8 +31,10 @@ Abre tu editor de texto preferido (Bloc de notas, Notepad++, VSCode).
 2. **Escribe el Siguiente Contenido:**Set_COMPAT_LAYER=RunAsInvoker
 Start SteamSetup.exe
 
-    - `Set_COMPAT_LAYER=RunAsInvoker`: Indica a Windows que ejecute el programa sin elevar privilegios.
-    - `Start SteamSetup.exe`: Inicia el instalador de Steam (puedes reemplazarlo con cualquier ejecutable).
+    - `Set_COMPAT_LAYER=RunAsInvoker`:
+   Indica a Windows que ejecute el programa sin elevar privilegios.
+    - `Start SteamSetup.exe`: Inicia el instalador de Steam (
+   puedes reemplazarlo con cualquier ejecutable).
 
 3. **Guarda el Archivo:**
 
@@ -36,7 +43,8 @@ Start SteamSetup.exe
 
 4. **Ejecuta el Script:**
 
-    - Haz doble clic en el archivo `.bat` para ejecutar el programa sin solicitar permisos de administrador.
+    - Haz doble clic en el archivo `.bat`
+   para ejecutar el programa sin solicitar permisos de administrador.
 
 ## **Aplicaciones Prácticas**
 
@@ -46,7 +54,8 @@ Start SteamSetup.exe
 
 ## **Notas Adicionales**
 
-- No todos los programas permiten ser ejecutados con este método, especialmente si requieren acceso a recursos protegidos del sistema.
+- No todos los programas permiten ser ejecutados con este método,
+especialmente si requieren acceso a recursos protegidos del sistema.
 - Puedes crear accesos directos al script para automatizar procesos.
 
 ## **Recursos Relacionados**
@@ -57,4 +66,5 @@ Start SteamSetup.exe
 ✅ **Estado:**
 
 - **Probado en:** Windows 10, Windows 11
-- **Compatibilidad:** Funciona con la mayoría de programas que no requieren acceso a recursos críticos.
+- **Compatibilidad:**
+Funciona con la mayoría de programas que no requieren acceso a recursos críticos.

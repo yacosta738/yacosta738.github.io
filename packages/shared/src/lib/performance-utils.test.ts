@@ -222,6 +222,7 @@ describe("createManagedResizeObserver", () => {
 			unobserve = mockUnobserve;
 			disconnect = mockDisconnect;
 		}
+
 		vi.stubGlobal("ResizeObserver", MockResizeObserver);
 
 		const cb = vi.fn();

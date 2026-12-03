@@ -2,16 +2,16 @@
 # https://developers.cloudflare.com/pages/platform/build-configuration
 
 [build]
-  # Build command
-  command = "pnpm run build:portfolio"
-  
-  # Output directory (relative to repo root)
-  directory = "apps/portfolio/dist"
-  
-  # Environment variables
-  [build.environment]
-    NODE_VERSION = "22"
-    PNPM_VERSION = "12.21.0"
+# Build command
+command = "pnpm run build:portfolio"
+
+# Output directory (relative to repo root)
+directory = "apps/portfolio/dist"
+
+# Environment variables
+[build.environment]
+NODE_VERSION = "22"
+PNPM_VERSION = "12.21.0"
 
 # Custom headers and routes are handled by:
 # - apps/portfolio/public/_headers

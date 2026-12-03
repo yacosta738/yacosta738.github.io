@@ -6,13 +6,16 @@ This repository maps cleanly to Cloudflare as three separate deployments:
 - `apps/blog` -> Cloudflare Pages project `yap-blog`
 - `apps/api` -> Cloudflare Worker `yap-api`
 
-This guide reflects the live Cloudflare account state inspected on `2026-04-09` with the Cloudflare MCP tools.
+This guide reflects the live Cloudflare account state inspected on `2026-04-09` with the Cloudflare
+MCP tools.
 
 ## Recommended product choice
 
-Use **Cloudflare Pages** for the Astro frontends because both apps build to static output and the existing Cloudflare projects do not use Pages Functions.
+Use **Cloudflare Pages** for the Astro frontends because both apps build to static output and the
+existing Cloudflare projects do not use Pages Functions.
 
-Use **Cloudflare Workers** for the API because `apps/api` is already a Hono-based Worker with Wrangler config, secrets, and observability enabled.
+Use **Cloudflare Workers** for the API because `apps/api` is already a Hono-based Worker with
+Wrangler config, secrets, and observability enabled.
 
 ## Current Cloudflare resources
 
@@ -26,7 +29,8 @@ Use **Cloudflare Workers** for the API because `apps/api` is already a Hono-base
 - `yap-blog`
   - Domains: `blog.yunielacosta.com`, `yap-blog.pages.dev`
   - Production branch: `main`
-- `yap-portfolio` currently has a production service binding named `API` that points to the Worker service `yap-api`
+- `yap-portfolio` currently has a production service binding named `API` that points to the Worker
+  service `yap-api`
 
 ### Worker
 
@@ -59,8 +63,10 @@ pnpm run cloudflare:typegen:api
 The frontends deploy best as **Pages projects**.
 
 - Use the dashboard or Git integration as the source of truth for Pages project settings
-- Use `pnpm dlx wrangler pages deploy ...` when you want a direct CLI deployment from local build output
-- Use `pnpm run cloudflare:download:portfolio` or `pnpm run cloudflare:download:blog` to pull dashboard config into a local Wrangler file when needed
+- Use `pnpm dlx wrangler pages deploy ...` when you want a direct CLI deployment from local build
+  output
+- Use `pnpm run cloudflare:download:portfolio` or `pnpm run cloudflare:download:blog` to pull
+  dashboard config into a local Wrangler file when needed
 
 ### API
 
@@ -77,8 +83,10 @@ pnpm --filter=yap-api exec wrangler tail yap-api
 
 ## Environment notes
 
-- Pages production for `yap-portfolio` currently stores `API_URL` with leading whitespace in the dashboard value
-- The frontend now trims `API_URL` before using it, which makes the app more tolerant of dashboard formatting drift
+- Pages production for `yap-portfolio` currently stores `API_URL` with leading whitespace in the
+  dashboard value
+- The frontend now trims `API_URL` before using it, which makes the app more tolerant of dashboard
+  formatting drift
 - Sensitive Worker values should stay in Cloudflare secrets, not in `wrangler.jsonc`
 
 ## Inspecting with Cloudflare MCP

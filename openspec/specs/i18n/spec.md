@@ -2,13 +2,15 @@
 
 ## Purpose
 
-Define locale-aware routing and URL helper behavior for the Astro apps, including default-locale handling and legacy redirects.
+Define locale-aware routing and URL helper behavior for the Astro apps, including default-locale
+handling and legacy redirects.
 
 ## Requirements
 
 ### Requirement: Default Locale Uses Unprefixed URLs
 
-The system MUST serve default-locale content at unprefixed URLs (for example, `/about`) across both apps.
+The system MUST serve default-locale content at unprefixed URLs (for example, `/about`) across both
+apps.
 
 #### Scenario: Default locale page resolves at unprefixed path
 
@@ -68,7 +70,8 @@ The system MUST redirect legacy default-locale prefixed URLs to their unprefixed
 
 ### Requirement: i18n Path Helpers Emit Canonical URLs
 
-The system MUST generate unprefixed URLs for the default locale and prefixed URLs for non-default locales.
+The system MUST generate unprefixed URLs for the default locale and prefixed URLs for non-default
+locales.
 
 #### Scenario: Default-locale helper output is unprefixed
 

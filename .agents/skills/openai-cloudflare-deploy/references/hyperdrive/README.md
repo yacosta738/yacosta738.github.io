@@ -11,7 +11,7 @@ Accelerates database queries from Workers via connection pooling, edge setup, qu
 
 ## Architecture
 
-```
+```text
 Worker → Edge (setup) → Pool (near DB) → Origin
          ↓ cached reads
          Cache
@@ -52,31 +52,34 @@ export default {
 ✅ Global access to single-region DBs, high read ratios, popular queries, connection-heavy loads
 ❌ Write-heavy, real-time data (<1s), single-region apps close to DB
 
-**💡 Pair with Smart Placement** for Workers making multiple queries - executes near DB to minimize latency.
+**💡 Pair with Smart Placement** for Workers making multiple queries - executes near DB to minimize
+latency.
 
 ## Driver Choice
 
-| Driver | Use When | Notes |
-|--------|----------|-------|
-| **pg** (recommended) | General use, TypeScript, ecosystem compatibility | Stable, widely used, works with most ORMs |
-| **postgres.js** | Advanced features, template literals, streaming | Lighter than pg, `prepare: true` is default |
-| **mysql2** | MySQL/MariaDB/PlanetScale | MySQL only, less mature support |
+| Driver               | Use When                                         | Notes                                       |
+|----------------------|--------------------------------------------------|---------------------------------------------|
+| **pg** (recommended) | General use, TypeScript, ecosystem compatibility | Stable, widely used, works with most ORMs   |
+| **postgres.js**      | Advanced features, template literals, streaming  | Lighter than pg, `prepare: true` is default |
+| **mysql2**           | MySQL/MariaDB/PlanetScale                        | MySQL only, less mature support             |
 
 ## Reading Order
 
-| New to Hyperdrive | Implementing | Troubleshooting |
-|-------------------|--------------|-----------------|
-| 1. README (this) | 1. [configuration.md](./configuration.md) | 1. [gotchas.md](./gotchas.md) |
-| 2. [configuration.md](./configuration.md) | 2. [api.md](./api.md) | 2. [patterns.md](./patterns.md) |
-| 3. [api.md](./api.md) | 3. [patterns.md](./patterns.md) | 3. [api.md](./api.md) |
+| New to Hyperdrive                         | Implementing                              | Troubleshooting                 |
+|-------------------------------------------|-------------------------------------------|---------------------------------|
+| 1. README (this)                          | 1. [configuration.md](./configuration.md) | 1. [gotchas.md](./gotchas.md)   |
+| 2. [configuration.md](./configuration.md) | 2. [api.md](./api.md)                     | 2. [patterns.md](./patterns.md) |
+| 3. [api.md](./api.md)                     | 3. [patterns.md](./patterns.md)           | 3. [api.md](./api.md)           |
 
 ## In This Reference
+
 - [configuration.md](./configuration.md) - Setup, wrangler config, Smart Placement
 - [api.md](./api.md) - Binding APIs, query patterns, driver usage
 - [patterns.md](./patterns.md) - Use cases, ORMs, multi-query optimization
 - [gotchas.md](./gotchas.md) - Limits, troubleshooting, connection management
 
 ## See Also
+
 - [smart-placement](../smart-placement/) - Optimize multi-query Workers near databases
 - [d1](../d1/) - Serverless SQLite alternative for edge-native apps
 - [workers](../workers/) - Worker runtime with database bindings

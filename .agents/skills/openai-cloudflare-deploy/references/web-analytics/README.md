@@ -1,10 +1,12 @@
 # Cloudflare Web Analytics
 
-Privacy-first web analytics providing Core Web Vitals, traffic metrics, and user insights without compromising visitor privacy.
+Privacy-first web analytics providing Core Web Vitals, traffic metrics, and user insights without
+compromising visitor privacy.
 
 ## Overview
 
 Cloudflare Web Analytics provides:
+
 - **Core Web Vitals** - LCP, FID, CLS, INP, TTFB monitoring
 - **Page views & visits** - Traffic patterns without cookies
 - **Referrers & paths** - Traffic sources and popular pages
@@ -17,7 +19,7 @@ Cloudflare Web Analytics provides:
 
 ## Quick Start Decision Tree
 
-```
+```text
 Is your site proxied through Cloudflare?
 ├─ YES → Use automatic injection (configuration.md)
 │   ├─ Enable auto-injection in dashboard
@@ -32,9 +34,12 @@ Is your site proxied through Cloudflare?
 ## Reading Order
 
 1. **[configuration.md](configuration.md)** - Setup for proxied vs non-proxied sites
-2. **[integration.md](integration.md)** - Framework-specific beacon integration (React, Next.js, Vue, Nuxt, etc.)
-3. **[patterns.md](patterns.md)** - Common use cases (performance monitoring, GDPR consent, multi-site tracking)
-4. **[gotchas.md](gotchas.md)** - Troubleshooting (SPA tracking, CSP issues, hash routing limitations)
+2. **[integration.md](integration.md)** - Framework-specific beacon integration (React, Next.js,
+   Vue, Nuxt, etc.)
+3. **[patterns.md](patterns.md)** - Common use cases (performance monitoring, GDPR consent,
+   multi-site tracking)
+4. **[gotchas.md](gotchas.md)** - Troubleshooting (SPA tracking, CSP issues, hash routing
+   limitations)
 
 ## When to Use Each File
 
@@ -48,30 +53,34 @@ Is your site proxied through Cloudflare?
 
 ### Proxied vs Non-Proxied Sites
 
-| Type | Description | Beacon Injection | Limit |
-|------|-------------|------------------|-------|
-| **Proxied** | DNS through Cloudflare (orange cloud) | Automatic or manual | Unlimited |
-| **Non-proxied** | External hosting, manual beacon | Manual only | 10 sites max |
+| Type            | Description                           | Beacon Injection    | Limit        |
+|-----------------|---------------------------------------|---------------------|--------------|
+| **Proxied**     | DNS through Cloudflare (orange cloud) | Automatic or manual | Unlimited    |
+| **Non-proxied** | External hosting, manual beacon       | Manual only         | 10 sites max |
 
 ### SPA Mode
 
 **Critical for modern frameworks:**
+
 ```json
 {"token": "YOUR_TOKEN", "spa": true}
 ```
 
-Without `spa: true`, client-side navigation (React Router, Vue Router, Next.js routing) will NOT be tracked. Only initial page loads will register.
+Without `spa: true`, client-side navigation (React Router, Vue Router, Next.js routing) will NOT be
+tracked. Only initial page loads will register.
 
 ### CSP Requirements
 
 If using Content Security Policy, allow both domains:
-```
+
+```text
 script-src https://static.cloudflareinsights.com https://cloudflareinsights.com;
 ```
 
 ## Features
 
 ### Core Web Vitals Debugging
+
 - **LCP (Largest Contentful Paint)** - Identifies slow-loading hero images/elements
 - **FID (First Input Delay)** - Interaction responsiveness (legacy metric)
 - **INP (Interaction to Next Paint)** - Modern interaction responsiveness metric
@@ -81,6 +90,7 @@ script-src https://static.cloudflareinsights.com https://cloudflareinsights.com;
 Dashboard shows top 5 problematic elements with CSS selectors for debugging.
 
 ### Traffic Filters
+
 - **Bot filtering** - Exclude automated traffic from metrics
 - **Date ranges** - Custom time period analysis
 - **Geographic** - Country-level filtering
@@ -92,28 +102,32 @@ Dashboard shows top 5 problematic elements with CSS selectors for debugging.
 Create custom tracking rules for advanced configurations:
 
 **Sample Rate Rules:**
+
 - Reduce data collection percentage for high-traffic sites
 - Example: Track only 50% of visitors to reduce volume
 
 **Path-Based Rules:**
+
 - Different behavior per route
 - Example: Exclude `/admin/*` or `/internal/*` from tracking
 
 **Host-Based Rules:**
+
 - Multi-domain configurations
 - Example: Separate tracking for staging vs production subdomains
 
-**Availability:** Rules feature depends on your Cloudflare plan. Check dashboard under Web Analytics → Rules to see if available. Free plans may have limited or no access.
+**Availability:** Rules feature depends on your Cloudflare plan. Check dashboard under Web
+Analytics → Rules to see if available. Free plans may have limited or no access.
 
 ## Plan Limits
 
-| Feature | Free | Notes |
-|---------|------|-------|
-| Proxied sites | Unlimited | DNS through Cloudflare |
-| Non-proxied sites | 10 | External hosting |
-| Pageviews | Unlimited | No volume limits |
-| Data retention | 6 months | Rolling window |
-| Rules | Plan-dependent | Check dashboard |
+| Feature           | Free           | Notes                  |
+|-------------------|----------------|------------------------|
+| Proxied sites     | Unlimited      | DNS through Cloudflare |
+| Non-proxied sites | 10             | External hosting       |
+| Pageviews         | Unlimited      | No volume limits       |
+| Data retention    | 6 months       | Rolling window         |
+| Rules             | Plan-dependent | Check dashboard        |
 
 ## Privacy & Compliance
 

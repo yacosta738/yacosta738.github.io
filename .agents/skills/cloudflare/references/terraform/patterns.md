@@ -4,7 +4,7 @@ Architecture patterns, multi-environment setups, and real-world use cases.
 
 ## Recommended Directory Structure
 
-```
+```text
 terraform/
 ├── environments/
 │   ├── production/
@@ -21,7 +21,8 @@ terraform/
     └── main.tf
 ```
 
-**Note:** Cloudflare recommends avoiding modules for provider resources due to v5 auto-generation complexity. Prefer environment directories + shared state instead.
+**Note:** Cloudflare recommends avoiding modules for provider resources due to v5 auto-generation
+complexity. Prefer environment directories + shared state instead.
 
 ## Multi-Environment Setup
 
@@ -76,8 +77,10 @@ resource "cloudflare_worker_script" "app" {
 
 **CRITICAL**: Wrangler and Terraform must NOT manage same resources.
 
-**Terraform**: Zones, DNS, security rules, Access, load balancers, worker deployments (CI/CD), KV/R2/D1 resource creation  
-**Wrangler**: Local dev (`wrangler dev`), manual deploys, D1 migrations, KV bulk ops, log streaming (`wrangler tail`)
+**Terraform**: Zones, DNS, security rules, Access, load balancers, worker deployments (CI/CD),
+KV/R2/D1 resource creation  
+**Wrangler**: Local dev (`wrangler dev`), manual deploys, D1 migrations, KV bulk ops, log streaming
+(`wrangler tail`)
 
 ### CI/CD Pattern
 

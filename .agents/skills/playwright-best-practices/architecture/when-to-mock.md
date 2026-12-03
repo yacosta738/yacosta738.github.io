@@ -11,28 +11,31 @@
 7. [Validating Mock Accuracy](#validating-mock-accuracy)
 8. [Anti-Patterns](#anti-patterns)
 
-> **When to use**: Deciding whether to mock API calls, intercept network requests, or hit real services in Playwright tests.
+> **When to use**: Deciding whether to mock API calls, intercept network requests, or hit real
+> services in Playwright tests.
 
 ## Core Principle
 
-**Mock at the boundary, test your stack end-to-end.** Mock third-party services you don't own (payment gateways, email providers, OAuth). Never mock your own frontend-to-backend communication. Tests should prove YOUR code works, not that third-party APIs are available.
+**Mock at the boundary, test your stack end-to-end.** Mock third-party services you don't own
+(payment gateways, email providers, OAuth). Never mock your own frontend-to-backend communication.
+Tests should prove YOUR code works, not that third-party APIs are available.
 
 ## Decision Matrix
 
-| Scenario | Mock? | Strategy |
-| --- | --- | --- |
-| Your own REST/GraphQL API | Never | Hit real API against staging or local dev |
-| Your database (through your API) | Never | Seed via API or fixtures |
-| Authentication (your auth system) | Mostly no | Use `storageState` to skip login in most tests |
-| Stripe / payment gateway | Always | `route.fulfill()` with expected responses |
-| SendGrid / email service | Always | Mock the API call, verify request payload |
-| OAuth providers (Google, GitHub) | Always | Mock token exchange, test your callback handler |
-| Analytics (Segment, Mixpanel) | Always | `route.abort()` or `route.fulfill()` |
-| Maps / geocoding APIs | Always | Mock with static responses |
-| Feature flags (LaunchDarkly) | Usually | Mock to force specific flag states |
-| CDN / static assets | Never | Let them load normally |
-| Flaky external dependency | CI: mock, local: real | Conditional mocking based on environment |
-| Slow external dependency | Dev: mock, nightly: real | Separate test projects in config |
+| Scenario                          | Mock?                    | Strategy                                        |
+|-----------------------------------|--------------------------|-------------------------------------------------|
+| Your own REST/GraphQL API         | Never                    | Hit real API against staging or local dev       |
+| Your database (through your API)  | Never                    | Seed via API or fixtures                        |
+| Authentication (your auth system) | Mostly no                | Use `storageState` to skip login in most tests  |
+| Stripe / payment gateway          | Always                   | `route.fulfill()` with expected responses       |
+| SendGrid / email service          | Always                   | Mock the API call, verify request payload       |
+| OAuth providers (Google, GitHub)  | Always                   | Mock token exchange, test your callback handler |
+| Analytics (Segment, Mixpanel)     | Always                   | `route.abort()` or `route.fulfill()`            |
+| Maps / geocoding APIs             | Always                   | Mock with static responses                      |
+| Feature flags (LaunchDarkly)      | Usually                  | Mock to force specific flag states              |
+| CDN / static assets               | Never                    | Let them load normally                          |
+| Flaky external dependency         | CI: mock, local: real    | Conditional mocking based on environment        |
+| Slow external dependency          | Dev: mock, nightly: real | Separate test projects in config                |
 
 ## Decision Flowchart
 
@@ -372,12 +375,12 @@ test.describe('contract validation', () => {
 
 ## Anti-Patterns
 
-| Don't Do This | Problem | Do This Instead |
-| --- | --- | --- |
-| Mock your own API | Tests pass, app breaks. Zero integration coverage. | Hit your real API. Mock only third-party services. |
-| Mock everything for speed | You test a fiction. Frontend and backend may be incompatible. | Mock only external boundaries. |
-| Never mock anything | Tests are slow, flaky, fail when third parties have outages. | Mock third-party services. |
-| Use outdated mocks | Mock returns different shape than real API. | Run contract validation tests. Re-record HAR files regularly. |
-| Mock with `page.evaluate()` to stub fetch | Fragile, doesn't survive navigation. | Use `page.route()` which intercepts at network layer. |
-| Copy-paste mocks across files | One API change requires updating many files. | Centralize mocks in fixtures. |
-| Block all network and whitelist | Extremely brittle. Every new endpoint requires update. | Allow all by default. Selectively mock third-party services. |
+| Don't Do This                             | Problem                                                       | Do This Instead                                               |
+|-------------------------------------------|---------------------------------------------------------------|---------------------------------------------------------------|
+| Mock your own API                         | Tests pass, app breaks. Zero integration coverage.            | Hit your real API. Mock only third-party services.            |
+| Mock everything for speed                 | You test a fiction. Frontend and backend may be incompatible. | Mock only external boundaries.                                |
+| Never mock anything                       | Tests are slow, flaky, fail when third parties have outages.  | Mock third-party services.                                    |
+| Use outdated mocks                        | Mock returns different shape than real API.                   | Run contract validation tests. Re-record HAR files regularly. |
+| Mock with `page.evaluate()` to stub fetch | Fragile, doesn't survive navigation.                          | Use `page.route()` which intercepts at network layer.         |
+| Copy-paste mocks across files             | One API change requires updating many files.                  | Centralize mocks in fixtures.                                 |
+| Block all network and whitelist           | Extremely brittle. Every new endpoint requires update.        | Allow all by default. Selectively mock third-party services.  |

@@ -61,6 +61,7 @@ export function toTag(tagData: CollectionEntry<"tags">): Tag {
 		title,
 	};
 }
+
 /**
  * Converts an array of tag collection entries to Tag objects
  * @param {CollectionEntry<"tags">[]} tags - Array of tag collection entries

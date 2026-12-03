@@ -19,7 +19,8 @@ npx wrangler r2 bucket catalog enable <BUCKET_NAME>
 ```
 
 **Output:**
-```
+
+```text
 ✅ Data Catalog enabled for bucket 'my-bucket'
    Catalog URI: https://<account-id>.r2.cloudflarestorage.com/iceberg/my-bucket
    Warehouse: my-bucket
@@ -32,6 +33,7 @@ npx wrangler r2 bucket catalog enable <BUCKET_NAME>
 3. Note the **Catalog URI** and **Warehouse name** shown
 
 **Result:**
+
 - Catalog URI: `https://<account-id>.r2.cloudflarestorage.com/iceberg/<bucket-name>`
 - Warehouse: `<bucket-name>` (same as bucket name)
 
@@ -45,6 +47,7 @@ curl -X POST \
 ```
 
 **Response:**
+
 ```json
 {
   "result": {
@@ -62,7 +65,8 @@ npx wrangler r2 bucket catalog status <BUCKET_NAME>
 ```
 
 **Output:**
-```
+
+```text
 Catalog Status: enabled
 Catalog URI: https://<account-id>.r2.cloudflarestorage.com/iceberg/my-bucket
 Warehouse: my-bucket
@@ -74,7 +78,8 @@ Warehouse: my-bucket
 npx wrangler r2 bucket catalog disable <BUCKET_NAME>
 ```
 
-⚠️ **Warning:** Disabling does NOT delete tables/data. Files remain in bucket. Metadata becomes inaccessible until re-enabled.
+⚠️ **Warning:** Disabling does NOT delete tables/data. Files remain in bucket. Metadata becomes
+inaccessible until re-enabled.
 
 ## API Token Creation
 
@@ -84,17 +89,19 @@ R2 Data Catalog requires API token with **both** R2 Storage + R2 Data Catalog pe
 
 1. Go to **R2** → **Manage R2 API Tokens** → **Create API Token**
 2. Select permission level:
-   - **Admin Read & Write** - Full catalog + storage access (read/write)
-   - **Admin Read only** - Read-only access (for query engines)
+    - **Admin Read & Write** - Full catalog + storage access (read/write)
+    - **Admin Read only** - Read-only access (for query engines)
 3. Copy token value immediately (shown only once)
 
 **Permission groups included:**
+
 - `Workers R2 Data Catalog Write` (or Read)
 - `Workers R2 Storage Bucket Item Write` (or Read)
 
 ### API Method (Programmatic)
 
 Use Cloudflare API to create tokens programmatically. Required permissions:
+
 - `Workers R2 Data Catalog Write` (or Read)
 - `Workers R2 Storage Bucket Item Write` (or Read)
 
@@ -114,6 +121,7 @@ catalog = RestCatalog(
 ```
 
 **Full example with credentials:**
+
 ```python
 import os
 from pyiceberg.catalog.rest import RestCatalog
@@ -142,7 +150,7 @@ See [patterns.md](patterns.md) for integration examples with other query engines
 
 For quick reference:
 
-```
+```text
 Catalog URI:  https://<account-id>.r2.cloudflarestorage.com/iceberg/<bucket>
 Warehouse:    <bucket-name>
 Token:        <r2-api-token>
@@ -150,12 +158,12 @@ Token:        <r2-api-token>
 
 **Where to find values:**
 
-| Value | Source |
-|-------|--------|
-| `<account-id>` | Dashboard URL or `wrangler whoami` |
-| `<bucket>` | R2 bucket name |
-| Catalog URI | Output from `wrangler r2 bucket catalog enable` |
-| Token | R2 API Token creation page |
+| Value          | Source                                          |
+|----------------|-------------------------------------------------|
+| `<account-id>` | Dashboard URL or `wrangler whoami`              |
+| `<bucket>`     | R2 bucket name                                  |
+| Catalog URI    | Output from `wrangler r2 bucket catalog enable` |
+| Token          | R2 API Token creation page                      |
 
 ## Security Best Practices
 
@@ -189,10 +197,10 @@ catalog = RestCatalog(
 
 ## Troubleshooting
 
-| Problem | Solution |
-|---------|----------|
-| 404 "catalog not found" | Run `wrangler r2 bucket catalog enable <bucket>` |
-| 401 "unauthorized" | Check token has both Catalog + Storage permissions |
-| 403 on data files | Token needs both permission groups |
+| Problem                 | Solution                                           |
+|-------------------------|----------------------------------------------------|
+| 404 "catalog not found" | Run `wrangler r2 bucket catalog enable <bucket>`   |
+| 401 "unauthorized"      | Check token has both Catalog + Storage permissions |
+| 403 on data files       | Token needs both permission groups                 |
 
 See [gotchas.md](gotchas.md) for detailed troubleshooting.

@@ -4,14 +4,14 @@ Comprehensive end-to-end testing suite for the Yuniel Acosta portfolio website u
 
 ## 📋 Table of Contents
 
-- [Overview](#overview)
-- [Setup](#setup)
-- [Running Tests](#running-tests)
-- [Test Structure](#test-structure)
+- [Overview](#-overview)
+- [Setup](#-setup)
+- [Running Tests](#-running-tests)
+- [Test Structure](#-test-structure)
 - [Writing Tests](#writing-tests)
-- [CI/CD Integration](#cicd-integration)
-- [Best Practices](#best-practices)
-- [Troubleshooting](#troubleshooting)
+- [CI/CD Integration](#-cicd-integration)
+- [Best Practices](#-best-practices)
+- [Troubleshooting](#-troubleshooting)
 
 ## 🎯 Overview
 
@@ -106,9 +106,10 @@ pnpm test:e2e:codegen
 
 ## 📁 Test Structure
 
-E2E specs are shared in `packages/testing-e2e/tests/e2e` and executed from each app's Playwright config.
+E2E specs are shared in `packages/testing-e2e/tests/e2e` and executed from each app's Playwright
+config.
 
-```
+```text
 tests/
 ├── e2e/
 │   ├── blog-pagination.spec.ts    # Blog navigation & pagination
@@ -121,7 +122,7 @@ tests/
 └── test-results/                  # Test artifacts (generated)
 ```
 
-## ✍️ Writing Tests
+## Writing Tests
 
 ### Using Test Fixtures
 
@@ -200,7 +201,7 @@ Tests run automatically on:
 The workflow (`.github/workflows/playwright.yml`) runs tests in parallel across:
 
 - Chromium
-- Firefox  
+- Firefox
 - WebKit
 
 Artifacts are saved for 30 days:

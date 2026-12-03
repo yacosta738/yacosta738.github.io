@@ -46,6 +46,7 @@ await step.do('api call', {
 ```
 
 ### Parallel Steps
+
 ```typescript
 const [user, settings] = await Promise.all([
   step.do('fetch user', async () => this.env.KV.get(`user:${id}`)),
@@ -54,6 +55,7 @@ const [user, settings] = await Promise.all([
 ```
 
 ### Conditional Steps
+
 ```typescript
 const config = await step.do('fetch config', async () => 
   this.env.KV.get('flags', { type: 'json' })
@@ -69,6 +71,7 @@ if (Date.now() > deadline) { /* BAD */ }
 ```
 
 ### Dynamic Steps (Loops)
+
 ```typescript
 const files = await step.do('list files', async () => 
   this.env.BUCKET.list()

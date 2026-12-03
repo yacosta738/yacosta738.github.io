@@ -28,6 +28,7 @@ secret_name = "stripe_api_key"
 ```
 
 Fields:
+
 - `binding`: Variable name for `env` access
 - `store_id`: From `wrangler secrets-store store list`
 - `secret_name`: Identifier (no spaces)
@@ -150,10 +151,11 @@ Best practice: Separate names for local/prod:
 
 ### Adding Bindings
 
-**Method 1**: Worker → Settings → Bindings → Add → Secrets Store
-**Method 2**: Create secret directly from Worker settings dropdown
+**Method 1**: Worker → Settings → Bindings → Add → Secrets Store **Method 2**: Create secret
+directly from Worker settings dropdown
 
 Deploy options:
+
 - **Deploy**: Immediate 100%
 - **Save version**: Gradual rollout
 

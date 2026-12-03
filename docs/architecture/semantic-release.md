@@ -26,7 +26,7 @@
 
 ### Monorepo Structure
 
-```
+```text
 yacosta-portfolio-monorepo/
 ├── package.json (no version, "semantic-release" script)
 ├── .releaserc.json (global config)
@@ -55,6 +55,7 @@ yacosta-portfolio-monorepo/
 ```
 
 Runs on:
+
 - Push to `main`
 - Manual workflow dispatch
 
@@ -62,15 +63,18 @@ Runs on:
 
 ### ❌ Problem 1: Incomplete Monorepo Configuration
 
-**Current state:** The semantic-release configuration is **global** but not adapted to handle multiple independent packages.
+**Current state:** The semantic-release configuration is **global** but not adapted to handle
+multiple independent packages.
 
 **Symptoms:**
+
 - Only one `CHANGELOG.md` is generated at the root.
 - Only the root `package.json` is committed (which has no version).
 - Versions in `apps/*/package.json` are not updated.
 - No separate releases are created per application.
 
 **Impact:**
+
 - ❌ Changes in `apps/api` do not trigger independent releases.
 - ❌ Changes in `apps/portfolio` do not trigger independent releases.
 - ❌ No separate CHANGELOGs per app.
@@ -78,17 +82,22 @@ Runs on:
 
 ### ❌ Problem 2: @semantic-release/npm Plugin Not Configured
 
-**Current state:** The plugin is installed (present in `pnpm-lock.yaml`) but **is NOT in `.releaserc.json`**.
+**Current state:** The plugin is installed (present in `pnpm-lock.yaml`) but **is NOT in
+`.releaserc.json`**.
 
 **Impact:**
+
 - ❌ Versions in the apps' `package.json` files are not updated.
 - ❌ Packages are not published (even if private, the plugin's role is to update versions).
 
 ### ❌ Problem 3: Lack of a Multi-Package Versioning Strategy
 
 **Unimplemented options:**
-1.  **Unified versioning** (all apps share a version): requires `@semantic-release/npm` or `@semantic-release/exec` plugin to update all `package.json` files.
-2.  **Independent versions** (each app has its own version): requires multiple semantic-release runs with specific configurations.
+
+1. **Unified versioning** (all apps share a version): requires `@semantic-release/npm` or
+   `@semantic-release/exec` plugin to update all `package.json` files.
+2. **Independent versions** (each app has its own version): requires multiple semantic-release runs
+   with specific configurations.
 
 **Current state:** Neither strategy is implemented.
 
@@ -99,6 +108,7 @@ Runs on:
 All apps share the same version. Any change increments the version of the entire monorepo.
 
 **Advantages:**
+
 - ✅ Simple to maintain
 - ✅ Consistency across apps
 - ✅ A single CHANGELOG
@@ -106,7 +116,7 @@ All apps share the same version. Any change increments the version of the entire
 
 **Implementation:**
 
-1.  **Update `.releaserc.json`:**
+1. **Update `.releaserc.json`:**
 
 ```json
 {
@@ -144,14 +154,14 @@ All apps share the same version. Any change increments the version of the entire
 }
 ```
 
-2.  **Install missing dependencies:**
+1. **Install missing dependencies:**
 
 ```bash
 cd /Users/acosta/Dev/yacosta738.github.io
 pnpm add -D -w @semantic-release/npm @semantic-release/exec @semantic-release/github
 ```
 
-3.  **Add a version to the root `package.json`:**
+1. **Add a version to the root `package.json`:**
 
 ```json
 {
@@ -167,11 +177,13 @@ pnpm add -D -w @semantic-release/npm @semantic-release/exec @semantic-release/gi
 Each app has its own version and release notes.
 
 **Advantages:**
+
 - ✅ Independent releases per app
 - ✅ Separate CHANGELOGs
 - ✅ Semantic versioning per application
 
 **Disadvantages:**
+
 - ❌ More complex to configure
 - ❌ Requires multiple semantic-release executions
 - ❌ Needs commit filtering per app
@@ -179,6 +191,7 @@ Each app has its own version and release notes.
 **Implementation:**
 
 Requires:
+
 - Multiple `.releaserc.json` files (one per app)
 - Separate scripts in CI/CD
 - A plugin like `@semantic-release/monorepo` or custom logic
@@ -190,35 +203,36 @@ Only one app uses semantic-release, the other does not.
 
 ## 📊 Recommendation
 
-**For this project: Option 1 - Unified Versioning**
+### For this project: Option 1 - Unified Versioning
 
 **Reasons:**
-1.  The apps are related (portfolio + its API).
-2.  They are deployed together in the same workflow.
-3.  It simplifies maintenance.
-4.  Ensures version consistency.
+
+1. The apps are related (portfolio + its API).
+2. They are deployed together in the same workflow.
+3. It simplifies maintenance.
+4. Ensures version consistency.
 
 ## 🚀 Implementation Plan
 
 ### Phase 1: Basic Configuration
 
-1.  ✅ Add `@semantic-release/npm` to `.releaserc.json`.
-2.  ✅ Add `@semantic-release/exec` to update versions in apps.
-3.  ✅ Update assets in `@semantic-release/git` to include `apps/*/package.json`.
-4.  ✅ Add an initial version to the root `package.json`.
+1. ✅ Add `@semantic-release/npm` to `.releaserc.json`.
+2. ✅ Add `@semantic-release/exec` to update versions in apps.
+3. ✅ Update assets in `@semantic-release/git` to include `apps/*/package.json`.
+4. ✅ Add an initial version to the root `package.json`.
 
 ### Phase 2: Testing
 
-1.  ✅ Create a test commit using a conventional commit message.
-2.  ✅ Run `npx semantic-release --dry-run` locally.
-3.  ✅ Verify that versions are updated correctly.
+1. ✅ Create a test commit using a conventional commit message.
+2. ✅ Run `npx semantic-release --dry-run` locally.
+3. ✅ Verify that versions are updated correctly.
 
 ### Phase 3: Deployment
 
-1.  ✅ Merge to `main`.
-2.  ✅ Verify the workflow execution.
-3.  ✅ Review the generated release.
-4.  ✅ Check the tags and CHANGELOG.
+1. ✅ Merge to `main`.
+2. ✅ Verify the workflow execution.
+3. ✅ Review the generated release.
+4. ✅ Check the tags and CHANGELOG.
 
 ## 📝 Useful Commands
 
@@ -259,6 +273,7 @@ Ensure you use conventional commits for semantic-release to work:
 If you decide to use independent versions later:
 
 **apps/api/.releaserc.json:**
+
 ```json
 {
   "extends": "../../.releaserc.json",
@@ -277,6 +292,7 @@ If you decide to use independent versions later:
 ```
 
 **apps/portfolio/.releaserc.json:**
+
 ```json
 {
   "extends": "../../.releaserc.json",
@@ -295,6 +311,7 @@ If you decide to use independent versions later:
 ```
 
 And execute in CI/CD:
+
 ```bash
 pnpm --filter=api -C apps/api run semantic-release
 pnpm --filter=portfolio -C apps/portfolio run semantic-release

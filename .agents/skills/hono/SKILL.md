@@ -5,7 +5,9 @@ description: Use when building Hono web applications or when the user asks about
 
 # Hono Skill
 
-Build Hono web applications. This skill provides inline API knowledge for AI. Use `npx hono request` to test endpoints. If the `hono-docs` MCP server is configured, prefer its tools for the latest documentation over the inline reference.
+Build Hono web applications. This skill provides inline API knowledge for AI. Use `npx hono request`
+to test endpoints. If the `hono-docs` MCP server is configured, prefer its tools for the latest
+documentation over the inline reference.
 
 ## Hono CLI Usage
 
@@ -21,7 +23,9 @@ npx hono request [file] -P /path
 npx hono request [file] -X POST -P /api/users -d '{"name": "test"}'
 ```
 
-**Note:** Do not pass credentials directly in CLI arguments. Use environment variables for sensitive values. `hono request` does not support Cloudflare Workers bindings (KV, D1, R2, etc.). When bindings are required, use `workers-fetch` instead:
+**Note:** Do not pass credentials directly in CLI arguments. Use environment variables for sensitive
+values. `hono request` does not support Cloudflare Workers bindings (KV, D1, R2, etc.). When
+bindings are required, use `workers-fetch` instead:
 
 ```bash
 npx workers-fetch /path
@@ -269,9 +273,10 @@ app.use('/api/*', auth)
 
 ### Middleware Execution Order
 
-Middleware executes in registration order. `await next()` calls the next middleware/handler, and code after `next()` runs on the way back:
+Middleware executes in registration order. `await next()` calls the next middleware/handler, and
+code after `next()` runs on the way back:
 
-```
+```text
 Request → mw1 before → mw2 before → handler → mw2 after → mw1 after → Response
 ```
 
@@ -339,7 +344,8 @@ In `tsconfig.json`:
 
 Or use pragma: `/** @jsxImportSource hono/jsx */`
 
-**Important:** Files using JSX must have a `.tsx` extension. Rename `.ts` to `.tsx` or the compiler will fail.
+**Important:** Files using JSX must have a `.tsx` extension. Rename `.ts` to `.tsx` or the compiler
+will fail.
 
 ### Components
 
@@ -372,7 +378,8 @@ app.get('/', (c) => {
 
 ### jsxRenderer Middleware
 
-Use `jsxRenderer` middleware for layouts. See `npx hono docs /docs/middleware/builtin/jsx-renderer` for details.
+Use `jsxRenderer` middleware for layouts. See `npx hono docs /docs/middleware/builtin/jsx-renderer`
+for details.
 
 ### Async Components
 
@@ -479,7 +486,8 @@ const res = await app.request(req)
 
 Type-safe API client using shared types between server and client.
 
-**IMPORTANT: Routes MUST be chained for type inference to work. Without chaining, the client cannot infer route types.**
+**IMPORTANT: Routes MUST be chained for type inference to work. Without chaining, the client cannot
+infer route types.**
 
 ```ts
 // Server: routes MUST be chained to preserve types
@@ -527,7 +535,8 @@ import { testClient } from 'hono/testing'
 import { upgradeWebSocket } from 'hono/cloudflare-workers' // or other adapter
 ```
 
-Available helpers: Accepts, Adapter, ConnInfo, Cookie, css, Dev, Factory, html, JWT, Proxy, Route, SSG, Streaming, Testing, WebSocket.
+Available helpers: Accepts, Adapter, ConnInfo, Cookie, css, Dev, Factory, html, JWT, Proxy, Route,
+SSG, Streaming, Testing, WebSocket.
 
 For details, use `npx hono docs /docs/helpers/<helper-name>`.
 
@@ -567,7 +576,8 @@ app.get('/api', ...handlers)
 
 ## Adapters
 
-Hono runs on multiple runtimes. The default export works for Cloudflare Workers, Deno, and Bun. For Node.js, use the Node adapter:
+Hono runs on multiple runtimes. The default export works for Cloudflare Workers, Deno, and Bun. For
+Node.js, use the Node adapter:
 
 ```ts
 // Cloudflare Workers / Deno / Bun

@@ -1,10 +1,11 @@
-## API Reference
+# API Reference
 
-### GraphQL Analytics API
+## GraphQL Analytics API
 
 **Endpoint**: `https://api.cloudflare.com/client/v4/graphql`
 
 **Query Workers Metrics**:
+
 ```graphql
 query {
   viewer {
@@ -34,7 +35,7 @@ query {
 }
 ```
 
-### Analytics Engine SQL API
+## Analytics Engine SQL API
 
 **Endpoint**: `https://api.cloudflare.com/client/v4/accounts/{account_id}/analytics_engine/sql`
 
@@ -79,9 +80,10 @@ GROUP BY error_type
 ORDER BY occurrences DESC;
 ```
 
-### Console Logging API
+## Console Logging API
 
 **Methods**:
+
 ```typescript
 // Standard methods (all appear in Workers Logs)
 console.log('info message');
@@ -101,6 +103,7 @@ console.log({
 ```
 
 **Log Levels**: All console methods produce logs; use structured fields for filtering:
+
 ```typescript
 console.log({ 
   level: 'error', 
@@ -109,7 +112,7 @@ console.log({
 });
 ```
 
-### Analytics Engine Binding Types
+## Analytics Engine Binding Types
 
 ```typescript
 interface AnalyticsEngineDataset {
@@ -129,12 +132,13 @@ interface AnalyticsEngineDataPoint {
 ```
 
 **Field Limits**:
+
 - Max 20 indexes
 - Max 20 blobs
 - Max 20 doubles
 - Max 25 `writeDataPoint` calls per request
 
-### Tail Consumer Event Type
+## Tail Consumer Event Type
 
 ```typescript
 interface TraceItem {

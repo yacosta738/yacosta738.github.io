@@ -479,7 +479,7 @@ test("game state changes", async ({ page }) => {
 ## Anti-Patterns to Avoid
 
 | Anti-Pattern             | Problem                  | Solution                            |
-| ------------------------ | ------------------------ | ----------------------------------- |
+|--------------------------|--------------------------|-------------------------------------|
 | Pixel-perfect assertions | Fails across browsers/OS | Use maxDiffPixelRatio threshold     |
 | Not waiting for render   | Blank canvas screenshots | Wait for draw completion            |
 | Testing raw pixel data   | Brittle and slow         | Use visual comparison               |
@@ -488,6 +488,7 @@ test("game state changes", async ({ page }) => {
 
 ## Related References
 
-- **Visual Testing**: See [test-suite-structure.md](../core/test-suite-structure.md) for visual regression setup
+- **Visual Testing**: See [test-suite-structure.md](../core/test-suite-structure.md) for visual
+  regression setup
 - **Mobile Gestures**: See [mobile-testing.md](../advanced/mobile-testing.md) for touch interactions
 - **Performance**: See [performance-testing.md](performance-testing.md) for FPS monitoring

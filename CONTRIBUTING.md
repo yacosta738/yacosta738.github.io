@@ -72,12 +72,12 @@ pnpm check:biome
 
 This project uses [Biome](https://biomejs.dev/) for linting and formatting:
 
-| Setting | Value |
-|---------|-------|
-| Indentation | Tabs |
-| Quotes | Double quotes |
-| Semicolons | Required |
-| Line endings | LF |
+| Setting      | Value         |
+|--------------|---------------|
+| Indentation  | Tabs          |
+| Quotes       | Double quotes |
+| Semicolons   | Required      |
+| Line endings | LF            |
 
 ### Pre-commit Hooks
 
@@ -88,7 +88,7 @@ Before committing, the following checks run automatically:
 
 ## Project Structure
 
-```
+```text
 apps/
 ├── portfolio/     # Static site (Astro)
 ├── blog/          # Blog with comments (Astro)
@@ -155,11 +155,12 @@ When you are ready to submit your changes, please follow these steps:
 
 1. Push your changes to your forked repository.
 2. Create a new pull request.
-3. Make sure that your pull request follows the [conventional commits specification](https://www.conventionalcommits.org/en/v1.0.0/).
+3. Make sure that your pull request follows
+   the [conventional commits specification](https://www.conventionalcommits.org/en/v1.0.0/).
 
 ### Commit Message Format
 
-```
+```text
 <type>(<scope>): <description>
 
 [optional body]
@@ -168,6 +169,7 @@ When you are ready to submit your changes, please follow these steps:
 ```
 
 Types:
+
 - `feat` - New feature
 - `fix` - Bug fix
 - `docs` - Documentation
@@ -177,7 +179,8 @@ Types:
 - `chore` - Maintenance
 
 Example:
-```
+
+```text
 feat(api): add rate limiting middleware
 
 Add per-IP rate limiting to prevent abuse of form endpoints.
