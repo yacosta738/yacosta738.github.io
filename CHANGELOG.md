@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.0.1](https://github.com/yacosta738/yacosta738.github.io/compare/v6.0.0...v6.0.1) (2026-12-03)
+
+
+### Performance Improvements
+
+* reduce non-critical image loading ([#2101](https://github.com/yacosta738/yacosta738.github.io/issues/2101)) ([fbb9ea8](https://github.com/yacosta738/yacosta738.github.io/commit/fbb9ea8f677a63b7a39829e0abde0202fb6d65b6))
+
 ## [6.0.0](https://github.com/yacosta738/yacosta738.github.io/compare/v5.1.0...v6.0.0) (2026-12-03)
 
 
