@@ -1,0 +1,141 @@
+---
+import type { Lang } from "@/i18n";
+
+interface Props {
+	name: string;
+	email: string;
+	phone?: string;
+	profileUrl?: string;
+	language: Lang;
+}
+
+const { name, email, phone, profileUrl, language } = Astro.props;
+const copy =
+	language === "es"
+		? {
+				role: "Ingeniero backend sénior",
+				headline: "Sistemas distribuidos que deben seguir funcionando.",
+				description:
+					"Modernizo integraciones y construyo servicios backend para banca y fintech con Kotlin, Java, Spring Boot y Kafka.",
+				proof:
+					"En Mercado Libre trabajé en sistemas antifraude que procesaban más de 3 millones de eventos de autenticación al día.",
+				cases: "Ver casos de ingeniería",
+				contact: "Contactar",
+			}
+		: {
+				role: "Senior Backend Engineer",
+				headline: "Distributed systems that need to stay up.",
+				description:
+					"I modernize integrations and build backend services for banking and fintech with Kotlin, Java, Spring Boot, and Kafka.",
+				proof:
+					"At Mercado Libre, I worked on fraud detection systems that processed more than 3 million authentication events a day.",
+				cases: "View engineering cases",
+				contact: "Get in touch",
+			};
+---
+
+<section class="hero-content snap-start" aria-labelledby="portfolio-name">
+	<p class="hero-role font-mono">{copy.role}</p>
+	<h1 id="portfolio-name" class="font-display font-bold text-foreground">
+		{name}
+	</h1>
+	<p class="hero-headline font-display font-semibold text-foreground">
+		{copy.headline}
+	</p>
+	<p class="hero-description text-foreground-muted">{copy.description}</p>
+	<p class="hero-proof text-foreground-muted">{copy.proof}</p>
+	<div class="hero-actions no-print">
+		<a class="primary" href="#projects">{copy.cases}</a>
+		<a href={`mailto:${email}`}>{copy.contact}</a>
+	</div>
+	<p class="hidden print:block text-sm text-foreground-muted mt-8">
+		{[email, phone, profileUrl].filter(Boolean).join(" • ")}
+	</p>
+</section>
+
+<style>
+.hero-content {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	min-height: 78svh;
+	padding-block: 7rem 3rem;
+	margin-bottom: 3rem;
+}
+.hero-role {
+	margin: 0 0 1rem;
+	color: #047857;
+	font-weight: 600;
+}
+h1 {
+	margin: 0 0 0.45rem;
+	font-size: clamp(2.5rem, 6vw, 4.5rem);
+	line-height: 1.12;
+}
+.hero-headline {
+	margin: 0 0 1.25rem;
+	max-width: 22ch;
+	font-size: clamp(1.7rem, 4vw, 3.2rem);
+	line-height: 1.14;
+	text-wrap: balance;
+}
+.hero-description,
+.hero-proof {
+	margin: 0;
+	max-width: 62ch;
+	line-height: 1.6;
+}
+.hero-description {
+	font-size: clamp(1rem, 1.8vw, 1.2rem);
+}
+.hero-proof {
+	margin-top: 0.9rem;
+	padding-inline-start: 0.85rem;
+	border-inline-start: 2px solid var(--color-primary);
+}
+.hero-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.85rem;
+	margin-top: 1.6rem;
+}
+.hero-actions a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.85rem;
+	padding: 0.55rem 1rem;
+	border: 1px solid currentColor;
+	border-radius: 0.3rem;
+	font-weight: 600;
+	color: #047857;
+	text-decoration: none;
+}
+.hero-actions .primary {
+	background: #047857;
+	border-color: #047857;
+	color: white;
+}
+:global(.dark) .hero-role,
+:global(.dark) .hero-actions a {
+	color: #64ffda;
+}
+:global(.dark) .hero-actions .primary {
+	background: #64ffda;
+	border-color: #64ffda;
+	color: #062b2b;
+}
+.hero-actions a:hover {
+	text-decoration: underline;
+}
+.hero-actions a:focus-visible {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 3px;
+}
+@media print {
+	.hero-content {
+		min-height: auto;
+		padding-block: 0 1rem;
+	}
+}
+</style>

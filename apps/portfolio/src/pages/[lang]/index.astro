@@ -5,25 +5,24 @@ import Social from "@/components/molecules/Social.astro";
 import Footer from "@/components/organisms/Footer.astro";
 import PostsList from "@/components/organisms/PostsList.astro";
 import About from "@/components/sections/About.astro";
-import AllProjects from "@/components/sections/AllProjects.astro";
 import Awards from "@/components/sections/Awards.astro";
 import Certificates from "@/components/sections/Certificates.astro";
 import Contact from "@/components/sections/Contact.astro";
 import Education from "@/components/sections/Education.astro";
 import Experience from "@/components/sections/Experience.astro";
-import FeaturedProjects from "@/components/sections/FeaturedProjects.astro";
-import Hero from "@/components/sections/Hero.astro";
 import Interests from "@/components/sections/Interests.astro";
 import Languages from "@/components/sections/Languages.astro";
 import Publications from "@/components/sections/Publications.astro";
 import References from "@/components/sections/References.astro";
-import Skills from "@/components/sections/Skills.astro";
 import Volunteer from "@/components/sections/Volunteer.astro";
 import { getArticles, hasArticles } from "@/core/article";
 import { getMainResumeWithData } from "@/core/resume/resume/resume.service";
 import { DEFAULT_LOCALE, type Lang, LOCALES, useTranslations } from "@/i18n";
 import Layout from "@/layouts/Layout.astro";
 import { buildPersonJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
+import EngineeringCases from "../../components/EngineeringCases.astro";
+import PortfolioHero from "../../components/PortfolioHero.astro";
+import { portfolioEmployment } from "../../lib/portfolio-employment";
 
 export const getStaticPaths = () =>
 	Object.keys(LOCALES)
@@ -67,22 +66,20 @@ const personJsonLd = buildPersonJsonLd(
 		set:html={safeJsonLd(personJsonLd)}
 	/>
 	<div class="portfolio-content">
-		<Hero basics={resume.basics} />
+		<PortfolioHero
+			name={resume.basics.name}
+			email={resume.basics.email}
+			phone={resume.basics.phone}
+			profileUrl={resume.basics.profiles.find(
+				({ network }) => network === "LinkedIn",
+			)?.url}
+			language={currentLocale}
+		/>
+		<EngineeringCases language={currentLocale} />
 		<About basics={resume.basics} skills={resume.skills} />
-
-		{resume.projects && resume.projects.length > 0 && (
-			<FeaturedProjects projects={resume.projects} />
-		)}
-		<Experience work={resume.work} />
-		{resume.projects && resume.projects.length > 0 && (
-			<AllProjects projects={resume.projects} />
-		)}
+		<Experience work={portfolioEmployment(resume.work, currentLocale)} />
 
 		<Education education={resume.education} />
-		{resume.skills && resume.skills.length > 0 && (
-			<Skills skills={resume.skills} />
-		)}
-
 		{resume.awards && resume.awards.length > 0 && (
 			<Awards awards={resume.awards} />
 		)}
