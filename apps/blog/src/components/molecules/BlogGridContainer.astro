@@ -1,10 +1,18 @@
 ---
+import BackendMindset from "@blog/components/organisms/BackendMindset.astro";
 import type { ComponentProps } from "astro/types";
 import SharedBlogGridContainer from "../../../../../packages/shared/src/components/molecules/BlogGridContainer.astro";
 
-const props = Astro.props as ComponentProps<typeof SharedBlogGridContainer>;
+type Props = ComponentProps<typeof SharedBlogGridContainer> & {
+	showNewsletter?: boolean;
+};
+const { showNewsletter = true, ...props } = Astro.props;
 ---
 
-<SharedBlogGridContainer {...props}>
-	<slot />
-</SharedBlogGridContainer>
+{showNewsletter ? (
+	<SharedBlogGridContainer {...props}>
+		<BackendMindset slot="newsletter" />
+	</SharedBlogGridContainer>
+) : (
+	<SharedBlogGridContainer {...props} />
+)}

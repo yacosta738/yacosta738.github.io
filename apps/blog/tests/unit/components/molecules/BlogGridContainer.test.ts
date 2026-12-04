@@ -1,6 +1,6 @@
+import BlogGridContainer from "@blog/components/molecules/BlogGridContainer.astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { expect, test } from "vitest";
-import BlogGridContainer from "@/components/molecules/BlogGridContainer.astro";
 import type Article from "@/core/article/article.model";
 
 const makeArticle = (index: number): Article => ({
@@ -57,4 +57,19 @@ test("keeps the prioritized image eager when the first image is not eager", asyn
 	expect(
 		imageTags.slice(1).every((image) => image.includes('loading="lazy"')),
 	).toBe(true);
+});
+
+test("keeps all featured articles when there are fewer large positions", async () => {
+	const posts = Array.from({ length: 7 }, (_, index) => ({
+		...makeArticle(index),
+		featured: true,
+	}));
+	const imageTags = await renderImages({ posts });
+
+	expect(imageTags).toHaveLength(posts.length);
+	for (const post of posts) {
+		expect(imageTags.some((tag) => tag.includes(String(post.cover)))).toBe(
+			true,
+		);
+	}
 });

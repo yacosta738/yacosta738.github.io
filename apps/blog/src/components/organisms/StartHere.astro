@@ -1,0 +1,64 @@
+---
+import type { resolveStartHere } from "@blog/lib/start-here";
+import { type Lang, useTranslations } from "@/i18n";
+import { getBlogPostUrl } from "@/lib/blog-post.utils";
+
+interface Props {
+	currentLocale: Lang;
+	readings: ReturnType<typeof resolveStartHere>;
+}
+
+const { currentLocale, readings } = Astro.props;
+const t = useTranslations(currentLocale);
+---
+
+{readings.length > 0 && (
+	<section class="blog-featured" aria-labelledby="start-here">
+		<div class="blog-featured__header">
+			<h2 id="start-here">{t({ en: "Start here", es: "Empieza por aquí" })}</h2>
+		</div>
+		<ul class="blog-featured__grid">
+			{readings.map(({ post, routeLocale, language, topic }) => (
+				<li class="reading">
+					<p class="reading-meta">
+						{topic} ·{" "}
+						{language === "en"
+							? t({ en: "English", es: "Inglés" })
+							: t({ en: "Spanish", es: "Español" })}
+					</p>
+					<h3>
+						<a href={getBlogPostUrl(post, routeLocale)} lang={language}>
+							{post.title}
+						</a>
+					</h3>
+					<p lang={language}>{post.description}</p>
+				</li>
+			))}
+		</ul>
+	</section>
+)}
+
+<style>
+.reading {
+	padding: 1.25rem;
+	border-radius: 1rem;
+	border: 1px solid var(--color-border);
+	background: var(--color-background-surface);
+	box-shadow: var(--blog-shadow-soft);
+	display: grid;
+	gap: 0.65rem;
+	align-content: start;
+}
+.reading-meta {
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+.reading h3 {
+	font-size: 1.125rem;
+	line-height: 1.4;
+}
+.reading a {
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+</style>

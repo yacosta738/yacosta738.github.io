@@ -1,9 +1,9 @@
 ---
+import BlogGridContainer from "@blog/components/molecules/BlogGridContainer.astro";
 import BlogHero from "@blog/components/organisms/BlogHero.astro";
 import Footer from "@blog/components/organisms/Footer.astro";
 import Layout from "@blog/layouts/Layout.astro";
 import { buildBlogListing } from "@blog/lib/blog-listing";
-import BlogGridContainer from "@/components/molecules/BlogGridContainer.astro";
 import Pagination from "@/components/molecules/Pagination.astro";
 import { getArticles } from "@/core/article";
 import { getExternalArticles } from "@/core/external-article";
@@ -25,6 +25,7 @@ export async function getStaticPaths() {
 			articles: allArticles,
 			externalArticles: allExternalArticles,
 			locale: lang,
+			featuredLimit: 0,
 		});
 
 		const totalPages = Math.ceil(visiblePosts.length / postsPerPage);

@@ -1,0 +1,47 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { DEFAULT_LOCALE, type Lang, useTranslations } from "@/i18n";
+
+type Props = Pick<HTMLAttributes<"aside">, "class">;
+const { class: className } = Astro.props;
+const t = useTranslations(
+	(Astro.currentLocale as Lang | undefined) ?? DEFAULT_LOCALE,
+);
+const newsletterUrl =
+	"https://www.linkedin.com/newsletters/the-backend-mindset-7375892414902906880";
+---
+
+<aside class:list={["newsletter", className]} aria-label="The Backend Mindset">
+	<h2>The Backend Mindset</h2>
+	<p>
+		{t({
+			en: "Practical notes on Kotlin, Java, Spring Boot, and running distributed systems in production.",
+			es: "Notas prácticas sobre Kotlin, Java, Spring Boot y cómo operar sistemas distribuidos en producción. La newsletter está en inglés.",
+		})}
+	</p>
+	<a class="blog-pill" href={newsletterUrl}>
+		{t({
+			en: "Read the newsletter on LinkedIn",
+			es: "Leer la newsletter en LinkedIn",
+		})}
+	</a>
+</aside>
+
+<style>
+.newsletter {
+	display: grid;
+	justify-items: start;
+	gap: 0.8rem;
+	padding: 1.5rem;
+	border: 1px solid var(--color-border);
+	border-radius: 1rem;
+	background: var(--color-background-surface);
+}
+.newsletter h2 {
+	font-size: 1.3rem;
+	font-weight: 700;
+}
+.newsletter p {
+	max-width: 62ch;
+}
+</style>
