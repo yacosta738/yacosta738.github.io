@@ -8,7 +8,7 @@ development, productivity, and technology.
 - **Astro 5**: Optimized for content-heavy sites.
 - **MDX Support**: Write articles using Markdown and components.
 - **Search**: Integrated search functionality.
-- **RSS Feed**: Spanish feed at `/es/rss.xml`. The original English feed remains at `/rss.xml`.
+- **RSS Feed**: Spanish feed at `/es/rss.xml`; `/rss.xml` redirects to it.
 - **SEO Optimized**: Meta tags, sitemaps, and open graph images.
 
 ## 🧞 Commands
@@ -26,13 +26,13 @@ All commands are run from the root of the monorepo or from this directory:
 
 ## Editorial language
 
-Publish new posts in Spanish only. In Notion, choose the Spanish locale for the article.
-For Markdown, add the post under `packages/shared/src/data/articles/es/`.
-An English translation is not required.
+The blog publishes articles in Spanish only under `/es/`. In Notion, choose the Spanish locale for
+the article. For Markdown, add the post under `packages/shared/src/data/articles/es/`. An English
+translation is not required. The `/rss.xml` route redirects to `/es/rss.xml`, and legacy English
+article URLs do not serve English content.
 
-The blog opens at `/es/`. Previously published English articles remain at their original
-URLs and are listed at `/es/archivo-en/`. This policy does not apply to the bilingual
-portfolio or to The Backend Mindset on LinkedIn.
+The shared article sources remain available to the bilingual portfolio. This policy does not apply
+to the portfolio or to The Backend Mindset on LinkedIn.
 
 ## 📚 Notion Content
 

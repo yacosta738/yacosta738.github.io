@@ -1,7 +1,7 @@
 ---
 import { buildBlogListing } from "@blog/lib/blog-listing";
-import { getArticles } from "@/core/article";
-import { getExternalArticles } from "@/core/external-article";
+import { getArticles } from "@blog/core/article";
+import { getExternalArticles } from "@blog/core/external-article";
 import { DEFAULT_LOCALE, type Lang } from "@/i18n";
 
 export async function getStaticPaths() {

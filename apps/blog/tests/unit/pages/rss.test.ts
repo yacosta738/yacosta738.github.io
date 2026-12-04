@@ -1,99 +1,99 @@
+import { readFile } from "node:fs/promises";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const getCollectionMock = vi.fn();
-const rssMock = vi.fn();
-
-vi.mock("astro:content", () => ({
-	getCollection: getCollectionMock,
+const mocks = vi.hoisted(() => ({
+	getArticles: vi.fn(),
+	getBlogPostUrl: vi.fn(),
+	rss: vi.fn(),
 }));
 
-vi.mock("@astrojs/rss", () => ({
-	default: rssMock,
-}));
+vi.mock("@astrojs/rss", () => ({ default: mocks.rss }));
 
 vi.mock("@/configs/site.consts", () => ({
-	SITE_TITLE: { en: "Blog title", es: "Título blog" },
-	SITE_DESCRIPTION: { en: "Blog description", es: "Descripción blog" },
+	SITE_TITLE: { es: "Título blog" },
+	SITE_DESCRIPTION: { es: "Descripción blog" },
 }));
 
 vi.mock("@/i18n", () => ({
-	DEFAULT_LOCALE: "en",
+	localeParams: [{ params: { lang: "en" } }, { params: { lang: "es" } }],
 }));
 
-describe("root rss route", () => {
+vi.mock("@blog/core/article", () => ({ getArticles: mocks.getArticles }));
+
+vi.mock("@/lib/blog-post.utils", () => ({
+	getBlogPostUrl: mocks.getBlogPostUrl,
+}));
+
+describe("RSS routes", () => {
 	beforeEach(() => {
-		getCollectionMock.mockReset();
-		rssMock.mockReset();
-		rssMock.mockReturnValue(
+		mocks.getArticles.mockReset().mockResolvedValue([
+			{
+				id: "es/2026/03/29/hola-mundo",
+				title: "Hola Mundo",
+				description: "Descripción del artículo",
+				date: new Date("2026-03-29"),
+			},
+		]);
+		mocks.getBlogPostUrl.mockReset().mockReturnValue("/es/hola-mundo/");
+		mocks.rss.mockReset().mockReturnValue(
 			new Response("rss", {
 				headers: { "content-type": "application/rss+xml; charset=utf-8" },
 			}),
 		);
 	});
 
-	it("builds the default-locale RSS feed at /rss.xml", async () => {
-		getCollectionMock.mockResolvedValue([
-			{
-				id: "en/2026/03/29/hello-world",
-				data: {
-					title: "Hello World",
-					description: "Post description",
-					date: new Date("2026-03-29"),
-					draft: false,
-				},
-			},
-		]);
-
+	it("redirects the legacy root feed to the Spanish feed", async () => {
+		const redirect = vi.fn(
+			(path: string, status: number) =>
+				new Response(null, { status, headers: { location: path } }),
+		);
 		const { GET } = await import("../../../src/pages/rss.xml.js");
+		const response = await GET({ redirect });
+
+		expect(redirect).toHaveBeenCalledWith("/es/rss.xml", 301);
+		expect(response.status).toBe(301);
+		expect(response.headers.get("location")).toBe("/es/rss.xml");
+	});
+
+	it("ships a permanent Cloudflare redirect for the root feed", async () => {
+		const redirects = await readFile(
+			new URL("../../../public/_redirects", import.meta.url),
+			"utf8",
+		);
+
+		expect(redirects.trim()).toBe("/rss.xml /es/rss.xml 301");
+	});
+
+	it("generates an RSS feed with Spanish articles only", async () => {
+		const { GET, getStaticPaths } = await import(
+			"../../../src/pages/[lang]/rss.xml.js"
+		);
+		expect(getStaticPaths()).toEqual([{ params: { lang: "es" } }]);
+
 		const response = await GET({
+			params: { lang: "es" },
 			site: new URL("https://blog.yunielacosta.com"),
 		});
 
-		expect(getCollectionMock).toHaveBeenCalledWith(
-			"articles",
-			expect.any(Function),
+		expect(mocks.getArticles).toHaveBeenCalledWith({ lang: "es" });
+		expect(mocks.getBlogPostUrl).toHaveBeenCalledWith(
+			expect.objectContaining({ id: "es/2026/03/29/hola-mundo" }),
+			"es",
 		);
-		const articleCall = getCollectionMock.mock.calls.find(
-			([collection]) => collection === "articles",
-		);
-		const predicate = articleCall?.[1] as
-			| ((entry: { id: string; data: { draft?: boolean } }) => boolean)
-			| undefined;
-		expect(predicate).toBeTypeOf("function");
-		expect(
-			predicate?.({
-				id: "en/2026/03/29/published-post",
-				data: { draft: false },
-			}),
-		).toBe(true);
-		expect(
-			predicate?.({
-				id: "en/2026/03/29/draft-post",
-				data: { draft: true },
-			}),
-		).toBe(false);
-		expect(
-			predicate?.({
-				id: "es/2026/03/29/published-post",
-				data: { draft: false },
-			}),
-		).toBe(false);
-		expect(rssMock).toHaveBeenCalledWith(
+		expect(mocks.rss).toHaveBeenCalledWith(
 			expect.objectContaining({
-				title: "Blog title",
-				description: "Blog description",
+				title: "Título blog",
+				description: "Descripción blog",
+				customData: "<language>es</language>",
 				stylesheet: "/rss/styles.xsl",
 				items: [
 					expect.objectContaining({
-						link: "/2026/03/29/hello-world/",
-						title: "Hello World",
+						link: "/es/hola-mundo/",
+						title: "Hola Mundo",
 					}),
 				],
 			}),
 		);
 		expect(await response.text()).toContain("rss");
-		expect(response.headers.get("content-type")).toContain(
-			"application/rss+xml",
-		);
 	});
 });

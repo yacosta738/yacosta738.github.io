@@ -1,10 +1,11 @@
 import rss from "@astrojs/rss";
+import { getArticles } from "@blog/core/article";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/configs/site.consts";
-import { getArticles } from "@/core/article";
 import { localeParams } from "@/i18n";
 import { getBlogPostUrl } from "@/lib/blog-post.utils";
 
-export const getStaticPaths = () => localeParams;
+export const getStaticPaths = () =>
+	localeParams.filter(({ params }) => params.lang === "es");
 
 export async function GET(context) {
 	const locale = context.params.lang;
