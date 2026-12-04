@@ -1,14 +1,17 @@
 ---
+import { DOMAIN } from "astro:env/client";
 import SocialLinks from "@/components/molecules/SocialLinks.astro";
 import { SITE_TITLE } from "@/configs/site.consts";
 import { getSocialIcon } from "@/configs/social.consts";
-import { filterMenuItems, navLinks } from "@/core/menu";
+import { filterMenuItems, navLinks, navMenus } from "@/core/menu";
+import { resolveNavigationMenuHref } from "@/core/menu/menu.service";
 import { getMainResumeWithData } from "@/core/resume/resume/resume.service";
-import { type Lang, useTranslatedPath, useTranslations } from "@/i18n";
+import { useTranslatedPath, useTranslations } from "@/i18n";
+import { resolveLocaleFromUrl } from "@/i18n/utils/resolveLocaleFromUrl";
 import { buildBlogUrl } from "@/utils/blog-url";
 import Logo from "../atoms/Logo.astro";
 
-const currentLocale = Astro.currentLocale as Lang;
+const currentLocale = resolveLocaleFromUrl(Astro.url, Astro.params.lang);
 const t = useTranslations(currentLocale);
 const translatePath = useTranslatedPath(currentLocale);
 const siteOrigin = Astro.site?.origin;
@@ -34,6 +37,19 @@ socials.push({
 });
 
 const filteredNavLinks = filterMenuItems(navLinks);
+const contactMenu = navMenus.find(({ id }) => id === "contact");
+
+function getFooterHref(href: string): string {
+	if (href === "/rss.xml") return buildBlogUrl(translatePath(href), siteOrigin);
+	if (contactMenu?.link === href) {
+		return resolveNavigationMenuHref(
+			contactMenu,
+			translatePath,
+			DOMAIN || "https://yunielacosta.com",
+		);
+	}
+	return translatePath(href);
+}
 
 const totalLinks = filteredNavLinks.length;
 const optimalColumns = totalLinks <= 4 ? 1 : 2;
@@ -65,11 +81,7 @@ const columnsClass = optimalColumns === 1 ? "md:grid-cols-1" : "md:grid-cols-2";
 						{filteredNavLinks.map((link) => (
 							<li>
 								<a
-									href={
-										link.href === "/rss.xml"
-											? buildBlogUrl(translatePath(link.href), siteOrigin)
-											: translatePath(link.href)
-									}
+									href={getFooterHref(link.href)}
 									class="inline-flex items-center min-h-6 px-2 py-1 rounded-sm font-inter text-sm text-footer-link-light dark:text-footer-link-dark hover:text-footer-link-hover-light dark:hover:text-footer-link-hover-dark transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
 									aria-label={
 										link.ariaLabelKey ? t(link.ariaLabelKey) : undefined
