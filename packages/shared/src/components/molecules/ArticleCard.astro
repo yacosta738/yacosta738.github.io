@@ -11,6 +11,8 @@ interface Props extends HTMLAttributes<"article"> {
 	image?: ImageMetadata | string;
 	loading?: "lazy" | "eager";
 	fetchpriority?: HTMLAttributes<"img">["fetchpriority"];
+	/** @deprecated Card text is always visible. */
+	disableHoverAnimation?: boolean;
 }
 const {
 	image,
@@ -19,6 +21,7 @@ const {
 	url,
 	loading = "lazy",
 	fetchpriority,
+	disableHoverAnimation: _disableHoverAnimation,
 	...attrs
 } = Astro.props;
 const currentLocale = Astro.currentLocale as Lang;
