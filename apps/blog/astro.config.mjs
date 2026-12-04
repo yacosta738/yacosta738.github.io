@@ -27,6 +27,11 @@ import {
 export default defineConfig({
 	site: resolveSiteUrl(),
 	output: "static",
+	redirects: {
+		"/": { status: 301, destination: "/es/" },
+		"/en": { status: 301, destination: "/es/" },
+		"/en/blog": { status: 301, destination: "/es/" },
+	},
 
 	// Disable dev toolbar during E2E tests to prevent UI interference
 	devToolbar: {
@@ -80,15 +85,6 @@ export default defineConfig({
 		pagefind(),
 		sitemap({
 			filter: filterBlogSitemapPage,
-			i18n: {
-				defaultLocale: DEFAULT_LOCALE_SETTING,
-				locales: Object.fromEntries(
-					Object.entries(LOCALES_SETTING).map(([key, value]) => [
-						key,
-						value.lang ?? key,
-					]),
-				),
-			},
 			serialize: serializeBlogSitemapItem,
 		}),
 		(await import("astro-compress")).default({
@@ -142,6 +138,8 @@ export default defineConfig({
 	],
 
 	vite: {
+		// Blog-only presentation; keep the shared locale routing for old URLs.
+		define: { "import.meta.env.BLOG_SPANISH_EDITION": "true" },
 		plugins: [
 			tailwindcss(),
 			{

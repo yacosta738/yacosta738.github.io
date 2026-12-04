@@ -17,7 +17,10 @@ export const BLOG_SITEMAP_EXCLUDED_PATHS = [
 
 export function filterBlogSitemapPage(page: string): boolean {
 	const pathname = new URL(page).pathname;
-	return !BLOG_SITEMAP_EXCLUDED_PATHS.some((path) => pathname.includes(path));
+	return (
+		pathname !== "/" &&
+		!BLOG_SITEMAP_EXCLUDED_PATHS.some((path) => pathname.includes(path))
+	);
 }
 
 export function serializeBlogSitemapItem(item: SitemapItem): SitemapItem {

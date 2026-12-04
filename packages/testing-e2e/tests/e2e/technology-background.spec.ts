@@ -21,6 +21,13 @@ async function recordInitialIconCount(page: Page) {
 	});
 }
 
+async function openHomepage(page: Page, scenario: string) {
+	await page.goto(`/?technology-${scenario}-test=${Date.now()}`);
+	// Static hosts can navigate from the legacy blog entry to /es/ with a
+	// meta refresh. Wait for the app document rather than the redirect page.
+	await page.locator("main").waitFor({ state: "attached" });
+}
+
 async function getVisibleIconCount(page: Page) {
 	return page.locator("#icons .tech-icon").count();
 }
@@ -30,7 +37,7 @@ test("renders no decorative SVGs in initial DOM and uses a bounded desktop pool"
 }) => {
 	await recordInitialIconCount(page);
 	await page.setViewportSize({ width: 1920, height: 1080 });
-	await page.goto(`/?technology-pool-test=${Date.now()}`);
+	await openHomepage(page, "pool");
 
 	expect(
 		await page.evaluate(
@@ -49,7 +56,7 @@ test("does not create decorative SVGs below the desktop breakpoint", async ({
 }) => {
 	await recordInitialIconCount(page);
 	await page.setViewportSize({ width: 393, height: 852 });
-	await page.goto(`/?technology-mobile-test=${Date.now()}`);
+	await openHomepage(page, "mobile");
 
 	expect(
 		await page.evaluate(
@@ -65,7 +72,7 @@ test("does not create the icon pool when reduced motion is requested", async ({
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await recordInitialIconCount(page);
 	await page.setViewportSize({ width: 1920, height: 1080 });
-	await page.goto(`/?technology-motion-test=${Date.now()}`);
+	await openHomepage(page, "motion");
 
 	expect(
 		await page.evaluate(
@@ -91,7 +98,7 @@ test("does not create the icon pool when Save-Data is enabled", async ({
 	});
 	await recordInitialIconCount(page);
 	await page.setViewportSize({ width: 1920, height: 1080 });
-	await page.goto(`/?technology-save-data-test=${Date.now()}`);
+	await openHomepage(page, "save-data");
 
 	expect(
 		await page.evaluate(
@@ -130,7 +137,7 @@ test("pauses and resumes the animation interval across visibility and navigation
 		}) as typeof window.clearInterval;
 	});
 	await page.setViewportSize({ width: 1920, height: 1080 });
-	await page.goto(`/?technology-lifecycle-test=${Date.now()}`);
+	await openHomepage(page, "lifecycle");
 	await expect
 		.poll(() =>
 			page.evaluate(

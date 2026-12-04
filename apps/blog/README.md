@@ -8,7 +8,7 @@ development, productivity, and technology.
 - **Astro 5**: Optimized for content-heavy sites.
 - **MDX Support**: Write articles using Markdown and components.
 - **Search**: Integrated search functionality.
-- **RSS Feed**: Automatically generated RSS feeds for multiple languages.
+- **RSS Feed**: Spanish feed at `/es/rss.xml`. The original English feed remains at `/rss.xml`.
 - **SEO Optimized**: Meta tags, sitemaps, and open graph images.
 
 ## 🧞 Commands
@@ -23,6 +23,16 @@ All commands are run from the root of the monorepo or from this directory:
 | `pnpm check`     | Run type checks and linting          |
 | `pnpm test:unit` | Run unit tests with Vitest           |
 | `pnpm test:e2e`  | Run end-to-end tests with Playwright |
+
+## Editorial language
+
+Publish new posts in Spanish only. In Notion, choose the Spanish locale for the article.
+For Markdown, add the post under `packages/shared/src/data/articles/es/`.
+An English translation is not required.
+
+The blog opens at `/es/`. Previously published English articles remain at their original
+URLs and are listed at `/es/archivo-en/`. This policy does not apply to the bilingual
+portfolio or to The Backend Mindset on LinkedIn.
 
 ## 📚 Notion Content
 

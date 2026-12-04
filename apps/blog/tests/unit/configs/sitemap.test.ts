@@ -6,6 +6,10 @@ import { describe, expect, it, vi } from "vitest";
 
 describe("blog sitemap helpers", () => {
 	it("filters excluded pages from the sitemap", () => {
+		expect(filterBlogSitemapPage("https://blog.yunielacosta.com/")).toBe(false);
+		expect(filterBlogSitemapPage("https://blog.yunielacosta.com/es/")).toBe(
+			true,
+		);
 		expect(
 			filterBlogSitemapPage("https://blog.yunielacosta.com/2026/03/29/post/"),
 		).toBe(true);

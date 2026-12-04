@@ -1,57 +1,59 @@
 import { expect, test } from "@playwright/test";
 
-function escapeRegExp(str: string): string {
-	return str.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
-}
+const englishPost = "/2022/10/22/caching-results-with-spring-boot/";
+const spanishPost = `/es${englishPost}`;
 
-test.describe("Default locale legacy redirects - blog", () => {
-	test.beforeEach(({ baseURL }, testInfo) => {
-		const blogHostPattern = /^blog(?:-[^.]+)?\.localhost$/;
-		const isBlogBaseUrl = (url: string | undefined) => {
-			if (!url) {
-				return false;
-			}
-			try {
-				return blogHostPattern.test(new URL(url).hostname);
-			} catch {
-				return blogHostPattern.test(url);
-			}
-		};
+test.describe("Spanish blog and English archive", () => {
+	test.use({ locale: "en-US" });
 
-		testInfo.skip(
-			!isBlogBaseUrl(baseURL),
-			"Blog app only (baseURL blog*.localhost)",
+	for (const entry of ["/", "/blog/", "/en/", "/en/blog/"]) {
+		test(`opens the Spanish edition from ${entry}`, async ({ page }) => {
+			await page.goto(entry);
+			await expect(page).toHaveURL(/\/es\/$/);
+			await expect(page.locator("html")).toHaveAttribute("lang", "es");
+			await expect(
+				page.getByRole("link", { name: "Archivo en inglés" }),
+			).toHaveAttribute("href", "/es/archivo-en/");
+			await expect(page.locator("locale-select")).toHaveCount(0);
+			await expect(page.locator("#js-languageSuggest")).toHaveCount(0);
+			await expect(
+				page.locator('head link[type="application/rss+xml"]'),
+			).toHaveAttribute("href", "/es/rss.xml");
+		});
+	}
+
+	test("keeps English articles at their original URLs", async ({ page }) => {
+		await page.goto("/es/");
+		await page.getByRole("link", { name: "Archivo en inglés" }).click();
+		await expect(page).toHaveURL(/\/es\/archivo-en\/$/);
+		await expect(
+			page.getByRole("heading", { name: "Archivo en inglés", level: 1 }),
+		).toBeVisible();
+
+		const archivedPost = page.locator(
+			`main ul[lang="en"] a[href="${englishPost}"]`,
 		);
+		await expect(archivedPost).toBeVisible();
+		await archivedPost.click();
+		await expect(page).toHaveURL((url) => url.pathname === englishPost);
+		await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+
+		await page.goto(spanishPost);
+		await expect(page.locator("html")).toHaveAttribute("lang", "es");
+		await expect(page).toHaveURL((url) => url.pathname === spanishPost);
 	});
 
-	test("redirects /en/ to /", async ({ page }) => {
-		await page.goto("/en/", { waitUntil: "domcontentloaded" });
-		await expect(page).toHaveURL(/\/?$/);
-	});
+	test("keeps both feeds and advertises the Spanish one", async ({
+		request,
+	}) => {
+		const spanishFeed = await request.get("/es/rss.xml");
+		expect(spanishFeed.ok()).toBe(true);
+		const spanishXml = await spanishFeed.text();
+		expect(spanishXml).toContain("<language>es</language>");
+		expect(spanishXml).toContain(spanishPost);
 
-	test("redirects root to /", async ({ page }) => {
-		await page.goto("/", { waitUntil: "domcontentloaded" });
-		await expect(page).toHaveURL(/\/?$/);
-	});
-
-	test("redirects /en/blog to /", async ({ page }) => {
-		await page.goto("/en/blog", { waitUntil: "domcontentloaded" });
-		await expect(page).toHaveURL(/\/?$/);
-	});
-
-	test("redirects legacy /en/blog/* to unprefixed paths", async ({ page }) => {
-		const cases = [
-			{
-				from: "/en/blog/category/software-development",
-				to: "/category/software-development",
-			},
-			{ from: "/en/blog/tag/security", to: "/tag/security" },
-		];
-
-		for (const { from, to } of cases) {
-			await page.goto(from, { waitUntil: "domcontentloaded" });
-			const expected = new RegExp(`${escapeRegExp(to)}\\/?$`);
-			await expect(page).toHaveURL(expected);
-		}
+		const legacyFeed = await request.get("/rss.xml");
+		expect(legacyFeed.ok()).toBe(true);
+		expect(await legacyFeed.text()).toContain(englishPost);
 	});
 });

@@ -1,6 +1,7 @@
 import { scriptHashes } from "./_csp-hashes.generated.js";
 
 interface PagesFunctionContext {
+	request: Request;
 	next: () => Promise<Response>;
 }
 
@@ -27,6 +28,17 @@ const CSP_HEADER_VALUE = CSP_DIRECTIVES.join("; ");
 export async function onRequest(
 	context: PagesFunctionContext,
 ): Promise<Response> {
+	const url = new URL(context.request.url);
+	if (
+		(context.request.method === "GET" || context.request.method === "HEAD") &&
+		["/", "/blog", "/blog/", "/en", "/en/", "/en/blog", "/en/blog/"].includes(
+			url.pathname,
+		)
+	) {
+		url.pathname = "/es/";
+		return Response.redirect(url, 301);
+	}
+
 	const response = await context.next();
 	response.headers.set("Content-Security-Policy", CSP_HEADER_VALUE);
 	return response;

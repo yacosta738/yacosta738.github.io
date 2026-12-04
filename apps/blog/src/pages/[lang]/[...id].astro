@@ -9,7 +9,7 @@ import PostHeader from "@/components/organisms/PostHeader.astro";
 import { getArticles } from "@/core/article";
 import type Article from "@/core/article/article.model";
 import { type Lang, ROUTE_LOCALES, useTranslations } from "@/i18n";
-import NotTranslateCaution from "@/i18n/components/NotTranslateCaution.astro";
+import { getBlogPostUrl } from "@/lib/blog-post.utils";
 
 const currentLocale = Astro.currentLocale as Lang;
 const t = useTranslations(currentLocale);
@@ -25,6 +25,13 @@ export async function getStaticPaths() {
 }
 
 const { post, usedLangs } = Astro.props;
+if (!usedLangs.includes(currentLocale)) {
+	// Preserve legacy fallback links without showing English as Spanish.
+	return Astro.redirect(
+		getBlogPostUrl(post, post.id.split("/")[0] as Lang),
+		301,
+	);
+}
 
 if (!post.entry) {
 	throw new Error(`No entry found for post: ${post.id}`);
@@ -45,7 +52,6 @@ const postSlug = slugParts.join("/");
 	slug={postSlug}
 >
 	<div class="container mx-auto px-4 blog-shell">
-		<NotTranslateCaution usedLangs={usedLangs} />
 		<PostHeader post={post} readingTime={remarkPluginFrontmatter.minutesRead} />
 		<div class="mx-auto prose lg:prose-xl dark:prose-invert blog-prose">
 			{post.cover &&

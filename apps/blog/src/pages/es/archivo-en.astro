@@ -1,0 +1,34 @@
+---
+import Footer from "@blog/components/organisms/Footer.astro";
+import Layout from "@blog/layouts/Layout.astro";
+import { getArticles } from "@/core/article";
+import { getBlogPostUrl } from "@/lib/blog-post.utils";
+
+const title = "Archivo en inglés";
+const description =
+	"Las publicaciones anteriores en inglés siguen disponibles en sus enlaces originales. Los nuevos artículos del blog se publican en español.";
+const posts = await getArticles({ lang: "en" });
+---
+
+<Layout {title} {description}>
+	<div class="container mx-auto px-4 blog-shell">
+		<section class="mx-auto max-w-3xl space-y-6 py-10">
+			<a href="/es/" class="underline underline-offset-4">Volver al blog</a>
+			<h1 class="text-4xl font-bold">{title}</h1>
+			<p class="text-foreground-muted">{description}</p>
+			<ul lang="en" class="divide-y divide-border">
+				{posts.map((post) => (
+					<li class="py-3">
+						<a
+							href={getBlogPostUrl(post, "en")}
+							class="underline underline-offset-4"
+						>
+							{post.title}
+						</a>
+					</li>
+				))}
+			</ul>
+		</section>
+	</div>
+	<Footer />
+</Layout>

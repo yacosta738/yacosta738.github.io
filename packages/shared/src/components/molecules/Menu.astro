@@ -31,6 +31,7 @@ const translatePath = useTranslatedPath(currentLocale);
 const siteOrigin = Astro.site?.origin || DOMAIN;
 const blogBaseUrl = siteOrigin ? getBlogBaseUrl(siteOrigin) : "";
 const blogHref = (path: string) => buildBlogUrl(path, siteOrigin || DOMAIN);
+const isSpanishBlog = import.meta.env.BLOG_SPANISH_EDITION === true;
 ---
 
 <nav
@@ -63,14 +64,14 @@ const blogHref = (path: string) => buildBlogUrl(path, siteOrigin || DOMAIN);
 	</ul>
 
 	<div class="flex items-center lg:gap-2 safari-actions-container">
-		<LocaleSelect
-			class="px-3 py-1 text-sm text-foreground-muted hover:text-brand-accent transition-all duration-200 font-display"
-		/>
+		{!isSpanishBlog && (
+			<LocaleSelect class="px-3 py-1 text-sm text-foreground-muted hover:text-brand-accent transition-all duration-200 font-display" />
+		)}
 		<a
 			class="rounded bg-transparent p-2 text-sm text-foreground-muted hover:text-brand-accent hover:bg-brand-accent/10 transition-all duration-200 border border-transparent hover:border-brand-accent"
 			aria-label={t("rssFeed")}
 			target="_blank"
-			href={blogHref(translatePath("/rss.xml"))}
+			href={blogHref(isSpanishBlog ? "/es/rss.xml" : translatePath("/rss.xml"))}
 		>
 			<Icon name="lucide:rss" class="h-5 w-5" aria-hidden="true" />
 			<span class="sr-only">{t("rssFeed")}</span>

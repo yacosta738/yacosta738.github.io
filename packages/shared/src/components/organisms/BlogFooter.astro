@@ -15,6 +15,11 @@ const currentLocale = resolveLocaleFromUrl(Astro.url, Astro.params.lang);
 const t = useTranslations(currentLocale);
 const translatePath = useTranslatedPath(currentLocale);
 const siteOrigin = Astro.site?.origin;
+const isSpanishBlog = import.meta.env.BLOG_SPANISH_EDITION === true;
+const rssHref = buildBlogUrl(
+	isSpanishBlog ? "/es/rss.xml" : translatePath("/rss.xml"),
+	siteOrigin,
+);
 const localizedSiteTitle =
 	typeof SITE_TITLE === "string"
 		? SITE_TITLE
@@ -32,7 +37,7 @@ const socials = profiles
 	.filter((profile) => Boolean(profile.icon));
 socials.push({
 	name: "RSS",
-	url: buildBlogUrl(translatePath("/rss.xml"), siteOrigin),
+	url: rssHref,
 	icon: "lucide:rss",
 });
 
@@ -40,7 +45,7 @@ const filteredNavLinks = filterMenuItems(navLinks);
 const contactMenu = navMenus.find(({ id }) => id === "contact");
 
 function getFooterHref(href: string): string {
-	if (href === "/rss.xml") return buildBlogUrl(translatePath(href), siteOrigin);
+	if (href === "/rss.xml") return rssHref;
 	if (contactMenu?.link === href) {
 		return resolveNavigationMenuHref(
 			contactMenu,
@@ -51,7 +56,7 @@ function getFooterHref(href: string): string {
 	return translatePath(href);
 }
 
-const totalLinks = filteredNavLinks.length;
+const totalLinks = filteredNavLinks.length + Number(isSpanishBlog);
 const optimalColumns = totalLinks <= 4 ? 1 : 2;
 const columnsClass = optimalColumns === 1 ? "md:grid-cols-1" : "md:grid-cols-2";
 ---
@@ -92,6 +97,16 @@ const columnsClass = optimalColumns === 1 ? "md:grid-cols-1" : "md:grid-cols-2";
 								</a>
 							</li>
 						))}
+						{isSpanishBlog && (
+							<li>
+								<a
+									href="/es/archivo-en/"
+									class="inline-flex items-center min-h-6 px-2 py-1 rounded-sm font-inter text-sm text-footer-link-light dark:text-footer-link-dark hover:text-footer-link-hover-light dark:hover:text-footer-link-hover-dark transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+								>
+									{t({ en: "English archive", es: "Archivo en inglés" })}
+								</a>
+							</li>
+						)}
 					</ul>
 				</nav>
 			</div>
