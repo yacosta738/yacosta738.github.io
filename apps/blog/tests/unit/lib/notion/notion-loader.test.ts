@@ -108,6 +108,57 @@ describe("createCachedNotionLoader", () => {
 		await rm(tempDir, { recursive: true, force: true });
 	});
 
+	it("transforms rendered HTML when replaying cached entries", async () => {
+		const tempDir = await mkdtemp(path.join(os.tmpdir(), "notion-cache-"));
+		const cacheUrl = new URL(
+			"transformed-cache.json",
+			pathToFileURL(`${tempDir}/`),
+		);
+		const cachedHtml = '<p><a href="/es/guide/">Guide</a></p>';
+		await writeFile(
+			cacheUrl,
+			JSON.stringify({
+				version: 1,
+				lastSync: new Date().toISOString(),
+				entries: [
+					{
+						id: "2026/03/11/cached-guide",
+						data: {
+							title: "Cached guide",
+							description: "Cached description",
+							date: "2026-03-11T00:00:00.000Z",
+							author: "yuniel-acosta-perez",
+							tags: [],
+							category: "software-development",
+						},
+						rendered: { html: cachedHtml },
+					},
+				],
+			}),
+			"utf-8",
+		);
+
+		const loader = createCachedNotionLoader({
+			auth: "",
+			database_id: "",
+			cacheUrl,
+			transformCachedHtml: (html: string) =>
+				html.replace('href="/es/guide/"', 'href="/guide/"'),
+		});
+		const store = createStore();
+		const logger = createLogger();
+		const context = createContext(store, logger);
+
+		await loader.load(context);
+
+		const entry = store.get("2026/03/11/cached-guide") as
+			| { rendered?: { html?: string } }
+			| undefined;
+		expect(entry?.rendered?.html).toBe('<p><a href="/guide/">Guide</a></p>');
+
+		await rm(tempDir, { recursive: true, force: true });
+	});
+
 	it("continues without entries when no cache exists", async () => {
 		const tempDir = await mkdtemp(path.join(os.tmpdir(), "notion-cache-"));
 		const cacheUrl = new URL(

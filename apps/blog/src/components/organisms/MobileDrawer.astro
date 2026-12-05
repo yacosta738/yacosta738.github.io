@@ -1,9 +1,8 @@
 ---
+import { useTranslatedPath, useTranslations } from "@blog/i18n";
 import ResumeButton from "@/components/atoms/ResumeButton.astro";
 import ThemeToggle from "@/components/atoms/ThemeToggle.astro";
 import { navMenus } from "@/core/menu";
-import { useTranslatedPath, useTranslations } from "@/i18n";
-import LocaleSelect from "@/i18n/components/LocaleSelect.astro";
 import { cn } from "@/lib/utils";
 import SearchButton from "../atoms/SearchButton.astro";
 
@@ -21,7 +20,7 @@ const {
 	showSearch = false,
 } = Astro.props;
 
-import { resolveLocaleFromUrl } from "@/i18n/utils/resolveLocaleFromUrl";
+import { resolveLocaleFromUrl } from "@blog/i18n/utils/resolveLocaleFromUrl";
 
 const currentLocale = resolveLocaleFromUrl(Astro.url, Astro.params.lang);
 const t = useTranslations(currentLocale);
@@ -83,17 +82,8 @@ const translatePath = useTranslatedPath(currentLocale);
 			/>
 		</div>
 
-		<!-- Language & Theme -->
+		<!-- Theme -->
 		<div class="mt-6 pt-4 border-t border-border space-y-4">
-			<!-- Language Selector -->
-			<div class="space-y-2">
-				<div class="block text-sm font-medium text-foreground-muted">
-					{t("nav.language") || "Language"}
-				</div>
-				<LocaleSelect class="w-full" variant="text" />
-			</div>
-
-			<!-- Theme Toggle -->
 			<div class="space-y-2">
 				<div class="block text-sm font-medium text-foreground-muted">
 					{t("nav.theme") || "Theme"}

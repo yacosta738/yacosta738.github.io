@@ -4,8 +4,13 @@ import path from "node:path";
 import { getViteConfig } from "astro/config";
 
 export default getViteConfig({
+	define: { "import.meta.env.BLOG_SPANISH_EDITION": "true" },
 	resolve: {
 		alias: [
+			{
+				find: /^\.\/_csp-hashes\.generated\.js$/,
+				replacement: path.resolve("./tests/mocks/csp-hashes.generated.ts"),
+			},
 			{
 				find: "@blog/",
 				replacement: `${path.resolve("./src")}/`,

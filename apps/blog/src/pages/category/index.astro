@@ -1,16 +1,16 @@
 ---
 import Footer from "@blog/components/organisms/Footer.astro";
-import Layout from "@blog/layouts/Layout.astro";
-import Badge from "@/components/atoms/Badge.astro";
-import PageHeadline from "@/components/atoms/PageHeadline.astro";
-import { getArticles } from "@/core/article";
-import { getCategories } from "@/core/category";
+import { getArticles } from "@blog/core/article";
 import {
 	DEFAULT_LOCALE,
 	type Lang,
 	useTranslatedPath,
 	useTranslations,
-} from "@/i18n";
+} from "@blog/i18n";
+import Layout from "@blog/layouts/Layout.astro";
+import Badge from "@/components/atoms/Badge.astro";
+import PageHeadline from "@/components/atoms/PageHeadline.astro";
+import { getCategories } from "@/core/category";
 
 const lang: Lang = DEFAULT_LOCALE;
 const t = useTranslations(lang);

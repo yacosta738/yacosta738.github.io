@@ -1,45 +1,39 @@
 ---
 import { render } from "astro:content";
+import { getArticles } from "@blog/core/article";
+import { DEFAULT_LOCALE, useTranslations } from "@blog/i18n";
 import Layout from "@blog/layouts/Article.astro";
 import OptimizedPicture from "@/components/atoms/OptimizedPicture.astro";
 import CtaNewsletterSubscription from "@/components/organisms/CtaNewsletterSubscription.astro";
 import PostFooter from "@/components/organisms/PostFooter.astro";
 import PostHeader from "@/components/organisms/PostHeader.astro";
-import { getArticles } from "@/core/article";
 import type Article from "@/core/article/article.model";
-import { DEFAULT_LOCALE, type Lang, useTranslations } from "@/i18n";
-
-const currentLocale: Lang = DEFAULT_LOCALE;
-const t = useTranslations(currentLocale);
 
 interface Props {
 	post: Article;
 }
 
 export async function getStaticPaths() {
-	const posts = await getArticles();
-	const langPrefix = `${DEFAULT_LOCALE}/`;
+	const posts = await getArticles({ lang: DEFAULT_LOCALE });
 
 	return posts
-		.filter((post) => post.id.startsWith(langPrefix))
+		.filter((post) => post.id.startsWith(`${DEFAULT_LOCALE}/`))
 		.map((post) => {
 			const [, ...id] = post.id.split("/");
-			const idPath = id.join("/");
-			return { params: { id: idPath }, props: { post } };
+			return { params: { id: id.join("/") }, props: { post } };
 		});
 }
 
-const { post } = Astro.props;
+const { post } = Astro.props as Props;
+const currentLocale = DEFAULT_LOCALE;
+const t = useTranslations(currentLocale);
 
 if (!post.entry) {
 	throw new Error(`No entry found for post: ${post.id}`);
 }
 
 const { Content, remarkPluginFrontmatter } = await render(post.entry);
-
-// Extract slug from post id (remove lang prefix)
-const [, ...slugParts] = post.id.split("/");
-const postSlug = slugParts.join("/");
+const postSlug = post.id.split("/").slice(1).join("/");
 ---
 
 <Layout

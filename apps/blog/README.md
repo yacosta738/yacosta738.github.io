@@ -8,7 +8,7 @@ development, productivity, and technology.
 - **Astro 5**: Optimized for content-heavy sites.
 - **MDX Support**: Write articles using Markdown and components.
 - **Search**: Integrated search functionality.
-- **RSS Feed**: Automatically generated RSS feeds for multiple languages.
+- **RSS**: feed en español disponible directamente en `/rss.xml`.
 - **SEO Optimized**: Meta tags, sitemaps, and open graph images.
 
 ## 🧞 Commands
@@ -24,15 +24,30 @@ All commands are run from the root of the monorepo or from this directory:
 | `pnpm test:unit` | Run unit tests with Vitest           |
 | `pnpm test:e2e`  | Run end-to-end tests with Playwright |
 
+## Idioma editorial
+
+El blog publica contenido exclusivamente en español y usa rutas raíz, sin prefijos `/es/` ni `/en/`.
+En Notion, selecciona el locale español para cada artículo. Para Markdown, agrega la publicación en
+`packages/shared/src/data/articles/es/`; no hace falta una traducción al inglés. Las solicitudes a
+rutas antiguas con `/es/` o `/en/` devuelven 404 y no redirigen. Si una URL histórica coincide con
+una publicación española, la ruta raíz sirve esa versión en español; el contenido disponible solo
+en inglés no se publica. Los aliases `/blog/...` de artículos españoles redirigen a sus rutas
+canónicas sin prefijo.
+
+El sitemap, los canonical y los enlaces internos usan rutas sin prefijo; el blog no publica enlaces
+`hreflang` alternativos porque tiene un solo idioma. Las fuentes compartidas de artículos siguen
+disponibles para el portfolio bilingüe. Esta política no se aplica al portfolio ni a The Backend
+Mindset en LinkedIn.
+
 ## 📚 Notion Content
 
 - Configure `NOTION_TOKEN` and `NOTION_DATABASE_ID` (server-side only) to load Notion articles.
 - Optionally set `NOTION_PLATFORM_ID` to override the default platform filter (defaults to the YAP
   page id).
 - Optional defaults if your Notion DB does not include author/category/tags yet:
-  - `NOTION_DEFAULT_AUTHOR_ID` (default: `en/yuniel-acosta-perez`)
-  - `NOTION_DEFAULT_CATEGORY_ID` (default: `en/software-development`)
-  - `NOTION_DEFAULT_TAG_IDS` (default: `en/tech`, comma-separated)
+  - `NOTION_DEFAULT_AUTHOR_ID` (default: `es/yuniel-acosta-perez`)
+  - `NOTION_DEFAULT_CATEGORY_ID` (default: `es/software-development`)
+  - `NOTION_DEFAULT_TAG_IDS` (default: `es/tech`, comma-separated)
 
 ## Notion author sync
 

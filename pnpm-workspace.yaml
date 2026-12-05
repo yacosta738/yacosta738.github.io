@@ -10,31 +10,31 @@ catalog:
   "@astrojs/mdx": ^8.1.6
   "@astrojs/markdown-remark": ^7.3.10
   "@astrojs/partytown": ^2.1.9
-  "@astrojs/rss": ^4.0.19
-  "@astrojs/sitemap": ^3.7.6
+  "@astrojs/rss": ^4.0.20
+  "@astrojs/sitemap": ^3.7.7
 
   # Testing
   "@axe-core/playwright": 4.13.0
   "@biomejs/biome": 2.5.15
 
   # API and Cloudflare
-  "@cloudflare/workers-types": ^5.20261003.1
+  "@cloudflare/workers-types": ^5.20261203.1
   "@faker-js/faker": ^10.6.0
   "@hono/swagger-ui": 0.6.2
   "@hono/zod-openapi": 1.6.3
-  "@iconify-json/lucide": ^1.2.138
+  "@iconify-json/lucide": ^1.2.164
   "@iconify-json/mdi": ^1.2.3
-  "@iconify-json/simple-icons": ^1.2.98
-  "@iconify-json/tabler": ^1.2.41
+  "@iconify-json/simple-icons": ^1.2.105
+  "@iconify-json/tabler": ^1.2.49
 
   # Content and data processing
   "@jsdevtools/rehype-toc": ^3.0.2
-  "@notionhq/client": ^5.27.0
+  "@notionhq/client": ^5.34.0
   "@playwright/test": 1.63.0
   "@tailwindcss/typography": ^0.5.20
   "@tailwindcss/vite": ^4.3.5
   "@testing-library/dom": ^10.4.2
-  "@testing-library/preact": ^3.2.4
+  "@testing-library/preact": ^3.2.6
 
   # Type definitions
   "@types/fs-extra": ^11.0.4
@@ -43,16 +43,16 @@ catalog:
   "@types/node": 26.6.11
   "@types/service-worker-mock": ^2.0.4
   "@types/slug": ^5.0.9
-  "@vitest/coverage-v8": ^4.1.11
+  "@vitest/coverage-v8": ^4.1.12
   ajv: 8.20.0
-  astro: ^7.3.5
-  astro-compress: ^2.4.3
+  astro: ^7.4.14
+  astro-compress: ^2.4.4
   astro-icon: ^1.2.0
   astro-pagefind: ^2.0.1
 
   # Security and compatibility overrides
   brace-expansion: ^5.0.12
-  chanfana: ^3.4.0
+  chanfana: ^3.7.0
   clsx: ^2.1.1
   cross-env: ^10.1.0
   crossrm: ^1.0.0
@@ -63,36 +63,36 @@ catalog:
   h3: ^2.0.8
   handlebars: ^4.7.9
   happy-dom: ^21.0.0
-  hono: ^4.13.12
+  hono: ^4.13.23
   jsdom: ^31.0.1
   kleur: ^4.1.5
   lefthook: ^2.1.16
   mdast-util-to-string: ^4.0.0
   minimatch: ^11.0.9
   notion-rehype-k: ^1.1.6
-  npm-run-all2: ^9.0.3
+  npm-run-all2: ^9.1.0
   pagefind: 1.5.2
   picomatch: ^4.0.7
   playwright: 1.63.0
-  preact-render-to-string: ^6.8.0
+  preact-render-to-string: ^6.8.3
   reading-time: ^1.5.0
   rehype-katex: ^7.0.1
   rehype-slug: ^6.0.0
   rehype-stringify: ^10.0.1
-  rimraf: ^6.1.3
+  rimraf: ^6.1.4
   satori: 0.35.0
-  sharp: ^0.35.5
+  sharp: ^0.35.6
   svgo: ^4.1.0
   slug: ^12.0.1
-  tailwind-merge: ^3.7.1
+  tailwind-merge: ^3.7.3
   tailwindcss: ^4.3.5
   typescript: 6.0.3
   unified: ^11.0.5
-  unist-util-visit: ^5.1.0
+  unist-util-visit: ^5.2.0
   unpic: ^4.2.2
   vfile: ^6.0.3
-  vite: ^8.3.8
-  vitest: ^4.1.11
+  vite: ^8.4.1
+  vitest: ^4.1.12
   wrangler: 4.147.0
   yaml: ^2.9.1
   zod: 4.6.7
@@ -149,7 +149,7 @@ overrides:
   satori>fflate: 0.7.5
   svgo: "catalog:"
   vite: "catalog:"
-  sharp: ">=0.35.5"
+  sharp: ">=0.35.6"
   ws: ">=8.23.0"
   yaml: "catalog:"
 allowBuilds:

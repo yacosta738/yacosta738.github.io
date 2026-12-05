@@ -77,9 +77,9 @@ describe("mapNotionArticleEntry", () => {
 		requiredType: "Article",
 		requiredStatus: "Ready",
 		now: new Date("2024-03-01T00:00:00.000Z"),
-		defaultAuthorId: "en/yuniel-acosta-perez",
-		defaultCategoryId: "en/software-development",
-		defaultTags: ["en/tech"],
+		defaultAuthorId: "es/yuniel-acosta-perez",
+		defaultCategoryId: "es/software-development",
+		defaultTags: ["es/tech"],
 	};
 
 	it("falls back to title when description is missing", () => {
@@ -100,7 +100,8 @@ describe("mapNotionArticleEntry", () => {
 		);
 
 		expect(entry?.data.description).toBe("Missing Description");
-		expect(entry?.data.author).toBe("en/yuniel-acosta-perez");
+		expect(entry?.data.author).toBe("es/yuniel-acosta-perez");
+		expect(entry?.id).toBe("es/2024/01/02/missing-description");
 	});
 
 	it("skips entries that are not published", () => {
@@ -172,8 +173,8 @@ describe("mapNotionArticleEntry", () => {
 		);
 
 		expect(entry?.id).toBe("es/2024/01/02/hello-world");
-		expect(entry?.data.tags).toEqual(["en/tech"]);
-		expect(entry?.data.category).toBe("en/software-development");
+		expect(entry?.data.tags).toEqual(["es/tech"]);
+		expect(entry?.data.category).toBe("es/software-development");
 		expect(entry?.data.lastModified).toBe("2024-01-05T00:00:00.000Z");
 	});
 

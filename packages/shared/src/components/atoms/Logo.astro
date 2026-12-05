@@ -1,15 +1,26 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { type Lang, useTranslatedPath, useTranslations } from "@/i18n";
+import {
+	canonicalBlogPath,
+	type Lang,
+	useTranslatedPath,
+	useTranslations,
+} from "@/i18n";
 import { cn } from "@/lib/utils";
 
 interface Props extends HTMLAttributes<"a"> {
 	currentLocale: Lang;
+	spanishOnly?: boolean;
 }
-const { class: className, currentLocale, ...attrs } = Astro.props as Props;
+const {
+	class: className,
+	currentLocale,
+	spanishOnly = false,
+	...attrs
+} = Astro.props as Props;
 const lang = currentLocale;
 const t = useTranslations(lang);
-const translatePath = useTranslatedPath(lang);
+const translatePath = spanishOnly ? canonicalBlogPath : useTranslatedPath(lang);
 ---
 
 <a

@@ -12,7 +12,6 @@
 import { GET } from "@blog/pages/robots.txt";
 import type { APIContext } from "astro";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LOCALE_SETTING, LOCALES_SETTING } from "@/i18n/locales";
 
 /** Build a minimal APIContext with a `site` URL. */
 function makeContext(site: URL | undefined): APIContext {
@@ -42,22 +41,19 @@ describe("GET /robots.txt", () => {
 		expect(body).toContain("Allow: /");
 	});
 
-	it("disallows category and tag pages for the default (en) locale without a lang prefix", async () => {
+	it("disallows category and tag pages at canonical root routes", async () => {
 		const res = await GET(makeContext(new URL("https://example.com/")));
 		const body = await res.text();
-		// Default locale → no lang prefix
 		expect(body).toContain("Disallow: /category/");
 		expect(body).toContain("Disallow: /tag/");
 	});
 
-	it("disallows category and tag pages for each non-default locale with the correct prefix", async () => {
+	it("does not emit locale-prefixed taxonomy rules", async () => {
 		const res = await GET(makeContext(new URL("https://example.com/")));
 		const body = await res.text();
-		for (const lang of Object.keys(LOCALES_SETTING)) {
-			if (lang === DEFAULT_LOCALE_SETTING) continue;
-			const prefix = `/${lang}`;
-			expect(body).toContain(`Disallow: ${prefix}/category/`);
-			expect(body).toContain(`Disallow: ${prefix}/tag/`);
+		for (const locale of ["en", "es"]) {
+			expect(body).not.toContain(`Disallow: /${locale}/category/`);
+			expect(body).not.toContain(`Disallow: /${locale}/tag/`);
 		}
 	});
 

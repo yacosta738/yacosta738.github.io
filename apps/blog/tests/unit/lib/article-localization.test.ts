@@ -16,7 +16,7 @@ const createArticle = (id: string): Article => ({
 });
 
 describe("buildLocalizedArticlePaths", () => {
-	it("keeps fallback routes for default-locale posts on localized pages", () => {
+	it("does not generate localized routes for English-only posts", () => {
 		const paths = buildLocalizedArticlePaths(
 			[
 				createArticle(
@@ -26,25 +26,10 @@ describe("buildLocalizedArticlePaths", () => {
 			["es"],
 		);
 
-		expect(paths).toEqual([
-			{
-				params: {
-					lang: "es",
-					id: "2026/03/11/managing-backpressure-in-modern-backend-systems",
-				},
-				props: {
-					post: expect.objectContaining({
-						id: "en/2026/03/11/managing-backpressure-in-modern-backend-systems",
-					}),
-					usedLangs: ["en"],
-				},
-			},
-		]);
+		expect(paths).toEqual([]);
 	});
 
-	it("falls back to first available lang when DEFAULT_LOCALE is absent", () => {
-		// Posts only in "es" — DEFAULT_LOCALE ("en") is not in the map
-		// This hits getFallbackArticle lines 20-21
+	it("does not create routes for locales without an exact article", () => {
 		const paths = buildLocalizedArticlePaths(
 			[
 				createArticle(
@@ -54,13 +39,19 @@ describe("buildLocalizedArticlePaths", () => {
 			["en", "es"],
 		);
 
-		expect(paths).toHaveLength(2);
-		// Both route locales should use the "es" article as fallback
-		for (const p of paths) {
-			expect(p.props.post.id).toBe(
-				"es/2026/03/11/managing-backpressure-in-modern-backend-systems",
-			);
-		}
+		expect(paths).toHaveLength(1);
+		expect(paths[0]).toMatchObject({
+			params: {
+				lang: "es",
+				id: "2026/03/11/managing-backpressure-in-modern-backend-systems",
+			},
+			props: {
+				post: {
+					id: "es/2026/03/11/managing-backpressure-in-modern-backend-systems",
+				},
+				usedLangs: ["es"],
+			},
+		});
 	});
 
 	it("skips posts whose id has no slash (no lang prefix)", () => {
@@ -97,7 +88,7 @@ describe("buildLocalizedArticlePaths", () => {
 				post: expect.objectContaining({
 					id: "es/2026/03/11/managing-backpressure-in-modern-backend-systems",
 				}),
-				usedLangs: ["en", "es"],
+				usedLangs: ["es"],
 			},
 		});
 	});

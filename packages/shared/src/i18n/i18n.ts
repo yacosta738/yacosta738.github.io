@@ -3,7 +3,7 @@ import {
 	getTagLocalePaths,
 	isTagPage,
 } from "@/core/tag";
-import { buildLocalePath } from "./path";
+import { buildLocalePath, stripLocalePrefix } from "./path";
 import {
 	DEFAULT_LOCALE,
 	type Lang,
@@ -39,9 +39,17 @@ export function useTranslatedPath(lang: Lang) {
 		path: string,
 		targetLang: Lang = fallbackLang,
 	): string {
+		if (import.meta.env.BLOG_SPANISH_EDITION === true) {
+			return canonicalBlogPath(path);
+		}
+
 		const resolvedLang = targetLang || fallbackLang;
 		return buildLocalePath(path, resolvedLang);
 	};
+}
+
+export function canonicalBlogPath(path: string): string {
+	return stripLocalePrefix(path);
 }
 
 /**

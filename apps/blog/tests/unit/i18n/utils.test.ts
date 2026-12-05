@@ -1,26 +1,26 @@
+import { getLangFromUrl, useTranslations } from "@blog/i18n/utils";
 import { describe, expect, it } from "vitest";
-import { getLangFromUrl, useTranslations } from "@/i18n/utils";
 
 describe("i18n/utils", () => {
 	describe("getLangFromUrl", () => {
-		it("should return the language code from URL pathname", () => {
+		it("should use Spanish for canonical URLs without a language prefix", () => {
 			const url = new URL("https://example.com/en");
-			expect(getLangFromUrl(url)).toBe("en");
+			expect(getLangFromUrl(url)).toBe("es");
 		});
 
 		it("should return default locale for unsupported language", () => {
 			const url = new URL("https://example.com/fr");
-			expect(getLangFromUrl(url)).toBe("en");
+			expect(getLangFromUrl(url)).toBe("es");
 		});
 
 		it("should return default locale for root URL", () => {
 			const url = new URL("https://example.com/");
-			expect(getLangFromUrl(url)).toBe("en");
+			expect(getLangFromUrl(url)).toBe("es");
 		});
 
 		it("should return default locale for URL without language prefix", () => {
-			const url = new URL("https://example.com/");
-			expect(getLangFromUrl(url)).toBe("en");
+			const url = new URL("https://example.com/category/backend");
+			expect(getLangFromUrl(url)).toBe("es");
 		});
 	});
 
@@ -71,7 +71,7 @@ describe("i18n/utils", () => {
 				es: "Hola",
 			};
 			const result = t(multilingual);
-			expect(result).toBe("Hello");
+			expect(result).toBe("Hola");
 		});
 	});
 });

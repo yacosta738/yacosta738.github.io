@@ -7,10 +7,6 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, sharpImageService } from "astro/config";
 import icon from "astro-icon";
 import pagefind from "astro-pagefind";
-import {
-	DEFAULT_LOCALE_SETTING,
-	LOCALES_SETTING,
-} from "../../packages/shared/src/i18n/locales.ts";
 import envSchema from "../../packages/shared/src/utils/env-schema.ts";
 import { whenExternalScripts } from "../../packages/shared/src/utils/externalScripts.ts";
 import {
@@ -23,6 +19,7 @@ import {
 	filterBlogSitemapPage,
 	serializeBlogSitemapItem,
 } from "./src/configs/sitemap.ts";
+import { canonicalBlogLinksRehypePlugin } from "./src/lib/canonical-blog-links.ts";
 
 export default defineConfig({
 	site: resolveSiteUrl(),
@@ -39,8 +36,8 @@ export default defineConfig({
 	},
 
 	i18n: {
-		defaultLocale: DEFAULT_LOCALE_SETTING,
-		locales: Object.keys(LOCALES_SETTING),
+		defaultLocale: "es",
+		locales: ["es"],
 		routing: {
 			prefixDefaultLocale: false,
 			redirectToDefaultLocale: false,
@@ -80,15 +77,6 @@ export default defineConfig({
 		pagefind(),
 		sitemap({
 			filter: filterBlogSitemapPage,
-			i18n: {
-				defaultLocale: DEFAULT_LOCALE_SETTING,
-				locales: Object.fromEntries(
-					Object.entries(LOCALES_SETTING).map(([key, value]) => [
-						key,
-						value.lang ?? key,
-					]),
-				),
-			},
 			serialize: serializeBlogSitemapItem,
 		}),
 		(await import("astro-compress")).default({
@@ -142,6 +130,8 @@ export default defineConfig({
 	],
 
 	vite: {
+		// Keep the Spanish-only blog routing isolated from the bilingual portfolio.
+		define: { "import.meta.env.BLOG_SPANISH_EDITION": "true" },
 		plugins: [
 			tailwindcss(),
 			{
@@ -198,7 +188,11 @@ export default defineConfig({
 	markdown: {
 		processor: unified({
 			remarkPlugins: [readingTimeRemarkPlugin],
-			rehypePlugins: [responsiveTablesRehypePlugin, lazyImagesRehypePlugin],
+			rehypePlugins: [
+				responsiveTablesRehypePlugin,
+				lazyImagesRehypePlugin,
+				canonicalBlogLinksRehypePlugin({ siteUrl: resolveSiteUrl() }),
+			],
 		}),
 	},
 });

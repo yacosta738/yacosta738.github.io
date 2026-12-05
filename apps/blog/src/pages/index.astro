@@ -1,26 +1,25 @@
 ---
 import BlogHero from "@blog/components/organisms/BlogHero.astro";
 import Footer from "@blog/components/organisms/Footer.astro";
-import Layout from "@blog/layouts/Layout.astro";
-import { buildBlogListing } from "@blog/lib/blog-listing";
-import ArticleCard from "@/components/molecules/ArticleCard.astro";
-import BlogGridContainer from "@/components/molecules/BlogGridContainer.astro";
-import Pagination from "@/components/molecules/Pagination.astro";
-import { getArticles } from "@/core/article";
-import { getExternalArticles } from "@/core/external-article";
+import { getArticles } from "@blog/core/article";
+import { getExternalArticles } from "@blog/core/external-article";
 import {
 	DEFAULT_LOCALE,
 	type Lang,
 	useTranslatedPath,
 	useTranslations,
-} from "@/i18n";
-import { getBlogPostUrl } from "@/lib/blog-post.utils";
+} from "@blog/i18n";
+import Layout from "@blog/layouts/Layout.astro";
+import { buildBlogListing } from "@blog/lib/blog-listing";
+import { getBlogPostUrl } from "@blog/lib/blog-post.utils";
+import ArticleCard from "@/components/molecules/ArticleCard.astro";
+import BlogGridContainer from "@/components/molecules/BlogGridContainer.astro";
+import Pagination from "@/components/molecules/Pagination.astro";
 
 const currentLocale: Lang = DEFAULT_LOCALE;
 const t = useTranslations(currentLocale);
 const translatePath = useTranslatedPath(currentLocale);
 
-// Get and sort articles and external articles for the current language
 const allArticles = await getArticles();
 const allExternalArticles = await getExternalArticles();
 
@@ -31,7 +30,6 @@ const { featuredPosts, visiblePosts } = buildBlogListing({
 });
 
 const title = t("blog.title");
-
 const postsPerPage = 16;
 const totalPages = Math.ceil(visiblePosts.length / postsPerPage);
 const basePath = translatePath("/page");

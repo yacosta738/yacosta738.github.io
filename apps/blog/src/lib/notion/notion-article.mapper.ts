@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, type Lang, LOCALES } from "@/i18n/types";
+import { DEFAULT_LOCALE, type Lang, LOCALES } from "@blog/i18n/types";
 import { type FileObject, fileToUrl } from "./notion-file";
 
 type NotionPageData = {

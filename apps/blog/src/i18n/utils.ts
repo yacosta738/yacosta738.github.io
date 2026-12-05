@@ -1,9 +1,8 @@
 import { DEFAULT_LOCALE, type Lang, type Multilingual } from "./types";
 import { ui } from "./ui";
 
-const isSupportedLang = (value: string): value is Lang => {
-	return Object.hasOwn(ui, value);
-};
+const isSupportedLang = (value: string): value is Lang =>
+	value === DEFAULT_LOCALE;
 
 export function getLangFromUrl(url: URL) {
 	const [, lang] = url.pathname.split("/");

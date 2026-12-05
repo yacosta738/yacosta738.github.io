@@ -1,6 +1,6 @@
+import PostCategory from "@blog/components/atoms/PostCategory.astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { expect, test } from "vitest";
-import PostCategory from "@/components/atoms/PostCategory.astro";
 
 const mockCategory = {
 	id: "en/categories/technology",
@@ -22,7 +22,7 @@ test("PostCategory renders with default props", async () => {
 	expect(result).not.toContain("post.aria.category");
 });
 
-test("PostCategory renders with a different locale", async () => {
+test("PostCategory uses the canonical route without a locale prefix", async () => {
 	const container = await AstroContainer.create();
 	const result = await container.renderToString(PostCategory, {
 		props: {
@@ -32,6 +32,6 @@ test("PostCategory renders with a different locale", async () => {
 	});
 
 	expect(result).toContain("Technology");
-	expect(result).toContain('href="/es/category/technology/"');
+	expect(result).toContain('href="/category/technology/"');
 	expect(result).not.toContain("post.aria.category");
 });

@@ -6,6 +6,13 @@ import { describe, expect, it, vi } from "vitest";
 
 describe("blog sitemap helpers", () => {
 	it("filters excluded pages from the sitemap", () => {
+		expect(filterBlogSitemapPage("https://blog.yunielacosta.com/")).toBe(true);
+		expect(filterBlogSitemapPage("https://blog.yunielacosta.com/es/")).toBe(
+			false,
+		);
+		expect(filterBlogSitemapPage("https://blog.yunielacosta.com/en/")).toBe(
+			false,
+		);
 		expect(
 			filterBlogSitemapPage("https://blog.yunielacosta.com/2026/03/29/post/"),
 		).toBe(true);
@@ -39,9 +46,9 @@ describe("blog sitemap helpers", () => {
 	it("serializes blog, project, taxonomy, author, and fallback pages", () => {
 		expect(
 			serializeBlogSitemapItem({
-				url: "https://blog.yunielacosta.com/es/blog/tag/kotlin/",
+				url: "https://blog.yunielacosta.com/tag/kotlin/",
 			}),
-		).toMatchObject({ changefreq: "weekly", priority: 0.7 });
+		).toMatchObject({ changefreq: "weekly", priority: 0.5 });
 
 		expect(
 			serializeBlogSitemapItem({
@@ -68,10 +75,10 @@ describe("blog sitemap helpers", () => {
 		).toMatchObject({ changefreq: "monthly", priority: 0.6 });
 	});
 
-	it("serializes direct blog posts with monthly frequency", () => {
+	it("serializes canonical article routes with monthly frequency", () => {
 		expect(
 			serializeBlogSitemapItem({
-				url: "https://blog.yunielacosta.com/blog/post",
+				url: "https://blog.yunielacosta.com/2026/03/29/post/",
 			}),
 		).toMatchObject({ changefreq: "monthly", priority: 0.8 });
 	});

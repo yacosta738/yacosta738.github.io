@@ -4,14 +4,14 @@ import { describe, expect, it } from "vitest";
 const url = (pathname: string) => new URL(`https://example.com${pathname}`);
 
 describe("resolveLocaleFromUrl", () => {
-	it("returns paramsLang when it is a valid locale", () => {
-		const result = resolveLocaleFromUrl(url("/anything"), "en");
-		expect(result).toBe("en");
+	it("returns paramsLang when it is the supported locale", () => {
+		const result = resolveLocaleFromUrl(url("/anything"), "es");
+		expect(result).toBe("es");
 	});
 
-	it("prefers paramsLang over the URL segment when both are valid", () => {
-		const result = resolveLocaleFromUrl(url("/es/some-post"), "en");
-		expect(result).toBe("en");
+	it("ignores an English paramsLang because the blog has one locale", () => {
+		const result = resolveLocaleFromUrl(url("/anything"), "en");
+		expect(result).toBe("es");
 	});
 
 	it("falls through to the URL segment when paramsLang is absent", () => {
@@ -26,12 +26,12 @@ describe("resolveLocaleFromUrl", () => {
 
 	it("falls back to DEFAULT_LOCALE when neither paramsLang nor URL segment is valid", () => {
 		const result = resolveLocaleFromUrl(url("/unknown/path"));
-		expect(result).toBe("en");
+		expect(result).toBe("es");
 	});
 
 	it("falls back to DEFAULT_LOCALE on root path", () => {
 		const result = resolveLocaleFromUrl(url("/"));
-		expect(result).toBe("en");
+		expect(result).toBe("es");
 	});
 
 	it("returns 'es' locale from URL segment", () => {

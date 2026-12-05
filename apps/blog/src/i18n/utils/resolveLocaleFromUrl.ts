@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, type Lang, LOCALES } from "@/i18n";
+import { DEFAULT_LOCALE, type Lang } from "../types";
 
 /**
  * Resolves the current locale from the URL and optional params.lang.
@@ -7,7 +7,7 @@ import { DEFAULT_LOCALE, type Lang, LOCALES } from "@/i18n";
 export function resolveLocaleFromUrl(url: URL, paramsLang?: string): Lang {
 	const localeSegment = url.pathname.split("/")[1];
 	const isLang = (value: string | undefined): value is Lang =>
-		typeof value === "string" && value in LOCALES;
+		value === DEFAULT_LOCALE;
 
 	if (isLang(paramsLang)) {
 		return paramsLang;
