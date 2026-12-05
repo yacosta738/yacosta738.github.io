@@ -145,6 +145,8 @@ export const prepareBlogContent = async () => {
 		if (outcome.warning) {
 			console.error(outcome.warning);
 		}
+
+		plan.astroMode = outcome.astroMode;
 	}
 
 	return plan;

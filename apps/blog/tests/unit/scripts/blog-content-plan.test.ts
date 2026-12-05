@@ -23,10 +23,10 @@ const syncFailedRequired =
 	"[blog:build] The Notion sync failed and no usable snapshot was produced. " +
 	"Configure the Notion secrets (NOTION_TOKEN, NOTION_DATABASE_ID) and retry.";
 const validationFailedWarning =
-	"[blog:build] The Notion content validation failed; the published articles may miss tags, categories or authors.";
+	"[blog:build] The Notion snapshot validation failed. Review the notion:validate output above for invalid snapshot structure, remote Notion images, or missing local image files.";
 const validationFailedRequired =
-	"[blog:build] The Notion content validation failed; the published articles would miss tags, categories or authors. " +
-	"Run the Notion taxonomy sync to create the missing files and retry.";
+	"[blog:build] The Notion snapshot validation failed; required content cannot be published. " +
+	"Review the notion:validate output above for invalid snapshot structure, remote Notion images, or missing local image files.";
 
 describe("resolveBlogContentPlan", () => {
 	it("recognizes only supported content sources", () => {
