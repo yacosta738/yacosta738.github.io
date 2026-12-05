@@ -1,5 +1,14 @@
 # Changelog
 
+## [6.1.1](https://github.com/yacosta738/yacosta738.github.io/compare/v6.1.0...v6.1.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **blog:** address Notion review feedback ([#2117](https://github.com/yacosta738/yacosta738.github.io/issues/2117)) ([83a6725](https://github.com/yacosta738/yacosta738.github.io/commit/83a6725b91b45171f65341fc0f21bec3b43ebeb0))
+* **blog:** fail the build when the Notion content source is missing ([#2110](https://github.com/yacosta738/yacosta738.github.io/issues/2110)) ([9276b77](https://github.com/yacosta738/yacosta738.github.io/commit/9276b77b80a8d4f843cec26342644f6bf48be02f))
+* **deps:** Update dependency minimatch to ^11.0.10 [SECURITY] ([#2108](https://github.com/yacosta738/yacosta738.github.io/issues/2108)) ([c66ee3c](https://github.com/yacosta738/yacosta738.github.io/commit/c66ee3ce96649a1a16543dfde4bcdca43f7fc043))
+
 ## [6.1.0](https://github.com/yacosta738/yacosta738.github.io/compare/v6.0.1...v6.1.0) (2026-12-05)
 
 
