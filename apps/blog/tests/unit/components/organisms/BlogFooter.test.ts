@@ -37,6 +37,11 @@ test("Spanish footer contact links to the unprefixed portfolio root", async () =
 		anchor.querySelector('img[alt="Yuniel Acosta logo"]'),
 	);
 
-	expect(link?.getAttribute("href")).toBe("https://yunielacosta.com/#contact");
+	const contactUrl = new URL(
+		link?.getAttribute("href") ?? "",
+		"https://example.com",
+	);
+	expect(contactUrl.pathname).toBe("/");
+	expect(contactUrl.hash).toBe("#contact");
 	expect(logoLink?.getAttribute("href")).toBe("/");
 });

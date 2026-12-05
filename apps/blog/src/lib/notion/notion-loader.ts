@@ -31,6 +31,7 @@ type NotionArticleData = {
 
 type CachedNotionLoaderOptions = NotionLoaderOptions & {
 	cacheUrl: URL;
+	transformCachedHtml?: (html: string) => string;
 	platformId?: string;
 	requiredType?: string;
 	requiredStatus?: string;
@@ -1010,6 +1011,7 @@ const processNotionImages = async (
 const applyCache = async (
 	context: LoaderContext,
 	cacheUrl: URL,
+	transformCachedHtml?: (html: string) => string,
 ): Promise<boolean> => {
 	const cache = await readCache(cacheUrl);
 	if (!cache) {
@@ -1023,17 +1025,22 @@ const applyCache = async (
 			id: entry.id,
 			data: entry.data,
 		});
+		const renderedHtml = getRenderedHtmlObject(entry.rendered);
+		const rendered =
+			transformCachedHtml && typeof renderedHtml?.html === "string"
+				? { ...renderedHtml, html: transformCachedHtml(renderedHtml.html) }
+				: entry.rendered;
 		context.store.set({
 			id: entry.id,
 			data: parsedData,
-			rendered: entry.rendered as RenderedContent | undefined,
+			rendered: rendered as RenderedContent | undefined,
 			body: entry.body,
 			digest: entry.digest ?? context.generateDigest(parsedData),
 		});
 		parsedEntries.push({
 			id: entry.id,
 			data: parsedData,
-			rendered: entry.rendered as RenderedContent | undefined,
+			rendered: rendered as RenderedContent | undefined,
 			body: entry.body,
 			digest: entry.digest,
 			sourceId: entry.sourceId,
@@ -1080,6 +1087,7 @@ export const createCachedNotionLoader = (
 ): Loader => {
 	const {
 		cacheUrl,
+		transformCachedHtml,
 		platformId,
 		requiredType,
 		requiredStatus,
@@ -1097,7 +1105,11 @@ export const createCachedNotionLoader = (
 				context.logger.info(
 					"Notion credentials missing; falling back to cached entries.",
 				);
-				const hasCache = await applyCache(context, cacheUrl);
+				const hasCache = await applyCache(
+					context,
+					cacheUrl,
+					transformCachedHtml,
+				);
 				if (!hasCache) {
 					context.logger.warn(
 						"No Notion cache found; continuing without Notion entries.",
@@ -1159,7 +1171,11 @@ export const createCachedNotionLoader = (
 						"Notion database not found or not shared. Verify NOTION_DATABASE_ID and ensure the integration has access.",
 					);
 				}
-				const hasCache = await applyCache(context, cacheUrl);
+				const hasCache = await applyCache(
+					context,
+					cacheUrl,
+					transformCachedHtml,
+				);
 				if (!hasCache) {
 					context.logger.warn(
 						"No Notion cache found; continuing without Notion entries.",

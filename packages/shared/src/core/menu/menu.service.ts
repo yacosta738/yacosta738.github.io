@@ -24,7 +24,7 @@ export function resolveNavigationMenuHref(
 
 	if (menu.id === "blog") {
 		const blogBaseUrl = getBlogBaseUrl(domain);
-		return blogBaseUrl ? `${blogBaseUrl}${localizedPath}` : localizedPath;
+		return blogBaseUrl ? `${blogBaseUrl}${menu.link}` : menu.link;
 	}
 
 	const portfolioBaseUrl = normalizeBaseUrl(domain);

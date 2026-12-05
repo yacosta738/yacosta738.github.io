@@ -62,14 +62,26 @@ describe("resolveNavigationMenuHref", () => {
 			"yunielacosta.com",
 		);
 
-		expect(result).toBe("https://blog.yunielacosta.com/en/blog");
+		expect(result).toBe("https://blog.yunielacosta.com/blog");
 	});
 
 	it("resolves blog menu link without domain (fallback)", () => {
 		const menu = { id: "blog", link: "/blog" };
 		const result = resolveNavigationMenuHref(menu, translatePath);
 
-		expect(result).toBe("http://localhost:4322/en/blog");
+		expect(result).toBe("http://localhost:4322/blog");
+	});
+
+	it("keeps the Blog link canonical for a Spanish portfolio locale", () => {
+		const spanishTranslatePath = (path: string) => `/es${path}`;
+		const menu = { id: "blog", link: "/" };
+		const result = resolveNavigationMenuHref(
+			menu,
+			spanishTranslatePath,
+			"yunielacosta.com",
+		);
+
+		expect(result).toBe("https://blog.yunielacosta.com/");
 	});
 
 	it("resolves non-blog menu link with domain", () => {
@@ -98,8 +110,8 @@ describe("resolveNavigationMenuHref", () => {
 		const menu = { id: "blog", link: "/posts" };
 		const result = resolveNavigationMenuHref(menu, translatePath, "test.com");
 
-		// blogBaseUrl is "", so fallback to localizedPath
-		expect(result).toBe("/en/posts");
+		// blogBaseUrl is "", so fallback to the canonical blog path
+		expect(result).toBe("/posts");
 	});
 
 	it("uses portfolio base URL when normalizeBaseUrl returns empty", async () => {

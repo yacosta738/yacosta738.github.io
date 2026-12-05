@@ -37,7 +37,6 @@ const translatePath = isSpanishBlog
 	? canonicalBlogPath
 	: useTranslatedPath(currentLocale);
 const siteOrigin = Astro.site?.origin || DOMAIN;
-const blogBaseUrl = siteOrigin ? getBlogBaseUrl(siteOrigin) : "";
 const blogHref = (path: string) => buildBlogUrl(path, siteOrigin || DOMAIN);
 ---
 
@@ -78,7 +77,7 @@ const blogHref = (path: string) => buildBlogUrl(path, siteOrigin || DOMAIN);
 			class="rounded bg-transparent p-2 text-sm text-foreground-muted hover:text-brand-accent hover:bg-brand-accent/10 transition-all duration-200 border border-transparent hover:border-brand-accent"
 			aria-label={t("rssFeed")}
 			target="_blank"
-			href={blogHref(isSpanishBlog ? "/rss.xml" : translatePath("/rss.xml"))}
+			href={blogHref("/rss.xml")}
 		>
 			<Icon name="lucide:rss" class="h-5 w-5" aria-hidden="true" />
 			<span class="sr-only">{t("rssFeed")}</span>

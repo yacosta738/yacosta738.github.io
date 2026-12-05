@@ -1,4 +1,7 @@
-import { canonicalBlogLinksRehypePlugin } from "@blog/lib/canonical-blog-links";
+import {
+	canonicalBlogLinksRehypePlugin,
+	canonicalizeBlogLinksInHtml,
+} from "@blog/lib/canonical-blog-links";
 import type { Root } from "hast";
 import { unified } from "unified";
 import { describe, expect, it } from "vitest";
@@ -34,6 +37,26 @@ function processTree(href: string): Root {
 }
 
 describe("canonicalBlogLinksRehypePlugin", () => {
+	it("normalizes cached HTML links without changing relative or external links", () => {
+		const html = [
+			'<a href="/es/guide/?source=cache#intro">Root-relative</a>',
+			'<a href="https://blog.example.com/en/about/">Absolute</a>',
+			'<a href="https://portfolio.example.com/es/about/">External</a>',
+			'<a href="es/guide/">Document-relative</a>',
+		].join("");
+
+		const normalized = canonicalizeBlogLinksInHtml(html, { siteUrl });
+
+		expect(normalized).toBe(
+			[
+				'<a href="/guide/?source=cache#intro">Root-relative</a>',
+				'<a href="/about/">Absolute</a>',
+				'<a href="https://portfolio.example.com/es/about/">External</a>',
+				'<a href="es/guide/">Document-relative</a>',
+			].join(""),
+		);
+	});
+
 	it("removes a legacy locale prefix from a root-relative internal link", () => {
 		const tree = processTree("/es/2023/02/02/singleton-pattern/");
 
@@ -46,6 +69,13 @@ describe("canonicalBlogLinksRehypePlugin", () => {
 		);
 
 		expect(getLinkHref(tree)).toBe("/about/?source=article#contact");
+	});
+
+	it("preserves document-relative links", () => {
+		const href = "es/guide/";
+		const tree = processTree(href);
+
+		expect(getLinkHref(tree)).toBe(href);
 	});
 
 	it("preserves links to other origins", () => {

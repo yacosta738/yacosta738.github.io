@@ -15,7 +15,7 @@ test.describe("Spanish-only blog", () => {
 			page,
 		}) => {
 			await page.goto(entry);
-			await expect(page).toHaveURL(/\/$/);
+			await expect(page).toHaveURL((url) => url.pathname === "/");
 			await expect(page.locator("html")).toHaveAttribute("lang", "es");
 			const canonicalHref = await page
 				.locator('head link[rel="canonical"]')
@@ -111,9 +111,17 @@ test.describe("Spanish-only blog", () => {
 
 	test("normalizes legacy locale links inside Spanish article content", async ({
 		page,
+		request,
 	}) => {
 		for (const article of spanishPostsWithLegacyLinks) {
+			const response = await request.get(article);
+			expect(
+				response.ok(),
+				`Expected ${article} to return a successful response`,
+			).toBe(true);
+
 			await page.goto(article);
+			await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 			await expect(
 				page.locator(
 					'a[href="/es"], a[href^="/es/"], a[href="/en"], a[href^="/en/"]',

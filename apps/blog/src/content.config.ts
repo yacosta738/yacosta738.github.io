@@ -5,7 +5,10 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { sanitizeHtmlRehypePlugin } from "../../../packages/shared/src/utils/markdown";
 import { resolveSiteUrl } from "../../../packages/shared/src/utils/resolveSiteUrl";
-import { canonicalBlogLinksRehypePlugin } from "./lib/canonical-blog-links";
+import {
+	canonicalBlogLinksRehypePlugin,
+	canonicalizeBlogLinksInHtml,
+} from "./lib/canonical-blog-links";
 import { getNotionLoaderConfig } from "./lib/notion/notion-config";
 
 // Reusable schemas
@@ -50,6 +53,14 @@ const createNotionLoader = async () => {
 	const notionRehypePlugin = notionBlockFallbacks as (
 		...args: unknown[]
 	) => unknown;
+	const siteUrl = resolveSiteUrl();
+	const rehypePlugins = [
+		notionRehypePlugin,
+		sanitizeHtmlRehypePlugin,
+		canonicalBlogLinksRehypePlugin({ siteUrl }),
+	];
+	const transformCachedHtml = (html: string) =>
+		canonicalizeBlogLinksInHtml(html, { siteUrl });
 	const notionConfig = getNotionLoaderConfig();
 	const rawContentSource = process.env.BLOG_CONTENT_SOURCE;
 
@@ -80,6 +91,8 @@ const createNotionLoader = async () => {
 			auth: "",
 			database_id: "",
 			cacheUrl: notionCacheUrl,
+			rehypePlugins,
+			transformCachedHtml,
 		});
 	}
 
@@ -92,11 +105,8 @@ const createNotionLoader = async () => {
 	return createCachedNotionLoader({
 		...notionConfig,
 		cacheUrl: notionCacheUrl,
-		rehypePlugins: [
-			notionRehypePlugin,
-			sanitizeHtmlRehypePlugin,
-			canonicalBlogLinksRehypePlugin({ siteUrl: resolveSiteUrl() }),
-		],
+		rehypePlugins,
+		transformCachedHtml,
 	});
 };
 

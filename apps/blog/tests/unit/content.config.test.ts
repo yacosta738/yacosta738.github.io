@@ -1,4 +1,10 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,6 +18,7 @@ const createCachedNotionLoaderMock = vi.fn(
 const snapshotPath = fileURLToPath(
 	new URL("../../.cache/notion-loader.json", import.meta.url),
 );
+let snapshotBeforeTest: Buffer | undefined;
 
 const importContentConfig = async () => {
 	vi.resetModules();
@@ -40,11 +47,19 @@ describe("content.config", () => {
 	beforeEach(() => {
 		vi.unstubAllEnvs();
 		vi.restoreAllMocks();
+		snapshotBeforeTest = existsSync(snapshotPath)
+			? readFileSync(snapshotPath)
+			: undefined;
 	});
 
 	afterEach(() => {
 		vi.unstubAllEnvs();
-		rmSync(snapshotPath, { force: true });
+		if (snapshotBeforeTest !== undefined) {
+			writeFileSync(snapshotPath, snapshotBeforeTest);
+		} else {
+			rmSync(snapshotPath, { force: true });
+		}
+		snapshotBeforeTest = undefined;
 		vi.doUnmock("astro/loaders");
 		vi.doUnmock("astro:content");
 		vi.doUnmock("../../src/lib/notion/notion-loader");
@@ -123,6 +138,8 @@ describe("content.config", () => {
 			expect.objectContaining({
 				auth: "",
 				database_id: "",
+				rehypePlugins: expect.arrayContaining([expect.any(Function)]),
+				transformCachedHtml: expect.any(Function),
 			}),
 		);
 	});
