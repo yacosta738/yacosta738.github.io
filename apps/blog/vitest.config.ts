@@ -33,9 +33,13 @@ export default getViteConfig({
 			include: [
 				"src/**/*.ts",
 				"src/**/*.js",
+				"src/**/*.mjs",
 				"src/**/*.astro",
 				"scripts/blog-content-plan.mjs",
 				"scripts/run-astro-command.mjs",
+				"scripts/notion-content-validation.mjs",
+				"scripts/notion-taxonomy.mjs",
+				"scripts/run-notion-taxonomy-sync.mjs",
 			],
 			exclude: [
 				"src/env.d.ts",

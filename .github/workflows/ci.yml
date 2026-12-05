@@ -396,6 +396,10 @@ jobs:
         run: |
           node -e "const fs=require('node:fs'); const path='packages/shared/coverage/lcov.info'; if (fs.existsSync(path)) { const content=fs.readFileSync(path,'utf8').replace(/^SF:src\//gm,'SF:packages/shared/src/'); fs.writeFileSync(path, content); }"
 
+      - name: Normalize blog LCOV paths
+        run: |
+          node -e "const fs=require('node:fs'); const path='coverage/apps/blog/coverage/lcov.info'; if (fs.existsSync(path)) { const content=fs.readFileSync(path,'utf8').replace(/^SF:(?=src\/|scripts\/)/gm,'SF:apps/blog/'); fs.writeFileSync(path, content); }"
+
       - name: Validate LCOV reports exist
         id: coverage-check
         run: |
