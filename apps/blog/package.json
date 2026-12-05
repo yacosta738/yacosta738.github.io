@@ -72,6 +72,7 @@
 		"deploy": "astro build",
 		"dev": "astro dev --host 127.0.0.1 --port 4174",
 		"notion:sync": "node ./scripts/run-notion-sync.mjs",
+		"notion:sync-taxonomy": "node ./scripts/run-notion-taxonomy-sync.mjs",
 		"notion:validate": "node ./scripts/validate-notion-content.mjs",
 		"organize": "node ./scripts/organize-articles.js",
 		"postbuild": "node ./scripts/update-csp-script-hashes.mjs",

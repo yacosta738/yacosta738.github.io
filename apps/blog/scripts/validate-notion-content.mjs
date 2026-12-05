@@ -1,8 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { findMissingReferences } from "./notion-content-validation.mjs";
 
 const appRoot = resolve(process.cwd());
 const snapshotPath = resolve(appRoot, ".cache", "notion-loader.json");
+const dataRoot = resolve(appRoot, "../../packages/shared/src/data");
 
 const REMOTE_NOTION_IMAGE_PATTERNS = [
 	/prod-files-secure\.s3\.[a-z0-9-]+\.amazonaws\.com/i,
@@ -87,6 +89,66 @@ const collectLocalNotionAssetPaths = (entries) => {
 	return [...assetPaths];
 };
 
+const COLLECTIONS = [
+	{ collection: "tags", extension: ".md" },
+	{ collection: "categories", extension: ".md" },
+	{ collection: "authors", extension: ".json" },
+];
+
+const listCollectionIds = () => {
+	const ids = new Set();
+
+	for (const { collection, extension } of COLLECTIONS) {
+		const collectionDir = resolve(dataRoot, collection);
+
+		let locales = [];
+		try {
+			locales = readdirSync(collectionDir, { withFileTypes: true });
+		} catch {
+			continue;
+		}
+
+		for (const locale of locales) {
+			if (!locale.isDirectory()) {
+				continue;
+			}
+
+			for (const file of readdirSync(resolve(collectionDir, locale.name))) {
+				if (!file.endsWith(extension)) {
+					continue;
+				}
+
+				ids.add(
+					`${collection}/${locale.name}/${file.slice(0, -extension.length)}`,
+				);
+			}
+		}
+	}
+
+	return ids;
+};
+
+const assertReferencesResolve = (entries) => {
+	const missing = findMissingReferences(entries, listCollectionIds());
+
+	if (missing.length === 0) {
+		return;
+	}
+
+	const details = missing
+		.slice(0, 20)
+		.map(
+			(reference) =>
+				`${reference.collection}/${reference.id} (referenced by ${reference.entryId})`,
+		)
+		.join(", ");
+
+	throw new Error(
+		`Missing local collection entries for ${missing.length} Notion reference(s): ${details}. ` +
+			'Run "pnpm --filter=blog notion:sync-taxonomy" to create the missing files.',
+	);
+};
+
 const run = async () => {
 	if (!existsSync(snapshotPath)) {
 		console.log(
@@ -97,6 +159,7 @@ const run = async () => {
 
 	const snapshot = readSnapshot(snapshotPath);
 	assertNoRemoteNotionImages(snapshot.entries);
+	assertReferencesResolve(snapshot.entries);
 
 	for (const assetPath of collectLocalNotionAssetPaths(snapshot.entries)) {
 		const absolutePath = resolve(appRoot, "public", `.${assetPath}`);
