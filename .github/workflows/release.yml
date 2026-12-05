@@ -56,7 +56,7 @@ jobs:
       - name: Setup monorepo
         uses: ./.github/actions/setup
         with:
-          node-version: "22"
+          node-version: "26.14.0"
           pnpm-version: "11.5.1"
 
       - name: Build all projects

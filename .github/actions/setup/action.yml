@@ -6,7 +6,7 @@ inputs:
   node-version:
     description: 'Node.js version to install'
     required: false
-    default: '22'
+    default: '26.14.0'
   pnpm-version:
     description: 'pnpm version to prepare via corepack (or fallback to npm install)'
     required: false

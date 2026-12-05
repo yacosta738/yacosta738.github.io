@@ -21,7 +21,7 @@ openspec/      SDD spec artifacts
 ```
 
 Package manager: **pnpm 10** only (`preinstall` guard enforces this).  
-Node: `>=22.22.2`
+Node: `>=26.14.0`
 
 ## Essential commands
 

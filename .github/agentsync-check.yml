@@ -5,7 +5,7 @@ on:
     paths: [".agents/**"]
 
 env:
-  NODE_VERSION: "22"
+  NODE_VERSION: "26.14.0"
 
 jobs:
   check-agentsync:
