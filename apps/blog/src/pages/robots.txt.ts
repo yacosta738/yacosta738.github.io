@@ -5,16 +5,9 @@
  * aggressive scrapers.
  */
 import type { APIRoute } from "astro";
-import { DEFAULT_LOCALE_SETTING, LOCALES_SETTING } from "@/i18n/locales";
 
 const getRobotsTxt = (sitemapURL: URL) => {
-	const disallowRules = Object.keys(LOCALES_SETTING)
-		.map((lang) => {
-			const prefix = lang === DEFAULT_LOCALE_SETTING ? "" : `/${lang}`;
-			return `Disallow: ${prefix}/category/
-Disallow: ${prefix}/tag/`;
-		})
-		.join("\n");
+	const disallowRules = "Disallow: /category/\nDisallow: /tag/";
 
 	return `# robots.txt - dynamically generated
 # ${sitemapURL.origin}

@@ -1,10 +1,27 @@
 ---
-import type { ComponentProps } from "astro/types";
-import SharedPostTag from "../../../../../packages/shared/src/components/atoms/PostTag.astro";
+import { type Lang, useTranslatedPath } from "@blog/i18n";
+import type { HTMLAttributes } from "astro/types";
+import { routes } from "@/configs/route.path";
+import { getTagSlug } from "@/core/tag";
+import type Tag from "@/core/tag/tag.model";
+import { cn } from "@/lib/utils";
 
-const props = Astro.props as ComponentProps<typeof SharedPostTag>;
+interface Props extends HTMLAttributes<"a"> {
+	tag: Tag;
+	currentLocale: Lang;
+}
+
+const { tag, currentLocale, class: className, ...attrs } = Astro.props as Props;
+const translatePath = useTranslatedPath(currentLocale);
 ---
 
-<SharedPostTag {...props}>
-	<slot />
-</SharedPostTag>
+<a
+	class={cn(
+		"inline-flex items-center min-h-6 px-2 py-1 rounded-sm w-fit text-[11px] tracking-widest uppercase transition-colors hover:opacity-80 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none",
+		className,
+	)}
+	href={translatePath(`/${routes.tag}/${getTagSlug(tag).toLowerCase()}/`)}
+	{...attrs}
+>
+	{tag.title}
+</a>

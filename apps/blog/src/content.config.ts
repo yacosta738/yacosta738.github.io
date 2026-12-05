@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { sanitizeHtmlRehypePlugin } from "../../../packages/shared/src/utils/markdown";
+import { resolveSiteUrl } from "../../../packages/shared/src/utils/resolveSiteUrl";
+import { canonicalBlogLinksRehypePlugin } from "./lib/canonical-blog-links";
 import { getNotionLoaderConfig } from "./lib/notion/notion-config";
 
 // Reusable schemas
@@ -90,7 +92,11 @@ const createNotionLoader = async () => {
 	return createCachedNotionLoader({
 		...notionConfig,
 		cacheUrl: notionCacheUrl,
-		rehypePlugins: [notionRehypePlugin, sanitizeHtmlRehypePlugin],
+		rehypePlugins: [
+			notionRehypePlugin,
+			sanitizeHtmlRehypePlugin,
+			canonicalBlogLinksRehypePlugin({ siteUrl: resolveSiteUrl() }),
+		],
 	});
 };
 
@@ -295,7 +301,7 @@ const resume = defineCollection({
 
 const articles = defineCollection({
 	loader: glob({
-		pattern: "**/*.{md,mdx}",
+		pattern: "es/**/*.{md,mdx}",
 		base: "../../packages/shared/src/data/articles",
 	}),
 	schema: ({ image }: SchemaContext) =>
@@ -374,7 +380,7 @@ const authors = defineCollection({
 
 const externalArticles = defineCollection({
 	loader: glob({
-		pattern: "**/*.{md,mdx}",
+		pattern: "es/**/*.{md,mdx}",
 		base: "../../packages/shared/src/data/external-articles",
 	}),
 	schema: ({ image }: SchemaContext) =>

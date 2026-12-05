@@ -6,18 +6,27 @@ import { getSocialIcon } from "@/configs/social.consts";
 import { filterMenuItems, navLinks, navMenus } from "@/core/menu";
 import { resolveNavigationMenuHref } from "@/core/menu/menu.service";
 import { getMainResumeWithData } from "@/core/resume/resume/resume.service";
-import { useTranslatedPath, useTranslations } from "@/i18n";
+import { canonicalBlogPath, useTranslatedPath, useTranslations } from "@/i18n";
 import { resolveLocaleFromUrl } from "@/i18n/utils/resolveLocaleFromUrl";
 import { buildBlogUrl } from "@/utils/blog-url";
 import Logo from "../atoms/Logo.astro";
 
-const currentLocale = resolveLocaleFromUrl(Astro.url, Astro.params.lang);
+export interface Props {
+	spanishOnly?: boolean;
+}
+
+const { spanishOnly = false } = Astro.props as Props;
+const isSpanishBlog =
+	spanishOnly || import.meta.env.BLOG_SPANISH_EDITION === true;
+const currentLocale = isSpanishBlog
+	? "es"
+	: resolveLocaleFromUrl(Astro.url, Astro.params.lang);
 const t = useTranslations(currentLocale);
-const translatePath = useTranslatedPath(currentLocale);
+const sharedTranslatePath = useTranslatedPath(currentLocale);
 const siteOrigin = Astro.site?.origin;
-const isSpanishBlog = import.meta.env.BLOG_SPANISH_EDITION === true;
+const translatePath = isSpanishBlog ? canonicalBlogPath : sharedTranslatePath;
 const rssHref = buildBlogUrl(
-	isSpanishBlog ? "/es/rss.xml" : translatePath("/rss.xml"),
+	isSpanishBlog ? "/rss.xml" : translatePath("/rss.xml"),
 	siteOrigin,
 );
 const localizedSiteTitle =
@@ -67,7 +76,7 @@ const columnsClass = optimalColumns === 1 ? "md:grid-cols-1" : "md:grid-cols-2";
 	<div class="container mx-auto px-4">
 		<div class="mb-6 md:mb-10 flex justify-between flex-wrap gap-6">
 			<div class="w-full max-w-80">
-				<Logo currentLocale={currentLocale} />
+				<Logo currentLocale={currentLocale} spanishOnly={isSpanishBlog} />
 				<p
 					class="mt-2.5 mb-5 font-inter text-sm font-normal text-footer-description-light dark:text-footer-description-dark"
 				>

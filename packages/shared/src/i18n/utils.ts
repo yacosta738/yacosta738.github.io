@@ -12,6 +12,9 @@ export function getLangFromUrl(url: URL) {
 }
 
 export function useTranslations(lang: Lang) {
+	const defaultLocale =
+		import.meta.env.BLOG_SPANISH_EDITION === true ? "es" : DEFAULT_LOCALE;
+
 	return function t(
 		multilingualOrKey: Multilingual | string,
 		variables?: Record<string, string | number>,
@@ -20,14 +23,14 @@ export function useTranslations(lang: Lang) {
 
 		if (typeof multilingualOrKey === "string") {
 			const langUI = ui[lang] || {};
-			const defaultUI = ui[DEFAULT_LOCALE] || {};
+			const defaultUI = ui[defaultLocale] || {};
 
 			text =
 				langUI[multilingualOrKey] ??
 				defaultUI[multilingualOrKey] ??
 				multilingualOrKey;
 		} else {
-			text = multilingualOrKey[lang] ?? multilingualOrKey[DEFAULT_LOCALE] ?? "";
+			text = multilingualOrKey[lang] ?? multilingualOrKey[defaultLocale] ?? "";
 		}
 
 		if (variables) {

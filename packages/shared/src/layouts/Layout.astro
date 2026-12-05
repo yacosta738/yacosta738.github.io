@@ -45,6 +45,7 @@ interface Props {
 	description?: string;
 	ogImage?: string | URL;
 	showSearch?: boolean;
+	spanishOnly?: boolean;
 	/** Set to "article" for blog posts, defaults to "website" */
 	ogType?: "website" | "article";
 	/** ISO date string for article publish date */
@@ -69,6 +70,7 @@ const {
 	description = "",
 	ogImage = "",
 	showSearch: showSearchProp,
+	spanishOnly = false,
 	ogType = "website",
 	articlePublishedTime,
 	articleModifiedTime,
@@ -79,7 +81,9 @@ const {
 	ogImageHeight,
 	ogImageType,
 } = Astro.props;
-const locale = Astro.currentLocale as Lang;
+const isSpanishBlog =
+	spanishOnly || import.meta.env.BLOG_SPANISH_EDITION === true;
+const locale = isSpanishBlog ? "es" : (Astro.currentLocale as Lang);
 const t = useTranslations(locale);
 
 const resume = (await getMainResumeWithData()) ?? {
@@ -172,13 +176,9 @@ const normalizedPathname = Astro.url.pathname.replaceAll(/\/{2,}/g, "/");
 const canonicalHref = fallbackOrigin
 	? new URL(normalizedPathname, fallbackOrigin).href
 	: Astro.url.href;
-const isSpanishBlog = import.meta.env.BLOG_SPANISH_EDITION === true;
-const localePaths =
-	isSpanishBlog && ogType !== "article"
-		? []
-		: await getLocalePathsEnhanced(
-				new URL(normalizedPathname, Astro.url.origin),
-			);
+const localePaths = isSpanishBlog
+	? []
+	: await getLocalePathsEnhanced(new URL(normalizedPathname, Astro.url.origin));
 const xDefaultPath =
 	localePaths.find((props) => props.lang === "en")?.path ||
 	localePaths.find((props) => props.lang === locale)?.path ||
@@ -335,7 +335,7 @@ const localeTag = LOCALES[locale].lang || locale;
 				rel="alternate"
 				type="application/rss+xml"
 				title="Blog en español"
-				href="/es/rss.xml"
+				href="/rss.xml"
 			/>
 		)}
 		{alternatesOrigin &&
@@ -418,7 +418,11 @@ const localeTag = LOCALES[locale].lang || locale;
 	<body>
 		{!isSpanishBlog && <LocaleSuggest />}
 		<slot name="header">
-			<Header id={HEADER_ID} showSearch={showSearch} />
+			<Header
+				id={HEADER_ID}
+				showSearch={showSearch}
+				spanishOnly={isSpanishBlog}
+			/>
 		</slot>
 		<slot name="subheader" />
 		{hasOwnMain ? (

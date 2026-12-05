@@ -4,7 +4,7 @@ import ResumeButton from "@/components/atoms/ResumeButton.astro";
 import ThemeToggle from "@/components/atoms/ThemeToggle.astro";
 import { navMenus } from "@/core/menu";
 import { resolveNavigationMenuHref } from "@/core/menu/menu.service";
-import { useTranslatedPath, useTranslations } from "@/i18n";
+import { canonicalBlogPath, useTranslatedPath, useTranslations } from "@/i18n";
 import LocaleSelect from "@/i18n/components/LocaleSelect.astro";
 import { cn } from "@/lib/utils";
 import SearchButton from "../atoms/SearchButton.astro";
@@ -14,6 +14,7 @@ interface Props {
 	class?: string;
 	resumePath?: string;
 	showSearch?: boolean;
+	spanishOnly?: boolean;
 }
 
 const {
@@ -21,14 +22,20 @@ const {
 	class: className = "",
 	resumePath = "/files/yuniel_acosta_cv.pdf",
 	showSearch = false,
+	spanishOnly = false,
 } = Astro.props;
 
 import { resolveLocaleFromUrl } from "@/i18n/utils/resolveLocaleFromUrl";
 
-const currentLocale = resolveLocaleFromUrl(Astro.url, Astro.params.lang);
+const isSpanishBlog =
+	spanishOnly || import.meta.env.BLOG_SPANISH_EDITION === true;
+const currentLocale = isSpanishBlog
+	? "es"
+	: resolveLocaleFromUrl(Astro.url, Astro.params.lang);
 const t = useTranslations(currentLocale);
-const translatePath = useTranslatedPath(currentLocale);
-const isSpanishBlog = import.meta.env.BLOG_SPANISH_EDITION === true;
+const translatePath = isSpanishBlog
+	? canonicalBlogPath
+	: useTranslatedPath(currentLocale);
 ---
 
 <!-- Native Dialog Drawer -->

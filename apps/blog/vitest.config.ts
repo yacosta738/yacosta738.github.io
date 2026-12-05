@@ -4,6 +4,7 @@ import path from "node:path";
 import { getViteConfig } from "astro/config";
 
 export default getViteConfig({
+	define: { "import.meta.env.BLOG_SPANISH_EDITION": "true" },
 	resolve: {
 		alias: [
 			{

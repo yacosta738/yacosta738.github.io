@@ -8,7 +8,7 @@ development, productivity, and technology.
 - **Astro 5**: Optimized for content-heavy sites.
 - **MDX Support**: Write articles using Markdown and components.
 - **Search**: Integrated search functionality.
-- **RSS Feed**: Spanish feed at `/es/rss.xml`; `/rss.xml` redirects to it.
+- **RSS**: feed en español disponible directamente en `/rss.xml`.
 - **SEO Optimized**: Meta tags, sitemaps, and open graph images.
 
 ## 🧞 Commands
@@ -24,15 +24,20 @@ All commands are run from the root of the monorepo or from this directory:
 | `pnpm test:unit` | Run unit tests with Vitest           |
 | `pnpm test:e2e`  | Run end-to-end tests with Playwright |
 
-## Editorial language
+## Idioma editorial
 
-The blog publishes articles in Spanish only under `/es/`. In Notion, choose the Spanish locale for
-the article. For Markdown, add the post under `packages/shared/src/data/articles/es/`. An English
-translation is not required. The `/rss.xml` route redirects to `/es/rss.xml`, and legacy English
-article URLs do not serve English content.
+El blog publica contenido exclusivamente en español y usa rutas raíz, sin prefijos `/es/` ni `/en/`.
+En Notion, selecciona el locale español para cada artículo. Para Markdown, agrega la publicación en
+`packages/shared/src/data/articles/es/`; no hace falta una traducción al inglés. Las solicitudes a
+rutas antiguas con `/es/` o `/en/` devuelven 404 y no redirigen. Si una URL histórica coincide con
+una publicación española, la ruta raíz sirve esa versión en español; el contenido disponible solo
+en inglés no se publica. Los aliases `/blog/...` de artículos españoles redirigen a sus rutas
+canónicas sin prefijo.
 
-The shared article sources remain available to the bilingual portfolio. This policy does not apply
-to the portfolio or to The Backend Mindset on LinkedIn.
+El sitemap, los canonical y los enlaces internos usan rutas sin prefijo; el blog no publica enlaces
+`hreflang` alternativos porque tiene un solo idioma. Las fuentes compartidas de artículos siguen
+disponibles para el portfolio bilingüe. Esta política no se aplica al portfolio ni a The Backend
+Mindset en LinkedIn.
 
 ## 📚 Notion Content
 
@@ -40,9 +45,9 @@ to the portfolio or to The Backend Mindset on LinkedIn.
 - Optionally set `NOTION_PLATFORM_ID` to override the default platform filter (defaults to the YAP
   page id).
 - Optional defaults if your Notion DB does not include author/category/tags yet:
-  - `NOTION_DEFAULT_AUTHOR_ID` (default: `en/yuniel-acosta-perez`)
-  - `NOTION_DEFAULT_CATEGORY_ID` (default: `en/software-development`)
-  - `NOTION_DEFAULT_TAG_IDS` (default: `en/tech`, comma-separated)
+  - `NOTION_DEFAULT_AUTHOR_ID` (default: `es/yuniel-acosta-perez`)
+  - `NOTION_DEFAULT_CATEGORY_ID` (default: `es/software-development`)
+  - `NOTION_DEFAULT_TAG_IDS` (default: `es/tech`, comma-separated)
 
 ## Notion author sync
 

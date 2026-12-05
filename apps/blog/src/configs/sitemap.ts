@@ -6,21 +6,20 @@ type SitemapItem = {
 };
 
 export const BLOG_SITEMAP_EXCLUDED_PATHS = [
-	"/admin/",
 	"/admin",
 	"/search",
 	"/404",
-	"/blog/",
-	"/es/blog/",
-	"/en/",
+	"/blog",
 ];
 
 export function filterBlogSitemapPage(page: string): boolean {
 	const pathname = new URL(page).pathname;
-	return (
-		pathname !== "/" &&
-		!BLOG_SITEMAP_EXCLUDED_PATHS.some((path) => pathname.includes(path))
+	const isLegacyLocalePath = /^\/(?:en|es)(?:\/|$)/.test(pathname);
+	const isExcludedPath = BLOG_SITEMAP_EXCLUDED_PATHS.some(
+		(path) => pathname === path || pathname.startsWith(`${path}/`),
 	);
+
+	return !isLegacyLocalePath && !isExcludedPath;
 }
 
 export function serializeBlogSitemapItem(item: SitemapItem): SitemapItem {
@@ -29,21 +28,15 @@ export function serializeBlogSitemapItem(item: SitemapItem): SitemapItem {
 
 	serializedItem.lastmod = new Date();
 
-	if (pathname === "/" || /^\/es\/?$/.test(pathname)) {
+	if (pathname === "/") {
 		serializedItem.changefreq = "weekly";
 		serializedItem.priority = 1;
 		return serializedItem;
 	}
 
-	if (pathname.includes("/blog/") && !pathname.includes("/page/")) {
-		if (/\/blog\/[^/]+$/.test(pathname)) {
-			serializedItem.changefreq = "monthly";
-			serializedItem.priority = 0.8;
-			return serializedItem;
-		}
-
-		serializedItem.changefreq = "weekly";
-		serializedItem.priority = 0.7;
+	if (/^\/\d{4}\/\d{2}\/\d{2}\/[^/]+\/?$/.test(pathname)) {
+		serializedItem.changefreq = "monthly";
+		serializedItem.priority = 0.8;
 		return serializedItem;
 	}
 

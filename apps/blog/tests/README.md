@@ -114,7 +114,7 @@ tests/
 ├── e2e/
 │   ├── blog-pagination.spec.ts    # Blog navigation & pagination
 │   ├── contact-form.spec.ts       # Contact form submission
-│   ├── i18n-default-locale-redirects-blog.spec.ts # /en/* -> unprefixed redirects
+│   ├── i18n-default-locale-redirects-blog.spec.ts # Root-only Spanish routes; legacy prefixes 404
 │   ├── download-cv.spec.ts        # CV download functionality
 │   ├── newsletter.spec.ts         # Newsletter subscription
 ├── fixtures/

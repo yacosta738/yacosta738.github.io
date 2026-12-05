@@ -1,15 +1,15 @@
 ---
 import Footer from "@blog/components/organisms/Footer.astro";
-import Layout from "@blog/layouts/Layout.astro";
-import PageHeadline from "@/components/atoms/PageHeadline.astro";
-import TagBadges from "@/components/molecules/TagBadges.astro";
-import { getTagSlug, getTags } from "@/core/tag";
 import {
 	DEFAULT_LOCALE,
 	type Lang,
 	useTranslatedPath,
 	useTranslations,
-} from "@/i18n";
+} from "@blog/i18n";
+import Layout from "@blog/layouts/Layout.astro";
+import PageHeadline from "@/components/atoms/PageHeadline.astro";
+import TagBadges from "@/components/molecules/TagBadges.astro";
+import { getTagSlug, getTags } from "@/core/tag";
 
 const lang: Lang = DEFAULT_LOCALE;
 const t = useTranslations(lang);

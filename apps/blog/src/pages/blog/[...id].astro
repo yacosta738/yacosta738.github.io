@@ -1,6 +1,6 @@
 ---
 import { getArticles } from "@blog/core/article";
-import { DEFAULT_LOCALE } from "@/i18n";
+import { DEFAULT_LOCALE } from "@blog/i18n";
 
 export async function getStaticPaths() {
 	const posts = await getArticles();

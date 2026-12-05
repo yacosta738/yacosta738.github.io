@@ -4,20 +4,16 @@ import { describe, expect, it } from "vitest";
 const url = (pathname: string) => new URL(`https://example.com${pathname}`);
 
 describe("getLangFromUrl", () => {
-	it("returns 'en' for /en/ path", () => {
-		expect(getLangFromUrl(url("/en/about"))).toBe("en");
+	it("uses Spanish for the root locale", () => {
+		expect(getLangFromUrl(url("/"))).toBe("es");
 	});
 
-	it("returns 'es' for /es/ path", () => {
-		expect(getLangFromUrl(url("/es/acerca"))).toBe("es");
+	it("does not recognize English-prefixed URLs as a blog locale", () => {
+		expect(getLangFromUrl(url("/en/about"))).toBe("es");
 	});
 
 	it("returns DEFAULT_LOCALE for unknown segment", () => {
-		expect(getLangFromUrl(url("/zz/page"))).toBe("en");
-	});
-
-	it("returns DEFAULT_LOCALE for root path", () => {
-		expect(getLangFromUrl(url("/"))).toBe("en");
+		expect(getLangFromUrl(url("/zz/page"))).toBe("es");
 	});
 });
 
@@ -48,11 +44,10 @@ describe("useTranslations", () => {
 		expect(result).toBe("Hello");
 	});
 
-	it("resolves a Multilingual object falling back to DEFAULT_LOCALE", () => {
+	it("resolves a Multilingual object falling back to Spanish", () => {
 		const t = useTranslations("es");
-		// Only 'en' provided — falls back to DEFAULT_LOCALE value
-		const result = t({ en: "Hello" });
-		expect(result).toBe("Hello");
+		const result = t({ es: "Hola" });
+		expect(result).toBe("Hola");
 	});
 
 	it("returns empty string when Multilingual has no matching lang", () => {

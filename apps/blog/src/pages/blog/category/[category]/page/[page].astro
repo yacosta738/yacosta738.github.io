@@ -1,7 +1,7 @@
 ---
 import { getArticles } from "@blog/core/article";
+import { DEFAULT_LOCALE, type Lang } from "@blog/i18n";
 import { getCategories } from "@/core/category";
-import { DEFAULT_LOCALE, type Lang } from "@/i18n";
 
 export async function getStaticPaths() {
 	const paths = [];

@@ -58,6 +58,26 @@ describe("content.config", () => {
 		await expect(collections.notionArticles.loader()).resolves.toEqual([]);
 	});
 
+	it("loads only Spanish Markdown articles into the blog collection", async () => {
+		vi.stubEnv("BLOG_CONTENT_SOURCE", "disabled");
+		const { collections } = await importContentConfig();
+
+		expect(collections.articles.loader).toMatchObject({
+			pattern: "es/**/*.{md,mdx}",
+			base: "../../packages/shared/src/data/articles",
+		});
+	});
+
+	it("loads only Spanish external Markdown articles into the blog collection", async () => {
+		vi.stubEnv("BLOG_CONTENT_SOURCE", "disabled");
+		const { collections } = await importContentConfig();
+
+		expect(collections.externalArticles.loader).toMatchObject({
+			pattern: "es/**/*.{md,mdx}",
+			base: "../../packages/shared/src/data/external-articles",
+		});
+	});
+
 	it("builds the notion loader with normalized ids when using live Notion content", async () => {
 		vi.stubEnv("BLOG_CONTENT_SOURCE", "live");
 		vi.stubEnv("NOTION_TOKEN", "token");

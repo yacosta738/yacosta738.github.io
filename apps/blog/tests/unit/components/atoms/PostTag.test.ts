@@ -1,6 +1,6 @@
+import PostTag from "@blog/components/atoms/PostTag.astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { expect, test } from "vitest";
-import PostTag from "@/components/atoms/PostTag.astro";
 
 const mockTag = {
 	id: "en/tags/astro",
@@ -22,7 +22,7 @@ test("PostTag renders with default props", async () => {
 	expect(result).not.toContain("post.aria.tag");
 });
 
-test("PostTag renders with a different locale", async () => {
+test("PostTag uses the canonical route without a locale prefix", async () => {
 	const container = await AstroContainer.create();
 	const result = await container.renderToString(PostTag, {
 		props: {
@@ -32,6 +32,6 @@ test("PostTag renders with a different locale", async () => {
 	});
 
 	expect(result).toContain("Astro");
-	expect(result).toContain('href="/es/tag/astro/"');
+	expect(result).toContain('href="/tag/astro/"');
 	expect(result).not.toContain("post.aria.tag");
 });

@@ -37,9 +37,9 @@ export const getNotionLoaderConfig = (): NotionLoaderConfig => {
 	const requiredType = "Article";
 	const requiredStatus = "Ready";
 	const notionToday = new Date().toISOString().slice(0, 10);
-	const defaultAuthorId = "en/yuniel-acosta-perez";
-	const defaultCategoryId = "en/software-development";
-	const defaultTags = (process.env.NOTION_DEFAULT_TAG_IDS ?? "en/tech")
+	const defaultAuthorId = "es/yuniel-acosta-perez";
+	const defaultCategoryId = "es/software-development";
+	const defaultTags = (process.env.NOTION_DEFAULT_TAG_IDS ?? "es/tech")
 		.split(",")
 		.map((tag) => tag.trim())
 		.filter(Boolean);

@@ -28,7 +28,7 @@ vi.mock("@blog/i18n/ui", () => ({
 }));
 
 vi.mock("@blog/i18n/types", () => ({
-	DEFAULT_LOCALE: "en",
+	DEFAULT_LOCALE: "es",
 	LOCALES: { en: "English", es: "Spanish" },
 	get SHOW_DEFAULT_LANG_IN_URL() {
 		return mockShowDefaultLang();
@@ -61,9 +61,9 @@ describe("useTranslations", () => {
 		expect(t("hello")).toBe("Hola");
 	});
 
-	test("falls back to DEFAULT_LOCALE when key is missing in specified language", () => {
+	test("does not fall back to English for a missing Spanish key", () => {
 		const t = useTranslations("es");
-		expect(t("missing")).toBe("This exists in English");
+		expect(t("missing")).toBe("missing");
 	});
 
 	test("returns the key itself when translation doesn't exist in any language", () => {
@@ -80,13 +80,13 @@ describe("useTranslations", () => {
 		expect(t(multilingual)).toBe("Hola mundo");
 	});
 
-	test("falls back to DEFAULT_LOCALE when key is missing in multilingual object", () => {
+	test("does not use English when a Spanish translation is missing", () => {
 		const t = useTranslations("es");
 		const multilingual: Multilingual = {
 			en: "English only",
 			// No Spanish translation
 		};
-		expect(t(multilingual)).toBe("English only");
+		expect(t(multilingual)).toBe("");
 	});
 
 	test("returns empty string when multilingual object has no matching language", () => {
@@ -125,10 +125,10 @@ describe("useTranslatedPath", () => {
 		mockShowDefaultLang.mockReturnValue(false); // Default value
 	});
 
-	test("translates a simple path to a non-default language", () => {
+	test("keeps paths unprefixed when a target language is provided", () => {
 		mockShowDefaultLang.mockReturnValue(false);
 		const translatePath = useTranslatedPath("en");
-		expect(translatePath("/about", "es")).toBe("/es/about");
+		expect(translatePath("/about", "es")).toBe("/about");
 	});
 
 	test("when SHOW_DEFAULT_LANG_IN_URL is false, default language has no prefix", () => {
@@ -143,31 +143,29 @@ describe("useTranslatedPath", () => {
 		expect(translatePath("/en/about", "en")).toBe("/about");
 	});
 
-	test("when SHOW_DEFAULT_LANG_IN_URL is true, default language has prefix", () => {
+	test("does not add a prefix when SHOW_DEFAULT_LANG_IN_URL is true", () => {
 		mockShowDefaultLang.mockReturnValue(true);
 		const translatePath = useTranslatedPath("en");
-		expect(translatePath("/about", "en")).toBe("/en/about");
+		expect(translatePath("/about", "en")).toBe("/about");
 	});
 
 	test("normalizes paths without a leading slash", () => {
 		mockShowDefaultLang.mockReturnValue(false);
 		const translatePath = useTranslatedPath("en");
-		expect(translatePath("about", "es")).toBe("/es/about");
+		expect(translatePath("about", "es")).toBe("/about");
 	});
 
 	test("prevents duplicate language prefixes", () => {
 		mockShowDefaultLang.mockReturnValue(true);
 		const translatePath = useTranslatedPath("en");
-		expect(translatePath("/en/about", "en")).toBe("/en/about");
-		expect(translatePath("/es/privacy-policy", "es")).toBe(
-			"/es/privacy-policy",
-		);
+		expect(translatePath("/en/about", "en")).toBe("/about");
+		expect(translatePath("/es/privacy-policy", "es")).toBe("/privacy-policy");
 	});
 
 	test("uses the current language when no target language is specified", () => {
 		mockShowDefaultLang.mockReturnValue(false);
 		const translatePath = useTranslatedPath("es");
-		expect(translatePath("/about")).toBe("/es/about");
+		expect(translatePath("/about")).toBe("/about");
 	});
 });
 
@@ -237,16 +235,8 @@ describe("getLocalePaths", () => {
 });
 
 describe("localeParams", () => {
-	test("returns params for route locales when default lang is hidden", () => {
-		// Default locale should be excluded when SHOW_DEFAULT_LANG_IN_URL is false
+	test("does not produce language params for the Spanish-only blog", () => {
 		const langs = localeParams.map((param) => param.params.lang);
-		expect(langs).toEqual(["es"]);
-
-		// Each entry should have a params object with a lang property
-		for (const param of localeParams) {
-			expect(param).toHaveProperty("params");
-			expect(param.params).toHaveProperty("lang");
-			expect(typeof param.params.lang).toBe("string");
-		}
+		expect(langs).toEqual([]);
 	});
 });

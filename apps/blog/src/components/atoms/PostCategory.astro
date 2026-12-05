@@ -1,10 +1,34 @@
 ---
-import type { ComponentProps } from "astro/types";
-import SharedPostCategory from "../../../../../packages/shared/src/components/atoms/PostCategory.astro";
+import { type Lang, useTranslatedPath } from "@blog/i18n";
+import type { HTMLAttributes } from "astro/types";
+import { routes } from "@/configs/route.path";
+import type Category from "@/core/category/category.model";
+import { cleanEntityId } from "@/lib/collection.entity";
+import { cn } from "@/lib/utils";
 
-const props = Astro.props as ComponentProps<typeof SharedPostCategory>;
+interface Props extends HTMLAttributes<"a"> {
+	category: Category;
+	currentLocale: Lang;
+}
+
+const {
+	category,
+	currentLocale,
+	class: className,
+	...attrs
+} = Astro.props as Props;
+const translatePath = useTranslatedPath(currentLocale);
 ---
 
-<SharedPostCategory {...props}>
-	<slot />
-</SharedPostCategory>
+<a
+	class={cn(
+		"inline-flex items-center min-h-6 px-2 py-1 rounded-sm w-fit text-[11px] tracking-widest uppercase transition-colors hover:opacity-80 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none",
+		className,
+	)}
+	href={translatePath(
+		`/${routes.category}/${cleanEntityId(category.slug).toLowerCase()}/`,
+	)}
+	{...attrs}
+>
+	{category.title}
+</a>

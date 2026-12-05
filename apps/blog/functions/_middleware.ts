@@ -29,17 +29,14 @@ export async function onRequest(
 	context: PagesFunctionContext,
 ): Promise<Response> {
 	const url = new URL(context.request.url);
-	if (
-		(context.request.method === "GET" || context.request.method === "HEAD") &&
-		["/", "/blog", "/blog/", "/en", "/en/", "/en/blog", "/en/blog/"].includes(
-			url.pathname,
-		)
-	) {
-		url.pathname = "/es/";
-		return Response.redirect(url, 301);
+	const response = await context.next();
+	if (/^\/(?:en|es)(?:\/|$)/.test(url.pathname)) {
+		const headers = new Headers(response.headers);
+		headers.delete("location");
+		headers.set("Content-Security-Policy", CSP_HEADER_VALUE);
+		return new Response(response.body, { status: 404, headers });
 	}
 
-	const response = await context.next();
 	response.headers.set("Content-Security-Policy", CSP_HEADER_VALUE);
 	return response;
 }
