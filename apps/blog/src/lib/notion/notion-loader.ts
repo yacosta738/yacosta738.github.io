@@ -1097,6 +1097,18 @@ export const createCachedNotionLoader = (
 		...loaderOptions
 	} = options;
 	const baseLoader = createNotionLoaderNoImages(loaderOptions);
+	const requireLiveNotion =
+		Boolean(loaderOptions.auth && loaderOptions.database_id) &&
+		["1", "true", "yes"].includes(
+			process.env.BLOG_REQUIRE_NOTION?.trim().toLowerCase() ?? "",
+		);
+	const assertRequiredContent = (context: LoaderContext) => {
+		if (requireLiveNotion && context.store.entries().length === 0) {
+			throw new Error(
+				"BLOG_REQUIRE_NOTION=1 but the live Notion loader produced no articles.",
+			);
+		}
+	};
 
 	return {
 		name: "notion-articles-loader",
@@ -1124,6 +1136,7 @@ export const createCachedNotionLoader = (
 					parseData: async ({ data }) => data,
 				});
 				if (process.env.NOTION_LOADER_SKIP_MAP === "1") {
+					assertRequiredContent(context);
 					return;
 				}
 
@@ -1144,6 +1157,11 @@ export const createCachedNotionLoader = (
 					imageDir,
 					context,
 				);
+				if (requireLiveNotion && persistedEntries.length === 0) {
+					throw new Error(
+						"BLOG_REQUIRE_NOTION=1 but the live Notion loader produced no articles.",
+					);
+				}
 
 				await writeCache(cacheUrl, {
 					version: 1,
@@ -1182,6 +1200,8 @@ export const createCachedNotionLoader = (
 					);
 				}
 			}
+
+			assertRequiredContent(context);
 		},
 	};
 };

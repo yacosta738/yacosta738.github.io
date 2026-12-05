@@ -27,13 +27,15 @@ const noSourceWarning =
 	"[blog:build] No Notion content source available: building the blog without the Notion articles. " +
 	"Set NOTION_TOKEN and NOTION_DATABASE_ID, or run the Notion sync to generate .cache/notion-loader.json.";
 const validationFailedWarning =
-	"[blog:build] The Notion content validation failed; the published articles may miss tags, categories or authors.";
+	"[blog:build] The Notion snapshot validation failed. Review the notion:validate output above for invalid snapshot structure, remote Notion images, or missing local image files.";
 const validationFailedRequired =
-	"[blog:build] The Notion content validation failed; the published articles would miss tags, categories or authors. " +
-	"Run the Notion taxonomy sync to create the missing files and retry.";
+	"[blog:build] The Notion snapshot validation failed; required content cannot be published. " +
+	"Review the notion:validate output above for invalid snapshot structure, remote Notion images, or missing local image files.";
 const syncFailedRequired =
 	"[blog:build] The Notion sync failed and no usable snapshot was produced. " +
 	"Configure the Notion secrets (NOTION_TOKEN, NOTION_DATABASE_ID) and retry.";
+const emptySnapshotWarning =
+	"[blog:build] The Notion snapshot contains 0 entries; building the blog without the Notion articles.";
 
 const environmentKeys = [
 	"BLOG_CONTENT_SOURCE",
@@ -48,6 +50,7 @@ const originalEnvironment = Object.fromEntries(
 let snapshotExists = false;
 let snapshotEntries = 0;
 let createSnapshotAfterSync = false;
+let snapshotEntriesAfterValidation: number | null = null;
 let failedCommands = new Set<string>();
 let commandExitCodes: number[] = [];
 
@@ -58,6 +61,7 @@ beforeEach(() => {
 	snapshotExists = false;
 	snapshotEntries = 0;
 	createSnapshotAfterSync = false;
+	snapshotEntriesAfterValidation = null;
 	failedCommands = new Set();
 	commandExitCodes = [];
 
@@ -74,6 +78,12 @@ beforeEach(() => {
 		queueMicrotask(() => {
 			if (args[0] === "notion:sync" && createSnapshotAfterSync) {
 				snapshotExists = true;
+			}
+			if (
+				args[0] === "notion:validate" &&
+				snapshotEntriesAfterValidation !== null
+			) {
+				snapshotEntries = snapshotEntriesAfterValidation;
 			}
 			const exitCode = failedCommands.has(args[0]) ? 1 : 0;
 			commandExitCodes.push(exitCode);
@@ -142,6 +152,23 @@ describe("prepareBlogContent", () => {
 		});
 		expect(mocks.spawn).toHaveBeenCalledTimes(1);
 		expect(mocks.spawn.mock.calls[0][1]).toEqual(["notion:validate"]);
+	});
+
+	it("disables optional content when validation sees an emptied snapshot", async () => {
+		snapshotExists = true;
+		snapshotEntries = 1;
+		snapshotEntriesAfterValidation = 0;
+		const consoleError = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+
+		await expect(prepareBlogContent()).resolves.toMatchObject({
+			astroMode: "disabled",
+			requiresSync: false,
+			failure: null,
+			warning: null,
+		});
+		expect(consoleError).toHaveBeenCalledWith(emptySnapshotWarning);
 	});
 
 	it("warns but keeps a usable snapshot when optional validation fails", async () => {
