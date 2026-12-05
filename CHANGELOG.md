@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.1](https://github.com/yacosta738/yacosta738.github.io/compare/v6.1.0...v6.1.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** Update dependency minimatch to ^11.0.10 [SECURITY] ([#2108](https://github.com/yacosta738/yacosta738.github.io/issues/2108)) ([c66ee3c](https://github.com/yacosta738/yacosta738.github.io/commit/c66ee3ce96649a1a16543dfde4bcdca43f7fc043))
+
 ## [6.1.0](https://github.com/yacosta738/yacosta738.github.io/compare/v6.0.1...v6.1.0) (2026-12-05)
 
 
