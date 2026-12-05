@@ -8,6 +8,10 @@ export default getViteConfig({
 	resolve: {
 		alias: [
 			{
+				find: /^\.\/_csp-hashes\.generated\.js$/,
+				replacement: path.resolve("./tests/mocks/csp-hashes.generated.ts"),
+			},
+			{
 				find: "@blog/",
 				replacement: `${path.resolve("./src")}/`,
 			},
