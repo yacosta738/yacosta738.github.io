@@ -1014,7 +1014,7 @@ const applyCache = async (
 	transformCachedHtml?: (html: string) => string,
 ): Promise<boolean> => {
 	const cache = await readCache(cacheUrl);
-	if (!cache) {
+	if (!cache || cache.entries.length === 0) {
 		return false;
 	}
 
@@ -1101,6 +1101,17 @@ export const createCachedNotionLoader = (
 	return {
 		name: "notion-articles-loader",
 		async load(context) {
+			const requireNotion = ["1", "true", "yes"].includes(
+				process.env.BLOG_REQUIRE_NOTION?.trim().toLowerCase() ?? "",
+			);
+			const assertRequiredEntries = (hasEntries: boolean) => {
+				if (requireNotion && !hasEntries) {
+					throw new FatalNotionValidationError(
+						"BLOG_REQUIRE_NOTION=1 but the Notion loader found no articles and no usable snapshot.",
+					);
+				}
+			};
+
 			if (!loaderOptions.auth || !loaderOptions.database_id) {
 				context.logger.info(
 					"Notion credentials missing; falling back to cached entries.",
@@ -1110,6 +1121,7 @@ export const createCachedNotionLoader = (
 					cacheUrl,
 					transformCachedHtml,
 				);
+				assertRequiredEntries(hasCache);
 				if (!hasCache) {
 					context.logger.warn(
 						"No Notion cache found; continuing without Notion entries.",
@@ -1135,6 +1147,16 @@ export const createCachedNotionLoader = (
 					defaultCategoryId,
 					defaultTags,
 				});
+
+				if (requireNotion && mappedEntries.length === 0) {
+					const hasCache = await applyCache(
+						context,
+						cacheUrl,
+						transformCachedHtml,
+					);
+					assertRequiredEntries(hasCache);
+					return;
+				}
 
 				// Download Notion S3 images to local public directory
 				// so they persist beyond the ~1h S3 signed URL expiry.
@@ -1176,6 +1198,7 @@ export const createCachedNotionLoader = (
 					cacheUrl,
 					transformCachedHtml,
 				);
+				assertRequiredEntries(hasCache);
 				if (!hasCache) {
 					context.logger.warn(
 						"No Notion cache found; continuing without Notion entries.",

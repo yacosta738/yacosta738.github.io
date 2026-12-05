@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { NOTION_VALIDATION_EXIT } from "./blog-content-plan.mjs";
 import { findMissingReferences } from "./notion-content-validation.mjs";
 
 const appRoot = resolve(process.cwd());
@@ -143,9 +144,21 @@ const assertReferencesResolve = (entries) => {
 		)
 		.join(", ");
 
+	const advice = [];
+	if (missing.some(({ collection }) => collection !== "authors")) {
+		advice.push(
+			'Run "pnpm --filter=blog notion:sync-taxonomy" for missing tags and categories.',
+		);
+	}
+	if (missing.some(({ collection }) => collection === "authors")) {
+		advice.push(
+			"Restore the missing author JSON file or correct the author reference in Notion.",
+		);
+	}
+
 	throw new Error(
 		`Missing local collection entries for ${missing.length} Notion reference(s): ${details}. ` +
-			'Run "pnpm --filter=blog notion:sync-taxonomy" to create the missing files.',
+			advice.join(" "),
 	);
 };
 
@@ -159,13 +172,20 @@ const run = async () => {
 
 	const snapshot = readSnapshot(snapshotPath);
 	assertNoRemoteNotionImages(snapshot.entries);
-	assertReferencesResolve(snapshot.entries);
 
 	for (const assetPath of collectLocalNotionAssetPaths(snapshot.entries)) {
 		const absolutePath = resolve(appRoot, "public", `.${assetPath}`);
 		if (!existsSync(absolutePath)) {
 			throw new Error(`Missing local Notion asset: ${assetPath}`);
 		}
+	}
+
+	try {
+		assertReferencesResolve(snapshot.entries);
+	} catch (error) {
+		console.error("[notion:validate] failed", error);
+		process.exitCode = NOTION_VALIDATION_EXIT.REFERENCES;
+		return;
 	}
 
 	console.log(
@@ -177,5 +197,5 @@ try {
 	await run();
 } catch (error) {
 	console.error("[notion:validate] failed", error);
-	process.exitCode = 1;
+	process.exitCode = NOTION_VALIDATION_EXIT.INTEGRITY;
 }

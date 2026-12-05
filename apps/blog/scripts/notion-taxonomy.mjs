@@ -9,6 +9,7 @@
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { readNotionTagLabels } from "../src/lib/notion/notion-tag-labels.mjs";
 
 export const DEFAULT_TAXONOMY_PROPERTIES = {
 	tags: "Tags",
@@ -38,20 +39,6 @@ const readSelect = (property) => {
 	return undefined;
 };
 
-const readMultiSelect = (property) => {
-	if (!property || typeof property !== "object") {
-		return [];
-	}
-
-	if (property.type === "multi_select") {
-		return property.multi_select
-			.map((item) => item.name?.trim())
-			.filter(Boolean);
-	}
-
-	return [];
-};
-
 /**
  * Extracts the taxonomy labels used by a list of Notion pages.
  *
@@ -69,7 +56,7 @@ export const collectTaxonomyFromPages = (
 	for (const page of pages ?? []) {
 		const pageProperties = page?.properties ?? {};
 
-		for (const tag of readMultiSelect(pageProperties[properties.tags])) {
+		for (const tag of readNotionTagLabels(pageProperties[properties.tags])) {
 			tags.add(tag);
 		}
 
@@ -91,7 +78,7 @@ export const collectTaxonomyFromPages = (
  * @param {Iterable<string>} params.tags Tag labels.
  * @param {Iterable<string>} params.categories Category labels.
  * @param {string[]} params.locales Locales to materialise.
- * @param {string[]} params.existingFiles Existing `<locale>/<slug>` entries.
+ * @param {string[]} params.existingFiles Existing `<kind>/<locale>/<slug>` entries.
  * @returns {Array<{ kind: string, locale: string, slug: string, title: string }>}
  */
 export const planTaxonomyFiles = ({
@@ -114,10 +101,12 @@ export const planTaxonomyFiles = ({
 			}
 
 			for (const locale of locales) {
-				if (existing.has(`${locale}/${slug}`)) {
+				const identity = `${kind}/${locale}/${slug}`;
+				if (existing.has(identity)) {
 					continue;
 				}
 
+				existing.add(identity);
 				plan.push({ kind, locale, slug, title: value });
 			}
 		}
@@ -152,7 +141,7 @@ const listExistingTaxonomyFiles = async (dataRoot) => {
 					continue;
 				}
 
-				existing.push(`${locale}/${file.replace(/\.md$/, "")}`);
+				existing.push(`${kind}/${locale}/${file.replace(/\.md$/, "")}`);
 			}
 		}
 	}
@@ -164,7 +153,7 @@ const writeFrontmatterFile = async (dir, slug, title) => {
 	await fs.mkdir(dir, { recursive: true });
 	await fs.writeFile(
 		path.join(dir, `${slug}.md`),
-		`---\ntitle: ${title}\n---\n\n`,
+		`---\ntitle: ${JSON.stringify(title)}\n---\n\n`,
 		"utf-8",
 	);
 };

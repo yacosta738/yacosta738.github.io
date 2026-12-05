@@ -14,6 +14,9 @@ export const BLOG_CONTENT_SOURCE = {
 	DISABLED: "disabled",
 };
 
+// Both the validation CLI and its runner use this process-level contract.
+export const NOTION_VALIDATION_EXIT = { REFERENCES: 1, INTEGRITY: 2 };
+
 const CONTENT_SOURCES = Object.values(BLOG_CONTENT_SOURCE);
 
 export const isBlogContentSource = (value) => CONTENT_SOURCES.includes(value);
@@ -40,6 +43,8 @@ const SYNC_FAILED_REQUIRED =
 	"[blog:build] The Notion sync failed and no usable snapshot was produced. " +
 	"Configure the Notion secrets (NOTION_TOKEN, NOTION_DATABASE_ID) and retry.";
 
+const INVALID_SNAPSHOT =
+	"[blog:build] The Notion snapshot failed integrity validation. Regenerate the snapshot and check its image assets.";
 const VALIDATION_FAILED_WARNING =
 	"[blog:build] The Notion content validation failed; the published articles may miss tags, categories or authors.";
 
@@ -158,6 +163,7 @@ export const resolveBlogContentPlan = ({
  *
  * @param {object} params
  * @param {boolean} params.syncFailed Whether the sync step failed.
+ * @param {boolean} [params.integrityFailed] Whether the snapshot or its assets failed integrity checks.
  * @param {boolean} [params.validateFailed] Whether the content validation failed.
  * @param {number} [params.snapshotEntries] Number of entries stored in the Notion snapshot.
  * @param {boolean} [params.requireNotion] Whether the build must fail without Notion content.
@@ -166,6 +172,7 @@ export const resolveBlogContentPlan = ({
 export const resolvePostSyncPlan = ({
 	syncFailed,
 	validateFailed = false,
+	integrityFailed = false,
 	snapshotEntries = 0,
 	requireNotion = false,
 }) => {
@@ -182,6 +189,16 @@ export const resolvePostSyncPlan = ({
 			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
 			failure: requireNotion ? EMPTY_SNAPSHOT_REQUIRED : null,
 			warning: requireNotion ? null : EMPTY_SNAPSHOT_WARNING,
+		};
+	}
+
+	if (integrityFailed) {
+		return {
+			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
+			failure: requireNotion ? INVALID_SNAPSHOT : null,
+			warning: requireNotion
+				? null
+				: `${INVALID_SNAPSHOT} Building without Notion articles.`,
 		};
 	}
 

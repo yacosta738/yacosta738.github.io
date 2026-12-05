@@ -200,6 +200,32 @@ describe("createCachedNotionLoader live sync", () => {
 		await rm(tempDir, { recursive: true, force: true });
 	});
 
+	it.each([false, true])(
+		"fails required live content without a usable snapshot (API failure: %s)",
+		async (apiFailure) => {
+			vi.stubEnv("BLOG_REQUIRE_NOTION", "1");
+			vi.stubEnv("NOTION_LOADER_RENDER", "0");
+			if (apiFailure) globalThis.__notionImportError = "api token is invalid";
+			else globalThis.__notionPages = [];
+			const tempDir = await mkdtemp(path.join(os.tmpdir(), "notion-required-"));
+			try {
+				const { createCachedNotionLoader } = await importLoader();
+				const loader = createCachedNotionLoader({
+					auth: "token",
+					database_id: "db",
+					cacheUrl: new URL("missing.json", pathToFileURL(`${tempDir}/`)),
+				});
+				await expect(
+					loader.load(createContext(createStore(), createLogger())),
+				).rejects.toThrow(
+					"the Notion loader found no articles and no usable snapshot",
+				);
+			} finally {
+				await rm(tempDir, { recursive: true, force: true });
+			}
+		},
+	);
+
 	it("emits a targeted warning for invalid tokens", async () => {
 		const tempDir = await mkdtemp(path.join(os.tmpdir(), "notion-errors-"));
 		const baseUrl = pathToFileURL(`${tempDir}/`);

@@ -30,7 +30,13 @@ export default getViteConfig({
 		coverage: {
 			enabled: true,
 			reporter: ["text", "json", "html", "lcov"],
-			include: ["src/**/*.ts", "src/**/*.js", "src/**/*.astro"],
+			include: [
+				"src/**/*.ts",
+				"src/**/*.js",
+				"src/**/*.astro",
+				"scripts/blog-content-plan.mjs",
+				"scripts/run-astro-command.mjs",
+			],
 			exclude: [
 				"src/env.d.ts",
 				// Exclude all Astro pages - they are hard to unit test

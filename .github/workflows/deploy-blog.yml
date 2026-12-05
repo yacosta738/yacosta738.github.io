@@ -6,6 +6,8 @@ on:
     paths:
       - "apps/blog/**"
       - "packages/shared/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
       - ".github/workflows/deploy-blog.yml"
       - ".github/actions/**"
   workflow_dispatch:
@@ -76,10 +78,10 @@ jobs:
       deployments: write
       pull-requests: write
     outputs:
-      url: ${{ steps.deploy.outputs.url }}
+      url: ${{ steps.deploy.outputs.deployment-url }}
     environment:
       name: ${{ inputs.environment || 'production' }}
-      url: ${{ steps.deploy.outputs.url }}
+      url: ${{ steps.deploy.outputs.deployment-url }}
     steps:
       - name: Checkout code
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -112,12 +114,16 @@ jobs:
           workingDirectory: apps/blog
 
       - name: Deployment summary
+        env:
+          DEPLOY_ENV: ${{ inputs.environment == 'preview' && 'preview' || 'production' }}
+          DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url }}
+          COMMIT_SHA: ${{ github.sha }}
+          DEPLOY_BRANCH: ${{ inputs.environment == 'preview' && 'preview' || 'main' }}
         run: |
-          cat <<'EOF' >> "$GITHUB_STEP_SUMMARY"
-          ## 🚀 Blog Deployment Complete
-
-          - **Environment**: ${{ inputs.environment || 'production' }}
-          - **URL**: ${{ steps.deploy.outputs.url }}
-          - **Commit**: `${{ github.sha }}`
-          - **Branch**: `${{ inputs.environment == 'preview' && 'preview' || 'main' }}`
-          EOF
+          {
+            printf '%s\n\n' '## 🚀 Blog Deployment Complete'
+            printf -- '- **Environment**: %s\n' "$DEPLOY_ENV"
+            printf -- '- **URL**: %s\n' "$DEPLOY_URL"
+            printf -- '- **Commit**: `%s`\n' "$COMMIT_SHA"
+            printf -- '- **Branch**: `%s`\n' "$DEPLOY_BRANCH"
+          } >> "$GITHUB_STEP_SUMMARY"

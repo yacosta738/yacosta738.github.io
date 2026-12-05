@@ -58,6 +58,24 @@ describe("collectTaxonomyFromPages", () => {
 		expect([...taxonomy.categories]).toEqual(["Software Development"]);
 	});
 
+	it("uses names and titles from tag relations without treating IDs as labels", () => {
+		const { tags } = collectTaxonomyFromPages([
+			{
+				properties: {
+					Tags: {
+						type: "relation",
+						relation: [
+							{ id: "1", name: "Kafka" },
+							{ id: "2", title: "Design: Patterns" },
+							{ id: "3" },
+						],
+					},
+				},
+			},
+		]);
+		expect([...tags]).toEqual(["Kafka", "Design: Patterns"]);
+	});
+
 	it("ignores pages without taxonomy properties", () => {
 		const taxonomy = collectTaxonomyFromPages([{ properties: {} }, {}]);
 
@@ -96,7 +114,7 @@ describe("planTaxonomyFiles", () => {
 			tags: ["Kafka"],
 			categories: [],
 			locales: ["es", "en"],
-			existingFiles: ["es/kafka"],
+			existingFiles: ["tags/es/kafka"],
 		});
 
 		expect(plan).toEqual([
@@ -107,6 +125,17 @@ describe("planTaxonomyFiles", () => {
 				title: "Kafka",
 			},
 		]);
+	});
+
+	it("does not mistake an existing category for a matching tag", () => {
+		expect(
+			planTaxonomyFiles({
+				tags: ["Tools"],
+				categories: ["Tools"],
+				locales: ["es"],
+				existingFiles: ["categories/es/tools"],
+			}),
+		).toEqual([{ kind: "tags", locale: "es", slug: "tools", title: "Tools" }]);
 	});
 
 	it("skips labels without a usable slug", () => {
@@ -191,7 +220,7 @@ describe("syncNotionTaxonomy", () => {
 					properties: {
 						Tags: {
 							type: "multi_select",
-							multi_select: [{ name: "Kafka" }],
+							multi_select: [{ name: "Kafka" }, { name: "Design: Patterns" }],
 						},
 						Category: {
 							type: "select",
@@ -208,7 +237,7 @@ describe("syncNotionTaxonomy", () => {
 			});
 
 			expect(result).toEqual({
-				createdTags: 1,
+				createdTags: 2,
 				createdCategories: 1,
 			});
 
@@ -216,13 +245,19 @@ describe("syncNotionTaxonomy", () => {
 				path.join(dataRoot, "tags", "es", "kafka.md"),
 				"utf-8",
 			);
-			expect(tagContent).toContain("title: Kafka");
+			expect(tagContent).toContain('title: "Kafka"');
+
+			const punctuationContent = await readFile(
+				path.join(dataRoot, "tags", "es", "design-patterns.md"),
+				"utf-8",
+			);
+			expect(punctuationContent).toContain('title: "Design: Patterns"');
 
 			const categoryContent = await readFile(
 				path.join(dataRoot, "categories", "es", "software-development.md"),
 				"utf-8",
 			);
-			expect(categoryContent).toContain("title: Software Development");
+			expect(categoryContent).toContain('title: "Software Development"');
 
 			const secondRun = await syncNotionTaxonomy({
 				pages,

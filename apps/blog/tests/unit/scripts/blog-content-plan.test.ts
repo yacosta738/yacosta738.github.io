@@ -1,18 +1,166 @@
 import { describe, expect, it } from "vitest";
 import {
+	BLOG_CONTENT_SOURCE,
+	isBlogContentSource,
 	resolveBlogContentPlan,
 	resolvePostSyncPlan,
 } from "../../../scripts/blog-content-plan.mjs";
 
+const noSourceWarning =
+	"[blog:build] No Notion content source available: building the blog without the Notion articles. " +
+	"Set NOTION_TOKEN and NOTION_DATABASE_ID, or run the Notion sync to generate .cache/notion-loader.json.";
+const noSourceRequired =
+	"[blog:build] BLOG_REQUIRE_NOTION=1 but no Notion content source is available: " +
+	"the snapshot (.cache/notion-loader.json) is missing and NOTION_TOKEN/NOTION_DATABASE_ID are not set. " +
+	"Configure the Notion secrets or unset BLOG_REQUIRE_NOTION.";
+const emptySnapshotWarning =
+	"[blog:build] The Notion snapshot contains 0 entries; building the blog without the Notion articles.";
+const emptySnapshotRequired =
+	"[blog:build] The Notion snapshot contains 0 entries; the blog would be published without the Notion articles.";
+const syncFailedWarning =
+	"[blog:build] The Notion sync failed; building the blog without the Notion articles.";
+const syncFailedRequired =
+	"[blog:build] The Notion sync failed and no usable snapshot was produced. " +
+	"Configure the Notion secrets (NOTION_TOKEN, NOTION_DATABASE_ID) and retry.";
+const validationFailedWarning =
+	"[blog:build] The Notion content validation failed; the published articles may miss tags, categories or authors.";
+const validationFailedRequired =
+	"[blog:build] The Notion content validation failed; the published articles would miss tags, categories or authors. " +
+	"Run the Notion taxonomy sync to create the missing files and retry.";
+
 describe("resolveBlogContentPlan", () => {
-	it("keeps the snapshot source when the snapshot has entries", () => {
+	it("recognizes only supported content sources", () => {
+		expect(isBlogContentSource(BLOG_CONTENT_SOURCE.SNAPSHOT)).toBe(true);
+		expect(isBlogContentSource(BLOG_CONTENT_SOURCE.LIVE)).toBe(true);
+		expect(isBlogContentSource(BLOG_CONTENT_SOURCE.DISABLED)).toBe(true);
+		expect(isBlogContentSource("unknown")).toBe(false);
+	});
+
+	it("rejects an unsupported explicit source", () => {
+		expect(
+			resolveBlogContentPlan({
+				explicitSource: "unknown",
+				snapshotExists: false,
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
+			requiresSync: false,
+			failure:
+				'[blog:build] Invalid BLOG_CONTENT_SOURCE value "unknown". Use one of: snapshot, live, disabled.',
+			warning: null,
+		});
+	});
+
+	it("respects an explicit disabled source even when credentials exist", () => {
+		expect(
+			resolveBlogContentPlan({
+				explicitSource: BLOG_CONTENT_SOURCE.DISABLED,
+				snapshotExists: false,
+				notionToken: "token",
+				notionDatabaseId: "database",
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
+			requiresSync: false,
+			failure: null,
+			warning: null,
+		});
+	});
+
+	it("gives an explicit disabled source priority over a required usable snapshot", () => {
+		expect(
+			resolveBlogContentPlan({
+				explicitSource: BLOG_CONTENT_SOURCE.DISABLED,
+				snapshotExists: true,
+				snapshotEntries: 52,
+				notionToken: "token",
+				notionDatabaseId: "database",
+				requireNotion: true,
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
+			requiresSync: false,
+			failure: null,
+			warning: null,
+		});
+	});
+
+	it("uses an explicitly requested snapshot without Notion credentials", () => {
+		expect(
+			resolveBlogContentPlan({
+				explicitSource: BLOG_CONTENT_SOURCE.SNAPSHOT,
+				snapshotExists: true,
+				snapshotEntries: 52,
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.SNAPSHOT,
+			requiresSync: false,
+			failure: null,
+			warning: null,
+		});
+	});
+
+	it("uses an explicitly requested live source when both credentials exist", () => {
+		expect(
+			resolveBlogContentPlan({
+				explicitSource: BLOG_CONTENT_SOURCE.LIVE,
+				snapshotExists: false,
+				notionToken: "token",
+				notionDatabaseId: "database",
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.LIVE,
+			requiresSync: false,
+			failure: null,
+			warning: null,
+		});
+	});
+
+	it("rejects an explicitly requested live source without both credentials", () => {
+		expect(
+			resolveBlogContentPlan({
+				explicitSource: BLOG_CONTENT_SOURCE.LIVE,
+				snapshotExists: false,
+				notionToken: "token",
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.LIVE,
+			requiresSync: false,
+			failure:
+				"[blog:build] BLOG_CONTENT_SOURCE=live requires NOTION_TOKEN and NOTION_DATABASE_ID.",
+			warning: null,
+		});
+	});
+
+	it("requires a non-empty snapshot for an explicitly requested snapshot source", () => {
+		const missingSnapshot = resolveBlogContentPlan({
+			explicitSource: BLOG_CONTENT_SOURCE.SNAPSHOT,
+			snapshotExists: false,
+		});
+		const emptySnapshot = resolveBlogContentPlan({
+			explicitSource: BLOG_CONTENT_SOURCE.SNAPSHOT,
+			snapshotExists: true,
+			snapshotEntries: 0,
+		});
+
+		for (const result of [missingSnapshot, emptySnapshot]) {
+			expect(result).toEqual({
+				astroMode: BLOG_CONTENT_SOURCE.SNAPSHOT,
+				requiresSync: false,
+				failure:
+					"[blog:build] BLOG_CONTENT_SOURCE=snapshot requires the Notion snapshot at .cache/notion-loader.json, but it does not exist.",
+				warning: null,
+			});
+		}
+	});
+
+	it("uses snapshot mode when a usable snapshot already exists", () => {
 		expect(
 			resolveBlogContentPlan({
 				snapshotExists: true,
-				snapshotEntries: 52,
-				notionToken: "",
-				notionDatabaseId: "",
-				requireNotion: false,
+				snapshotEntries: 1,
+				notionToken: "token",
+				notionDatabaseId: "database",
 			}),
 		).toEqual({
 			astroMode: "snapshot",
@@ -22,14 +170,12 @@ describe("resolveBlogContentPlan", () => {
 		});
 	});
 
-	it("requires a sync when credentials exist but the snapshot is missing", () => {
+	it("syncs first when credentials exist but the snapshot is missing", () => {
 		expect(
 			resolveBlogContentPlan({
 				snapshotExists: false,
-				snapshotEntries: 0,
 				notionToken: "token",
 				notionDatabaseId: "database",
-				requireNotion: false,
 			}),
 		).toEqual({
 			astroMode: "snapshot",
@@ -39,209 +185,171 @@ describe("resolveBlogContentPlan", () => {
 		});
 	});
 
-	it("fails when Notion content is required but no source is available", () => {
-		const plan = resolveBlogContentPlan({
-			snapshotExists: false,
-			snapshotEntries: 0,
-			notionToken: "",
-			notionDatabaseId: "",
-			requireNotion: true,
-		});
-
-		expect(plan.astroMode).toBe("disabled");
-		expect(plan.requiresSync).toBe(false);
-		expect(plan.warning).toBeNull();
-		expect(plan.failure).toContain("NOTION_TOKEN");
-	});
-
-	it("warns instead of failing when Notion content is not required", () => {
-		const plan = resolveBlogContentPlan({
-			snapshotExists: false,
-			snapshotEntries: 0,
-			notionToken: "",
-			notionDatabaseId: "",
-			requireNotion: false,
-		});
-
-		expect(plan.astroMode).toBe("disabled");
-		expect(plan.failure).toBeNull();
-		expect(plan.warning).toContain("NOTION_TOKEN");
-	});
-
-	it("treats an empty snapshot as a missing source", () => {
-		const plan = resolveBlogContentPlan({
-			snapshotExists: true,
-			snapshotEntries: 0,
-			notionToken: "",
-			notionDatabaseId: "",
-			requireNotion: false,
-		});
-
-		expect(plan.astroMode).toBe("disabled");
-		expect(plan.failure).toBeNull();
-		expect(plan.warning).toContain("NOTION_TOKEN");
-	});
-
-	it("respects an explicit disabled source without warnings", () => {
+	it("disables Notion content when neither snapshot nor credentials are available", () => {
 		expect(
 			resolveBlogContentPlan({
-				explicitSource: "disabled",
-				snapshotExists: true,
-				snapshotEntries: 52,
-				notionToken: "token",
-				notionDatabaseId: "database",
-				requireNotion: true,
+				snapshotExists: false,
+				notionToken: "",
+				notionDatabaseId: "",
 			}),
 		).toEqual({
 			astroMode: "disabled",
 			requiresSync: false,
 			failure: null,
+			warning: noSourceWarning,
+		});
+	});
+
+	it("warns when an empty snapshot is the only potential source", () => {
+		expect(
+			resolveBlogContentPlan({
+				snapshotExists: true,
+				snapshotEntries: 0,
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
+			requiresSync: false,
+			failure: null,
+			warning: noSourceWarning,
+		});
+	});
+
+	it("fails when Notion content is required but no source is available", () => {
+		expect(
+			resolveBlogContentPlan({
+				snapshotExists: false,
+				requireNotion: true,
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
+			requiresSync: false,
+			failure: noSourceRequired,
 			warning: null,
 		});
 	});
 
-	it("respects an explicit snapshot source when the snapshot exists", () => {
+	it("syncs an existing empty snapshot when credentials are available", () => {
 		expect(
 			resolveBlogContentPlan({
-				explicitSource: "snapshot",
 				snapshotExists: true,
-				snapshotEntries: 52,
-				notionToken: "",
-				notionDatabaseId: "",
-				requireNotion: false,
+				snapshotEntries: 0,
+				notionToken: "token",
+				notionDatabaseId: "database",
 			}),
 		).toEqual({
-			astroMode: "snapshot",
-			requiresSync: false,
+			astroMode: BLOG_CONTENT_SOURCE.SNAPSHOT,
+			requiresSync: true,
 			failure: null,
 			warning: null,
 		});
 	});
 
-	it("fails when an explicit snapshot source has no snapshot file", () => {
-		const plan = resolveBlogContentPlan({
-			explicitSource: "snapshot",
-			snapshotExists: false,
-			snapshotEntries: 0,
-			notionToken: "token",
-			notionDatabaseId: "database",
-			requireNotion: false,
+	it("disables Notion content when only one credential is present", () => {
+		expect(
+			resolveBlogContentPlan({
+				snapshotExists: false,
+				notionToken: "token",
+				notionDatabaseId: "",
+			}),
+		).toEqual({
+			astroMode: "disabled",
+			requiresSync: false,
+			failure: null,
+			warning: noSourceWarning,
 		});
 
-		expect(plan.failure).toContain("snapshot");
-		expect(plan.warning).toBeNull();
-	});
-
-	it("fails when an explicit live source has no credentials", () => {
-		const plan = resolveBlogContentPlan({
-			explicitSource: "live",
-			snapshotExists: false,
-			snapshotEntries: 0,
-			notionToken: "",
-			notionDatabaseId: "",
-			requireNotion: false,
+		expect(
+			resolveBlogContentPlan({
+				snapshotExists: false,
+				notionToken: "",
+				notionDatabaseId: "database",
+			}),
+		).toEqual({
+			astroMode: "disabled",
+			requiresSync: false,
+			failure: null,
+			warning: noSourceWarning,
 		});
-
-		expect(plan.failure).toContain("NOTION_TOKEN");
-	});
-
-	it("fails on an invalid explicit source", () => {
-		const plan = resolveBlogContentPlan({
-			explicitSource: "bogus",
-			snapshotExists: true,
-			snapshotEntries: 52,
-			notionToken: "token",
-			notionDatabaseId: "database",
-			requireNotion: false,
-		});
-
-		expect(plan.failure).toContain("bogus");
 	});
 });
 
 describe("resolvePostSyncPlan", () => {
-	it("keeps the snapshot when the sync produced entries", () => {
-		expect(
-			resolvePostSyncPlan({
-				syncFailed: false,
-				snapshotEntries: 52,
-				requireNotion: false,
-			}),
-		).toEqual({
-			astroMode: "snapshot",
+	it("warns and disables content when a sync fails and Notion is optional", () => {
+		expect(resolvePostSyncPlan({ syncFailed: true })).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
 			failure: null,
+			warning: syncFailedWarning,
+		});
+	});
+
+	it("fails when a sync fails and Notion is required", () => {
+		expect(
+			resolvePostSyncPlan({ syncFailed: true, requireNotion: true }),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
+			failure: syncFailedRequired,
 			warning: null,
 		});
 	});
 
-	it("fails when the sync failed and Notion content is required", () => {
-		const plan = resolvePostSyncPlan({
-			syncFailed: true,
-			snapshotEntries: 0,
-			requireNotion: true,
+	it("warns and disables content when the sync produces an empty snapshot", () => {
+		expect(resolvePostSyncPlan({ syncFailed: false })).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
+			failure: null,
+			warning: emptySnapshotWarning,
 		});
-
-		expect(plan.astroMode).toBe("disabled");
-		expect(plan.warning).toBeNull();
-		expect(plan.failure).toContain("Notion sync");
 	});
 
-	it("warns when the sync failed and Notion content is not required", () => {
-		const plan = resolvePostSyncPlan({
-			syncFailed: true,
-			snapshotEntries: 0,
-			requireNotion: false,
+	it("fails when the sync produces an empty required snapshot", () => {
+		expect(
+			resolvePostSyncPlan({
+				syncFailed: false,
+				snapshotEntries: 0,
+				requireNotion: true,
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
+			failure: emptySnapshotRequired,
+			warning: null,
 		});
-
-		expect(plan.astroMode).toBe("disabled");
-		expect(plan.failure).toBeNull();
-		expect(plan.warning).toContain("Notion sync");
 	});
 
-	it("fails when the sync produced an empty snapshot", () => {
-		const plan = resolvePostSyncPlan({
-			syncFailed: false,
-			snapshotEntries: 0,
-			requireNotion: true,
+	it("warns when content validation fails but Notion is optional", () => {
+		expect(
+			resolvePostSyncPlan({
+				syncFailed: false,
+				validateFailed: true,
+				snapshotEntries: 1,
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.SNAPSHOT,
+			failure: null,
+			warning: validationFailedWarning,
 		});
-
-		expect(plan.failure).toContain("0 entries");
 	});
 
-	it("warns when the sync produced an empty snapshot and Notion is optional", () => {
-		const plan = resolvePostSyncPlan({
-			syncFailed: false,
-			snapshotEntries: 0,
-			requireNotion: false,
+	it("fails when content validation fails and Notion is required", () => {
+		expect(
+			resolvePostSyncPlan({
+				syncFailed: false,
+				validateFailed: true,
+				snapshotEntries: 1,
+				requireNotion: true,
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.SNAPSHOT,
+			failure: validationFailedRequired,
+			warning: null,
 		});
-
-		expect(plan.failure).toBeNull();
-		expect(plan.warning).toContain("0 entries");
 	});
 
-	it("fails when the content validation failed and Notion content is required", () => {
-		const plan = resolvePostSyncPlan({
-			syncFailed: false,
-			validateFailed: true,
-			snapshotEntries: 52,
-			requireNotion: true,
+	it("keeps a valid non-empty snapshot without warnings", () => {
+		expect(
+			resolvePostSyncPlan({ syncFailed: false, snapshotEntries: 1 }),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.SNAPSHOT,
+			failure: null,
+			warning: null,
 		});
-
-		expect(plan.astroMode).toBe("snapshot");
-		expect(plan.warning).toBeNull();
-		expect(plan.failure).toContain("validation");
-	});
-
-	it("warns when the content validation failed and Notion is optional", () => {
-		const plan = resolvePostSyncPlan({
-			syncFailed: false,
-			validateFailed: true,
-			snapshotEntries: 52,
-			requireNotion: false,
-		});
-
-		expect(plan.astroMode).toBe("snapshot");
-		expect(plan.failure).toBeNull();
-		expect(plan.warning).toContain("validation");
 	});
 });
