@@ -1,23 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { getBlogContentPlan } from "../../../scripts/blog-content-plan.mjs";
+import { resolveBlogContentPlan } from "../../../scripts/blog-content-plan.mjs";
 
-describe("getBlogContentPlan", () => {
-	it("uses snapshot mode when a cache file already exists", () => {
+const noSourceWarning =
+	"[blog:build] No Notion content source available: building the blog without the Notion articles. " +
+	"Set NOTION_TOKEN and NOTION_DATABASE_ID, or run the Notion sync to generate .cache/notion-loader.json.";
+
+describe("resolveBlogContentPlan", () => {
+	it("uses snapshot mode when a usable snapshot already exists", () => {
 		expect(
-			getBlogContentPlan({
+			resolveBlogContentPlan({
 				snapshotExists: true,
+				snapshotEntries: 1,
 				notionToken: "token",
 				notionDatabaseId: "database",
 			}),
 		).toEqual({
 			astroMode: "snapshot",
 			requiresSync: false,
+			failure: null,
+			warning: null,
 		});
 	});
 
 	it("syncs first when credentials exist but the snapshot is missing", () => {
 		expect(
-			getBlogContentPlan({
+			resolveBlogContentPlan({
 				snapshotExists: false,
 				notionToken: "token",
 				notionDatabaseId: "database",
@@ -25,12 +32,14 @@ describe("getBlogContentPlan", () => {
 		).toEqual({
 			astroMode: "snapshot",
 			requiresSync: true,
+			failure: null,
+			warning: null,
 		});
 	});
 
 	it("disables Notion content when neither snapshot nor credentials are available", () => {
 		expect(
-			getBlogContentPlan({
+			resolveBlogContentPlan({
 				snapshotExists: false,
 				notionToken: "",
 				notionDatabaseId: "",
@@ -38,12 +47,14 @@ describe("getBlogContentPlan", () => {
 		).toEqual({
 			astroMode: "disabled",
 			requiresSync: false,
+			failure: null,
+			warning: noSourceWarning,
 		});
 	});
 
 	it("disables Notion content when only one credential is present", () => {
 		expect(
-			getBlogContentPlan({
+			resolveBlogContentPlan({
 				snapshotExists: false,
 				notionToken: "token",
 				notionDatabaseId: "",
@@ -51,10 +62,12 @@ describe("getBlogContentPlan", () => {
 		).toEqual({
 			astroMode: "disabled",
 			requiresSync: false,
+			failure: null,
+			warning: noSourceWarning,
 		});
 
 		expect(
-			getBlogContentPlan({
+			resolveBlogContentPlan({
 				snapshotExists: false,
 				notionToken: "",
 				notionDatabaseId: "database",
@@ -62,6 +75,8 @@ describe("getBlogContentPlan", () => {
 		).toEqual({
 			astroMode: "disabled",
 			requiresSync: false,
+			failure: null,
+			warning: noSourceWarning,
 		});
 	});
 });
