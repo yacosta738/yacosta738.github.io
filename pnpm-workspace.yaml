@@ -68,7 +68,7 @@ catalog:
   kleur: ^4.1.5
   lefthook: ^2.1.16
   mdast-util-to-string: ^4.0.0
-  minimatch: ^11.0.9
+  minimatch: ^11.0.10
   notion-rehype-k: ^1.1.6
   npm-run-all2: ^9.1.0
   pagefind: 1.5.2
