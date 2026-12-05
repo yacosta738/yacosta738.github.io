@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, type Lang, LOCALES } from "@blog/i18n/types";
 import { type FileObject, fileToUrl } from "./notion-file";
+import { readNotionTagLabels } from "./notion-tag-labels.mjs";
 
 type NotionPageData = {
 	cover: unknown;
@@ -138,19 +139,6 @@ const readDateStart = (property: unknown): Date | undefined => {
 	return Number.isNaN(date.valueOf()) ? undefined : date;
 };
 
-const readMultiSelect = (property: unknown): string[] | undefined => {
-	const values = getTypedProperty<Array<{ name?: string }>>(
-		property,
-		"multi_select",
-	);
-	if (!values || values.length === 0) {
-		return undefined;
-	}
-	return values
-		.map((item) => item?.name)
-		.filter((value): value is string => Boolean(value));
-};
-
 const readCreatedTime = (property: unknown): Date | undefined => {
 	const value = getTypedProperty<string>(property, "created_time");
 	if (!value) {
@@ -209,12 +197,6 @@ const toRelationItems = (
 const resolveRelationIds = (property: unknown): string[] => {
 	return toRelationItems(property)
 		.map((item) => (item.id ? normalizeNotionId(item.id) : undefined))
-		.filter((value): value is string => Boolean(value));
-};
-
-const resolveRelationNames = (property: unknown): string[] => {
-	return toRelationItems(property)
-		.map((item) => item.name ?? item.title)
 		.filter((value): value is string => Boolean(value));
 };
 
@@ -360,14 +342,7 @@ const resolveTags = (
 	lang: Lang,
 ): string[] => {
 	const property = getProperty(properties, TAG_KEYS);
-	const tagNames = readMultiSelect(property);
-	const relationNames = resolveRelationNames(property);
-	const tags = tagNames ?? relationNames;
-	if (!tags || tags.length === 0) {
-		return [];
-	}
-
-	return tags
+	return readNotionTagLabels(property)
 		.map((name) => toReferenceId(lang, name))
 		.filter((value): value is string => Boolean(value));
 };

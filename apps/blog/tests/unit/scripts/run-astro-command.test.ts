@@ -52,6 +52,7 @@ let snapshotEntries = 0;
 let createSnapshotAfterSync = false;
 let snapshotEntriesAfterValidation: number | null = null;
 let failedCommands = new Set<string>();
+let integrityValidationFails = false;
 let commandExitCodes: number[] = [];
 
 beforeEach(() => {
@@ -64,6 +65,7 @@ beforeEach(() => {
 	snapshotEntriesAfterValidation = null;
 	failedCommands = new Set();
 	commandExitCodes = [];
+	integrityValidationFails = false;
 
 	mocks.existsSync.mockReset().mockImplementation((path) => {
 		return snapshotExists && String(path).endsWith(".cache/notion-loader.json");
@@ -85,7 +87,12 @@ beforeEach(() => {
 			) {
 				snapshotEntries = snapshotEntriesAfterValidation;
 			}
-			const exitCode = failedCommands.has(args[0]) ? 1 : 0;
+			const exitCode =
+				args[0] === "notion:validate" && integrityValidationFails
+					? 2
+					: failedCommands.has(args[0])
+						? 1
+						: 0;
 			commandExitCodes.push(exitCode);
 			child.emit("exit", exitCode);
 		});
@@ -187,6 +194,29 @@ describe("prepareBlogContent", () => {
 			warning: null,
 		});
 		expect(consoleError).toHaveBeenCalledWith(validationFailedWarning);
+	});
+
+	it("disables optional cached content on an integrity failure", async () => {
+		snapshotExists = true;
+		snapshotEntries = 1;
+		integrityValidationFails = true;
+		const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+		await expect(prepareBlogContent()).resolves.toMatchObject({
+			astroMode: "disabled",
+		});
+		expect(warn).toHaveBeenCalledWith(
+			expect.stringContaining("failed integrity validation"),
+		);
+	});
+
+	it("rejects required cached content on an integrity failure", async () => {
+		process.env.BLOG_REQUIRE_NOTION = "1";
+		snapshotExists = true;
+		snapshotEntries = 1;
+		integrityValidationFails = true;
+		await expect(prepareBlogContent()).rejects.toThrow(
+			"failed integrity validation",
+		);
 	});
 
 	it("fails when validation fails for required cached content", async () => {

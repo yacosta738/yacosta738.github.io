@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+	NOTION_VALIDATION_EXIT,
 	resolveBlogContentPlan,
 	resolvePostSyncPlan,
 } from "./blog-content-plan.mjs";
@@ -36,7 +37,8 @@ const run = (args, env = process.env) =>
 				return;
 			}
 
-			rejectPromise(new Error(`Command failed: pnpm ${args.join(" ")}`));
+			const error = new Error(`Command failed: pnpm ${args.join(" ")}`);
+			rejectPromise(Object.assign(error, { exitCode: code }));
 		});
 
 		child.on("error", rejectPromise);
@@ -56,6 +58,20 @@ const readSnapshotEntries = () => {
 		return Array.isArray(parsed?.entries) ? parsed.entries.length : 0;
 	} catch {
 		return 0;
+	}
+};
+
+const validateSnapshot = async () => {
+	try {
+		await run(["notion:validate"]);
+		return { validateFailed: false, integrityFailed: false };
+	} catch (error) {
+		const referencesFailed =
+			error?.exitCode === NOTION_VALIDATION_EXIT.REFERENCES;
+		return {
+			validateFailed: referencesFailed,
+			integrityFailed: !referencesFailed,
+		};
 	}
 };
 
@@ -84,7 +100,6 @@ export const prepareBlogContent = async () => {
 
 	if (plan.requiresSync) {
 		let syncFailed = false;
-		let validateFailed = false;
 
 		try {
 			await run(["notion:sync-taxonomy"]);
@@ -100,15 +115,10 @@ export const prepareBlogContent = async () => {
 			syncFailed = true;
 		}
 
-		try {
-			await run(["notion:validate"]);
-		} catch {
-			validateFailed = true;
-		}
-
+		const validation = await validateSnapshot();
 		const outcome = resolvePostSyncPlan({
 			syncFailed,
-			validateFailed,
+			...validation,
 			snapshotEntries: readSnapshotEntries(),
 			requireNotion,
 		});
@@ -123,17 +133,10 @@ export const prepareBlogContent = async () => {
 
 		plan.astroMode = outcome.astroMode;
 	} else if (plan.astroMode === "snapshot") {
-		let validateFailed = false;
-
-		try {
-			await run(["notion:validate"]);
-		} catch {
-			validateFailed = true;
-		}
-
+		const validation = await validateSnapshot();
 		const outcome = resolvePostSyncPlan({
 			syncFailed: false,
-			validateFailed,
+			...validation,
 			snapshotEntries: readSnapshotEntries(),
 			requireNotion,
 		});

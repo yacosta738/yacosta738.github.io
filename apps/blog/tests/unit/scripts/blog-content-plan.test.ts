@@ -67,6 +67,39 @@ describe("resolveBlogContentPlan", () => {
 		});
 	});
 
+	it("gives an explicit disabled source priority over a required usable snapshot", () => {
+		expect(
+			resolveBlogContentPlan({
+				explicitSource: BLOG_CONTENT_SOURCE.DISABLED,
+				snapshotExists: true,
+				snapshotEntries: 52,
+				notionToken: "token",
+				notionDatabaseId: "database",
+				requireNotion: true,
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
+			requiresSync: false,
+			failure: null,
+			warning: null,
+		});
+	});
+
+	it("uses an explicitly requested snapshot without Notion credentials", () => {
+		expect(
+			resolveBlogContentPlan({
+				explicitSource: BLOG_CONTENT_SOURCE.SNAPSHOT,
+				snapshotExists: true,
+				snapshotEntries: 52,
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.SNAPSHOT,
+			requiresSync: false,
+			failure: null,
+			warning: null,
+		});
+	});
+
 	it("uses an explicitly requested live source when both credentials exist", () => {
 		expect(
 			resolveBlogContentPlan({
@@ -161,6 +194,20 @@ describe("resolveBlogContentPlan", () => {
 			}),
 		).toEqual({
 			astroMode: "disabled",
+			requiresSync: false,
+			failure: null,
+			warning: noSourceWarning,
+		});
+	});
+
+	it("warns when an empty snapshot is the only potential source", () => {
+		expect(
+			resolveBlogContentPlan({
+				snapshotExists: true,
+				snapshotEntries: 0,
+			}),
+		).toEqual({
+			astroMode: BLOG_CONTENT_SOURCE.DISABLED,
 			requiresSync: false,
 			failure: null,
 			warning: noSourceWarning,
