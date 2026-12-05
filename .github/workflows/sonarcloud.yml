@@ -24,7 +24,7 @@ jobs:
       - name: Setup monorepo
         uses: ./.github/actions/setup
         with:
-          node-version: "22"
+          node-version: "26.14.0"
 
       - name: Run unit tests with coverage
         uses: ./.github/actions/test-unit
