@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -134,6 +134,7 @@ afterEach(() => {
 describe("createCachedNotionLoader live sync", () => {
 	it("maps live Notion pages and writes the cache on success", async () => {
 		vi.stubEnv("NOTION_LOADER_RENDER", "0");
+		vi.stubEnv("BLOG_REQUIRE_NOTION", "1");
 		const platformId = "ea2cff95e1ca82ab97128153e241fe9a";
 		globalThis.__notionPages = [createLivePage(platformId)];
 
@@ -166,6 +167,111 @@ describe("createCachedNotionLoader live sync", () => {
 			sourceId: "page-1",
 			data: { title: "Hello World" },
 		});
+
+		await rm(tempDir, { recursive: true, force: true });
+	});
+
+	it("uses a non-empty cache when required live loading fails", async () => {
+		vi.stubEnv("BLOG_REQUIRE_NOTION", "1");
+		globalThis.__notionImportError = "api token is invalid";
+
+		const { createCachedNotionLoader } = await importLoader();
+		const tempDir = await mkdtemp(
+			path.join(os.tmpdir(), "notion-live-required-cache-"),
+		);
+		const cacheUrl = new URL(
+			"fallback-cache.json",
+			pathToFileURL(`${tempDir}/`),
+		);
+		await writeFile(
+			cacheUrl,
+			JSON.stringify({
+				version: 1,
+				databaseId: "db",
+				lastSync: new Date().toISOString(),
+				entries: [
+					{
+						id: "en/2024/01/02/cached",
+						data: {
+							title: "Cached article",
+							description: "Recovered from cache",
+							date: "2024-01-02T00:00:00.000Z",
+							author: "en/yuniel-acosta-perez",
+							tags: ["en/tech"],
+							category: "en/software-development",
+						},
+					},
+				],
+			}),
+			"utf-8",
+		);
+
+		const loader = createCachedNotionLoader({
+			auth: "token",
+			database_id: "db",
+			cacheUrl,
+		});
+		const store = createStore();
+		const logger = createLogger();
+		const context = createContext(store, logger);
+
+		await expect(loader.load(context)).resolves.toBeUndefined();
+		expect(store.count()).toBe(1);
+		expect(store.get("en/2024/01/02/cached")).toBeDefined();
+
+		await rm(tempDir, { recursive: true, force: true });
+	});
+
+	it("fails when required live loading fails without a cache", async () => {
+		vi.stubEnv("BLOG_REQUIRE_NOTION", "true");
+		globalThis.__notionImportError = "api token is invalid";
+
+		const { createCachedNotionLoader } = await importLoader();
+		const tempDir = await mkdtemp(
+			path.join(os.tmpdir(), "notion-live-required-"),
+		);
+		const cacheUrl = new URL(
+			"missing-cache.json",
+			pathToFileURL(`${tempDir}/`),
+		);
+		const loader = createCachedNotionLoader({
+			auth: "token",
+			database_id: "db",
+			cacheUrl,
+		});
+		const store = createStore();
+		const logger = createLogger();
+		const context = createContext(store, logger);
+
+		await expect(loader.load(context)).rejects.toThrow(
+			"BLOG_REQUIRE_NOTION=1 but the Notion loader found no articles and no usable snapshot.",
+		);
+		expect(store.count()).toBe(0);
+
+		await rm(tempDir, { recursive: true, force: true });
+	});
+
+	it("fails when required live loading returns no articles", async () => {
+		vi.stubEnv("NOTION_LOADER_RENDER", "0");
+		vi.stubEnv("BLOG_REQUIRE_NOTION", "yes");
+		globalThis.__notionPages = [];
+
+		const { createCachedNotionLoader } = await importLoader();
+		const tempDir = await mkdtemp(path.join(os.tmpdir(), "notion-live-empty-"));
+		const cacheUrl = new URL("empty-cache.json", pathToFileURL(`${tempDir}/`));
+		const loader = createCachedNotionLoader({
+			auth: "token",
+			database_id: "db",
+			cacheUrl,
+		});
+		const store = createStore();
+		const logger = createLogger();
+		const context = createContext(store, logger);
+
+		await expect(loader.load(context)).rejects.toThrow(
+			"BLOG_REQUIRE_NOTION=1 but the Notion loader found no articles and no usable snapshot.",
+		);
+		expect(store.count()).toBe(0);
 
 		await rm(tempDir, { recursive: true, force: true });
 	});

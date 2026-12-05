@@ -46,11 +46,12 @@ const SYNC_FAILED_REQUIRED =
 const INVALID_SNAPSHOT =
 	"[blog:build] The Notion snapshot failed integrity validation. Regenerate the snapshot and check its image assets.";
 const VALIDATION_FAILED_WARNING =
-	"[blog:build] The Notion content validation failed; the published articles may miss tags, categories or authors.";
+	"[blog:build] The Notion snapshot validation failed. " +
+	"Review the notion:validate output above for invalid snapshot structure, remote Notion images, or missing local image files.";
 
 const VALIDATION_FAILED_REQUIRED =
-	"[blog:build] The Notion content validation failed; the published articles would miss tags, categories or authors. " +
-	"Run the Notion taxonomy sync to create the missing files and retry.";
+	"[blog:build] The Notion snapshot validation failed; required content cannot be published. " +
+	"Review the notion:validate output above for invalid snapshot structure, remote Notion images, or missing local image files.";
 
 /**
  * Resolves the build plan for the Notion content source.
