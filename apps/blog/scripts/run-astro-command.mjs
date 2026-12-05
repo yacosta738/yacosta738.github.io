@@ -1,8 +1,11 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { getBlogContentPlan } from "./blog-content-plan.mjs";
+import {
+	resolveBlogContentPlan,
+	resolvePostSyncPlan,
+} from "./blog-content-plan.mjs";
 
 const currentFilePath = fileURLToPath(import.meta.url);
 const scriptDir = dirname(currentFilePath);
@@ -39,32 +42,108 @@ const run = (args, env = process.env) =>
 		child.on("error", rejectPromise);
 	});
 
+const isTruthyFlag = (value) =>
+	value !== undefined &&
+	["1", "true", "yes"].includes(value.trim().toLowerCase());
+
+const readSnapshotEntries = () => {
+	if (!existsSync(snapshotPath)) {
+		return 0;
+	}
+
+	try {
+		const parsed = JSON.parse(readFileSync(snapshotPath, "utf8"));
+		return Array.isArray(parsed?.entries) ? parsed.entries.length : 0;
+	} catch {
+		return 0;
+	}
+};
+
 export const prepareBlogContent = async () => {
 	loadEnvFileIfPresent(resolve(repoRoot, ".env"));
 	loadEnvFileIfPresent(resolve(appDir, ".env"));
 
-	const plan = getBlogContentPlan({
+	const requireNotion = isTruthyFlag(process.env.BLOG_REQUIRE_NOTION);
+
+	const plan = resolveBlogContentPlan({
+		explicitSource: process.env.BLOG_CONTENT_SOURCE,
 		snapshotExists: existsSync(snapshotPath),
+		snapshotEntries: readSnapshotEntries(),
 		notionToken: process.env.NOTION_TOKEN ?? "",
 		notionDatabaseId: process.env.NOTION_DATABASE_ID ?? "",
+		requireNotion,
 	});
 
+	if (plan.failure) {
+		throw new Error(plan.failure);
+	}
+
+	if (plan.warning) {
+		console.error(plan.warning);
+	}
+
 	if (plan.requiresSync) {
+		let syncFailed = false;
+		let validateFailed = false;
+
+		try {
+			await run(["notion:sync-taxonomy"]);
+		} catch (error) {
+			console.error(
+				`[blog:build] The Notion taxonomy sync failed: ${error.message}`,
+			);
+		}
+
 		try {
 			await run(["notion:sync"]);
+		} catch {
+			syncFailed = true;
+		}
+
+		try {
 			await run(["notion:validate"]);
 		} catch {
-			console.warn(
-				"[blog:build] Notion sync failed; falling back to disabled mode (no blog content).",
-			);
-			plan.astroMode = "disabled";
+			validateFailed = true;
 		}
-		// Even if sync exits 0, the cache may not exist (e.g., Notion API error with fallback)
-		if (plan.astroMode === "snapshot" && !existsSync(snapshotPath)) {
-			console.warn(
-				"[blog:build] Notion sync completed but no cache file found; falling back to disabled mode (no blog content).",
-			);
-			plan.astroMode = "disabled";
+
+		const outcome = resolvePostSyncPlan({
+			syncFailed,
+			validateFailed,
+			snapshotEntries: readSnapshotEntries(),
+			requireNotion,
+		});
+
+		if (outcome.failure) {
+			throw new Error(outcome.failure);
+		}
+
+		if (outcome.warning) {
+			console.error(outcome.warning);
+		}
+
+		plan.astroMode = outcome.astroMode;
+	} else if (plan.astroMode === "snapshot") {
+		let validateFailed = false;
+
+		try {
+			await run(["notion:validate"]);
+		} catch {
+			validateFailed = true;
+		}
+
+		const outcome = resolvePostSyncPlan({
+			syncFailed: false,
+			validateFailed,
+			snapshotEntries: readSnapshotEntries(),
+			requireNotion,
+		});
+
+		if (outcome.failure) {
+			throw new Error(outcome.failure);
+		}
+
+		if (outcome.warning) {
+			console.error(outcome.warning);
 		}
 	}
 
