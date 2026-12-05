@@ -1,12 +1,12 @@
 ---
 import BlogHero from "@blog/components/organisms/BlogHero.astro";
 import Footer from "@blog/components/organisms/Footer.astro";
+import { getArticles } from "@blog/core/article";
+import { getExternalArticles } from "@blog/core/external-article";
 import Layout from "@blog/layouts/Layout.astro";
 import { buildBlogListing } from "@blog/lib/blog-listing";
 import BlogGridContainer from "@/components/molecules/BlogGridContainer.astro";
 import Pagination from "@/components/molecules/Pagination.astro";
-import { getArticles } from "@blog/core/article";
-import { getExternalArticles } from "@blog/core/external-article";
 import {
 	DEFAULT_LOCALE,
 	type Lang,
