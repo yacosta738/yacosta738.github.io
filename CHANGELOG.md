@@ -1,5 +1,17 @@
 # Changelog
 
+## [6.1.0](https://github.com/yacosta738/yacosta738.github.io/compare/v6.0.1...v6.1.0) (2026-12-05)
+
+
+### Features
+
+* **blog:** make Spanish the primary edition ([#2107](https://github.com/yacosta738/yacosta738.github.io/issues/2107)) ([1b83ae1](https://github.com/yacosta738/yacosta738.github.io/commit/1b83ae16d6ce279f33c03a3909423be48cf39840))
+
+
+### Bug Fixes
+
+* **blog:** show article titles and repair footer contact ([#2105](https://github.com/yacosta738/yacosta738.github.io/issues/2105)) ([88f8629](https://github.com/yacosta738/yacosta738.github.io/commit/88f862997c02ceb9dd2151ef1f74a00c0cab712d))
+
 ## [6.0.1](https://github.com/yacosta738/yacosta738.github.io/compare/v6.0.0...v6.0.1) (2026-12-03)
 
 
