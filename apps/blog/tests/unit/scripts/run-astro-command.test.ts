@@ -1,0 +1,228 @@
+import { EventEmitter } from "node:events";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+	existsSync: vi.fn(),
+	readFileSync: vi.fn(),
+	spawn: vi.fn(),
+}));
+
+vi.mock("node:fs", async (importOriginal) => {
+	const actual = await importOriginal();
+	return {
+		...actual,
+		existsSync: mocks.existsSync,
+		readFileSync: mocks.readFileSync,
+	};
+});
+
+vi.mock("node:child_process", async (importOriginal) => {
+	const actual = await importOriginal();
+	return { ...actual, spawn: mocks.spawn };
+});
+
+import { prepareBlogContent } from "../../../scripts/run-astro-command.mjs";
+
+const noSourceWarning =
+	"[blog:build] No Notion content source available: building the blog without the Notion articles. " +
+	"Set NOTION_TOKEN and NOTION_DATABASE_ID, or run the Notion sync to generate .cache/notion-loader.json.";
+const validationFailedWarning =
+	"[blog:build] The Notion content validation failed; the published articles may miss tags, categories or authors.";
+const validationFailedRequired =
+	"[blog:build] The Notion content validation failed; the published articles would miss tags, categories or authors. " +
+	"Run the Notion taxonomy sync to create the missing files and retry.";
+const syncFailedRequired =
+	"[blog:build] The Notion sync failed and no usable snapshot was produced. " +
+	"Configure the Notion secrets (NOTION_TOKEN, NOTION_DATABASE_ID) and retry.";
+
+const environmentKeys = [
+	"BLOG_CONTENT_SOURCE",
+	"BLOG_REQUIRE_NOTION",
+	"NOTION_TOKEN",
+	"NOTION_DATABASE_ID",
+] as const;
+const originalEnvironment = Object.fromEntries(
+	environmentKeys.map((key) => [key, process.env[key]]),
+);
+
+let snapshotExists = false;
+let snapshotEntries = 0;
+let createSnapshotAfterSync = false;
+let failedCommands = new Set<string>();
+let commandExitCodes: number[] = [];
+
+beforeEach(() => {
+	for (const key of environmentKeys) {
+		delete process.env[key];
+	}
+	snapshotExists = false;
+	snapshotEntries = 0;
+	createSnapshotAfterSync = false;
+	failedCommands = new Set();
+	commandExitCodes = [];
+
+	mocks.existsSync.mockReset().mockImplementation((path) => {
+		return snapshotExists && String(path).endsWith(".cache/notion-loader.json");
+	});
+	mocks.readFileSync
+		.mockReset()
+		.mockImplementation(() =>
+			JSON.stringify({ entries: Array(snapshotEntries) }),
+		);
+	mocks.spawn.mockReset().mockImplementation((_command, args) => {
+		const child = new EventEmitter();
+		queueMicrotask(() => {
+			if (args[0] === "notion:sync" && createSnapshotAfterSync) {
+				snapshotExists = true;
+			}
+			const exitCode = failedCommands.has(args[0]) ? 1 : 0;
+			commandExitCodes.push(exitCode);
+			child.emit("exit", exitCode);
+		});
+		return child;
+	});
+});
+
+afterEach(() => {
+	vi.restoreAllMocks();
+	for (const key of environmentKeys) {
+		const value = originalEnvironment[key];
+		if (value === undefined) {
+			delete process.env[key];
+		} else {
+			process.env[key] = value;
+		}
+	}
+});
+
+describe("prepareBlogContent", () => {
+	it("warns and skips sync when no source is available and content is optional", async () => {
+		const consoleError = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+
+		await expect(prepareBlogContent()).resolves.toEqual({
+			astroMode: "disabled",
+			requiresSync: false,
+			failure: null,
+			warning: noSourceWarning,
+		});
+
+		expect(consoleError).toHaveBeenCalledWith(noSourceWarning);
+		expect(mocks.spawn).not.toHaveBeenCalled();
+	});
+
+	it("rejects an invalid explicit source without spawning a command", async () => {
+		process.env.BLOG_CONTENT_SOURCE = "unknown";
+
+		await expect(prepareBlogContent()).rejects.toThrow(
+			'[blog:build] Invalid BLOG_CONTENT_SOURCE value "unknown".',
+		);
+		expect(mocks.spawn).not.toHaveBeenCalled();
+	});
+
+	it("rejects missing content when the required flag is truthy", async () => {
+		process.env.BLOG_REQUIRE_NOTION = "  YeS  ";
+
+		await expect(prepareBlogContent()).rejects.toThrow(
+			"BLOG_REQUIRE_NOTION=1 but no Notion content source is available",
+		);
+		expect(mocks.spawn).not.toHaveBeenCalled();
+	});
+
+	it("validates and keeps a usable cached snapshot", async () => {
+		snapshotExists = true;
+		snapshotEntries = 2;
+
+		await expect(prepareBlogContent()).resolves.toEqual({
+			astroMode: "snapshot",
+			requiresSync: false,
+			failure: null,
+			warning: null,
+		});
+		expect(mocks.spawn).toHaveBeenCalledTimes(1);
+		expect(mocks.spawn.mock.calls[0][1]).toEqual(["notion:validate"]);
+	});
+
+	it("warns but keeps a usable snapshot when optional validation fails", async () => {
+		snapshotExists = true;
+		snapshotEntries = 1;
+		failedCommands.add("notion:validate");
+		const consoleError = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+
+		const plan = await prepareBlogContent();
+		expect(commandExitCodes).toEqual([1]);
+		expect(plan).toMatchObject({
+			astroMode: "snapshot",
+			failure: null,
+			warning: null,
+		});
+		expect(consoleError).toHaveBeenCalledWith(validationFailedWarning);
+	});
+
+	it("fails when validation fails for required cached content", async () => {
+		process.env.BLOG_REQUIRE_NOTION = "1";
+		snapshotExists = true;
+		snapshotEntries = 1;
+		failedCommands.add("notion:validate");
+
+		await expect(prepareBlogContent()).rejects.toThrow(
+			validationFailedRequired,
+		);
+	});
+
+	it("continues after taxonomy sync failure and uses a new snapshot", async () => {
+		process.env.NOTION_TOKEN = "token";
+		process.env.NOTION_DATABASE_ID = "database";
+		snapshotEntries = 3;
+		createSnapshotAfterSync = true;
+		failedCommands.add("notion:sync-taxonomy");
+		const consoleError = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+
+		await expect(prepareBlogContent()).resolves.toMatchObject({
+			astroMode: "snapshot",
+			requiresSync: true,
+			failure: null,
+			warning: null,
+		});
+		expect(mocks.spawn.mock.calls.map(([, args]) => args)).toEqual([
+			["notion:sync-taxonomy"],
+			["notion:sync"],
+			["notion:validate"],
+		]);
+		expect(consoleError).toHaveBeenCalledWith(
+			"[blog:build] The Notion taxonomy sync failed: Command failed: pnpm notion:sync-taxonomy",
+		);
+	});
+
+	it("fails when a required sync fails without creating a usable snapshot", async () => {
+		process.env.BLOG_REQUIRE_NOTION = "true";
+		process.env.NOTION_TOKEN = "token";
+		process.env.NOTION_DATABASE_ID = "database";
+		failedCommands.add("notion:sync");
+
+		await expect(prepareBlogContent()).rejects.toThrow(syncFailedRequired);
+		expect(mocks.spawn.mock.calls.map(([, args]) => args)).toEqual([
+			["notion:sync-taxonomy"],
+			["notion:sync"],
+			["notion:validate"],
+		]);
+	});
+
+	it("fails when validation fails after a required sync creates a snapshot", async () => {
+		process.env.BLOG_REQUIRE_NOTION = "true";
+		process.env.NOTION_TOKEN = "token";
+		process.env.NOTION_DATABASE_ID = "database";
+		snapshotEntries = 2;
+		createSnapshotAfterSync = true;
+		failedCommands.add("notion:validate");
+
+		await expect(prepareBlogContent()).rejects.toThrow(
+			validationFailedRequired,
+		);
+	});
+});
