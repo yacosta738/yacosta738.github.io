@@ -33,8 +33,8 @@ steps:
   - uses: actions/checkout@v4
   - uses: ./.github/actions/setup-node
     with:
-      node-version: '22'
-      cache: 'pnpm'
+      node-version: "22"
+      cache: "pnpm"
 ```
 
 **When to use**:
@@ -61,7 +61,7 @@ steps:
   - uses: ./.github/actions/setup-node
   - uses: ./.github/actions/install-deps
     with:
-      frozen-lockfile: 'true'
+      frozen-lockfile: "true"
 ```
 
 **When to use**:
@@ -156,7 +156,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-node
         with:
-          node-version: '18'
+          node-version: "18"
       - uses: ./.github/actions/install-deps
       - name: Run tests
         run: pnpm test
@@ -196,7 +196,7 @@ jobs:
       - uses: ./.github/actions/setup-node
       - uses: ./.github/actions/install-deps
         with:
-          frozen-lockfile: 'false'
+          frozen-lockfile: "false"
       - name: Update dependencies
         run: pnpm update
 ```
@@ -238,7 +238,7 @@ When using `setup-node`, be explicit about Node.js version:
 ```yaml
 - uses: ./.github/actions/setup-node
   with:
-    node-version: '22'  # Explicit version
+    node-version: "22" # Explicit version
 ```
 
 ### 4. Test Composite Actions Locally
@@ -306,8 +306,8 @@ steps:
   - uses: actions/checkout@v4
   - uses: actions/setup-node@v4
     with:
-      node-version: '20'
-      cache: 'pnpm'
+      node-version: "20"
+      cache: "pnpm"
   - uses: pnpm/action-setup@v4
   - run: pnpm install --frozen-lockfile
 ```

@@ -502,7 +502,8 @@ jobs:
   report:
     name: 📋 Final Report
     runs-on: ubuntu-latest
-    needs: [changes, lint, unit-tests, build, lighthouse, e2e-tests, code-quality]
+    needs:
+      [changes, lint, unit-tests, build, lighthouse, e2e-tests, code-quality]
     if: always()
     timeout-minutes: 5
     permissions:

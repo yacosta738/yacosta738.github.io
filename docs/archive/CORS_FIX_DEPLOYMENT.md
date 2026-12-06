@@ -44,8 +44,8 @@ configured, not logging any warnings.
    ```
 
 2. **Verify deployment**:
-    - Check that the worker is deployed: <https://api.yunielacosta.com/>
-    - Test the newsletter endpoint from <https://v4.yunielacosta.com>
+   - Check that the worker is deployed: <https://api.yunielacosta.com/>
+   - Test the newsletter endpoint from <https://v4.yunielacosta.com>
 
 3. **If still failing, verify Cloudflare environment variables**:
 
@@ -83,9 +83,9 @@ configured, not logging any warnings.
    ```
 
 4. **Test from the portfolio**:
-    - Open <http://localhost:4321>
-    - Try subscribing to the newsletter
-    - Check browser DevTools Network tab for CORS headers
+   - Open <http://localhost:4321>
+   - Try subscribing to the newsletter
+   - Check browser DevTools Network tab for CORS headers
 
 ## Verification Checklist
 
@@ -116,9 +116,9 @@ configured, not logging any warnings.
    ```
 
 2. **Verify the actual origin being sent**:
-    - Open browser DevTools > Network
-    - Look at the OPTIONS preflight request
-    - Check the `Origin` header value
+   - Open browser DevTools > Network
+   - Look at the OPTIONS preflight request
+   - Check the `Origin` header value
 
 3. **Test CORS directly**:
 

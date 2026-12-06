@@ -16,7 +16,7 @@ development, productivity, and technology.
 All commands are run from the root of the monorepo or from this directory:
 
 | Command          | Action                               |
-|:-----------------|:-------------------------------------|
+| :--------------- | :----------------------------------- |
 | `pnpm dev`       | Starts local dev server              |
 | `pnpm build`     | Build the production site            |
 | `pnpm preview`   | Preview the build locally            |

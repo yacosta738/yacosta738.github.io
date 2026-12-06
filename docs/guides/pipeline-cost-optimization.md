@@ -24,11 +24,11 @@ on:
   push:
     branches: ["main"]
     paths-ignore:
-      - 'docs/**'           # Documentation files
-      - '**.md'             # Markdown files  
-      - 'specs/**'          # Specification documents
-      - '.github/ISSUE_TEMPLATE/**'
-      - '.github/PULL_REQUEST_TEMPLATE/**'
+      - "docs/**" # Documentation files
+      - "**.md" # Markdown files
+      - "specs/**" # Specification documents
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/PULL_REQUEST_TEMPLATE/**"
 ```
 
 **Files Modified**:
@@ -87,7 +87,6 @@ bandwidth costs.
 # Composite action with built-in caching
 - uses: ./.github/actions/setup
   # Internally uses setup-node with cache: 'pnpm'
-
 # Playwright browser caching
 - uses: actions/cache@v4
   with:
@@ -140,18 +139,18 @@ concurrency:
 ```yaml
 jobs:
   test:
-    timeout-minutes: 20  # Job-level timeout
+    timeout-minutes: 20 # Job-level timeout
     steps:
       - uses: nick-fields/retry@v3
         with:
-          timeout_minutes: 10  # Step-level timeout
+          timeout_minutes: 10 # Step-level timeout
           max_attempts: 3
 ```
 
 **Timeout Policy**:
 
 | Job Type | Timeout | Rationale                          |
-|----------|---------|------------------------------------|
+| -------- | ------- | ---------------------------------- |
 | lint     | 10 min  | Static analysis is fast            |
 | test     | 20 min  | Unit tests should complete quickly |
 | e2e      | 60 min  | Browser tests can be slow          |
@@ -196,12 +195,12 @@ jobs:
     # ... lint job
 
   test:
-    needs: lint  # Only runs if lint succeeds
+    needs: lint # Only runs if lint succeeds
     runs-on: ubuntu-latest
     # ... test job
 
   deploy:
-    needs: [lint, test]  # Only runs if both succeed
+    needs: [lint, test] # Only runs if both succeed
     runs-on: ubuntu-latest
     # ... deploy job
 ```
@@ -217,20 +216,20 @@ jobs:
 Track these metrics to validate cost optimizations:
 
 1. **CI Minutes Consumed** (monthly)
-    - Target: ≥10% reduction from baseline
-    - Monitor in GitHub Actions usage dashboard
+   - Target: ≥10% reduction from baseline
+   - Monitor in GitHub Actions usage dashboard
 
 2. **Average Workflow Duration**
-    - Target: ≥20% reduction
-    - Tracked by `collect-metrics.sh`
+   - Target: ≥20% reduction
+   - Tracked by `collect-metrics.sh`
 
 3. **Job Skip Rate**
-    - Percentage of commits that skip full CI
-    - Calculated from workflow runs
+   - Percentage of commits that skip full CI
+   - Calculated from workflow runs
 
 4. **Cache Hit Rate**
-    - Percentage of runs with successful cache hits
-    - Monitor via workflow logs
+   - Percentage of runs with successful cache hits
+   - Monitor via workflow logs
 
 ### Cost Estimation
 

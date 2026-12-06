@@ -30,8 +30,8 @@ Low-level details for developers who need to understand the specifics of an impl
   API endpoints.
 - [**i18n Tags Flow Diagram](./reference/i18n-tags-flow.md)**: A visual diagram of the tag switching
   logic.
-- **API Testing Guide**: *(This guide needs to be recreated after being lost during
-  reorganization)*.
+- **API Testing Guide**: _(This guide needs to be recreated after being lost during
+  reorganization)_.
 
 ## 🏛️ Architecture & Decisions
 

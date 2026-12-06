@@ -229,9 +229,9 @@ fully functional:
 
 - **CORS Error:**
   - The worker is configured to allow `*` for `Access-Control-Allow-Origin`. If issues persist,
-      check the headers in `apps/api/src/index.ts`.
+    check the headers in `apps/api/src/index.ts`.
 
 - **"Authentication failed" or Webhook Errors:**
   - Check that all secrets are correctly set in your Cloudflare environment using
-      `wrangler secret list`.
+    `wrangler secret list`.
   - Use `wrangler tail` to view live logs from the worker to diagnose issues.

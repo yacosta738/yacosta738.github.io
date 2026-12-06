@@ -29,15 +29,18 @@ The CORS implementation in the API Worker has been improved to:
 ```typescript
 import { cors } from "hono/cors";
 
-app.use("/*", cors({
-  origin: (origin) => {
-    const allowed = parseAllowedOrigins(c.env);
-    return allowed.includes(origin) ? origin : null;
-  },
-  allowMethods: ["GET", "POST", "OPTIONS"],
-  allowHeaders: ["Content-Type", "YAP-AUTH-TOKEN", "form-token-id"],
-  maxAge: 86400,
-}));
+app.use(
+  "/*",
+  cors({
+    origin: (origin) => {
+      const allowed = parseAllowedOrigins(c.env);
+      return allowed.includes(origin) ? origin : null;
+    },
+    allowMethods: ["GET", "POST", "OPTIONS"],
+    allowHeaders: ["Content-Type", "YAP-AUTH-TOKEN", "form-token-id"],
+    maxAge: 86400,
+  }),
+);
 ```
 
 **Pros**: Less code, maintained by the Hono team **Cons**: Less control over exact behavior, doesn't
@@ -56,9 +59,12 @@ Our current implementation is optimal because:
 ### ❌ Previous Problem
 
 ```typescript
-const runtimeEnv = (typeof globalThis !== "undefined" && (globalThis as any).ENV)
-  ? (globalThis as any).ENV as Record<string, string | undefined>
-  : (typeof process !== "undefined" && process.env) ? process.env : undefined;
+const runtimeEnv =
+  typeof globalThis !== "undefined" && (globalThis as any).ENV
+    ? ((globalThis as any).ENV as Record<string, string | undefined>)
+    : typeof process !== "undefined" && process.env
+      ? process.env
+      : undefined;
 ```
 
 ### ✅ Current Solution (without `any`)
@@ -67,14 +73,21 @@ const runtimeEnv = (typeof globalThis !== "undefined" && (globalThis as any).ENV
 /**
  * Parse allowed origins from environment variable
  */
-const parseAllowedOrigins = (env?: Record<string, string | undefined>): string[] => {
+const parseAllowedOrigins = (
+  env?: Record<string, string | undefined>,
+): string[] => {
   const raw = env?.ALLOWED_ORIGINS;
   if (!raw) return [];
-  return raw.split(",").map((s) => s.trim()).filter(Boolean);
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 };
 
 // Inside the middleware
-const allowedOrigins = parseAllowedOrigins({ ALLOWED_ORIGINS: c.env.ALLOWED_ORIGINS });
+const allowedOrigins = parseAllowedOrigins({
+  ALLOWED_ORIGINS: c.env.ALLOWED_ORIGINS,
+});
 ```
 
 **Why it works:**
@@ -120,8 +133,8 @@ This allows the variable to be injected from:
 1. Go to Workers & Pages > your worker
 2. Settings > Variables and Secrets
 3. Add environment variable:
-    - Name: `ALLOWED_ORIGINS`
-    - Value: `https://yacosta738.github.io,https://www.yunielacosta.com`
+   - Name: `ALLOWED_ORIGINS`
+   - Value: `https://yacosta738.github.io,https://www.yunielacosta.com`
 
 ###### Option B: Wrangler CLI
 
@@ -209,7 +222,7 @@ c.header("Access-Control-Allow-Credentials", "true");
 And on the client:
 
 ```javascript
-fetch(url, { credentials: 'include' })
+fetch(url, { credentials: "include" });
 ```
 
 ### 2. Minimize Allowed Headers
@@ -217,7 +230,10 @@ fetch(url, { credentials: 'include' })
 Only include headers you actually need:
 
 ```typescript
-c.header("Access-Control-Allow-Headers", "Content-Type, YAP-AUTH-TOKEN, form-token-id");
+c.header(
+  "Access-Control-Allow-Headers",
+  "Content-Type, YAP-AUTH-TOKEN, form-token-id",
+);
 ```
 
 ### 3. Separate Environments
@@ -270,22 +286,24 @@ describe("CORS Policy", () => {
     const env = { ...mockEnv, ALLOWED_ORIGINS: "https://example.com" };
     const request = new Request("http://localhost/api/contact", {
       method: "OPTIONS",
-      headers: { "Origin": "https://example.com" }
+      headers: { Origin: "https://example.com" },
     });
     const response = await app.fetch(request, env, ctx);
-    
+
     expect(response.status).toBe(204);
-    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("https://example.com");
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe(
+      "https://example.com",
+    );
   });
 
   it("should reject non-configured origins", async () => {
     const env = { ...mockEnv, ALLOWED_ORIGINS: "https://example.com" };
     const request = new Request("http://localhost/api/contact", {
       method: "OPTIONS",
-      headers: { "Origin": "https://malicious.com" }
+      headers: { Origin: "https://malicious.com" },
     });
     const response = await app.fetch(request, env, ctx);
-    
+
     expect(response.status).toBe(403);
   });
 
@@ -293,10 +311,10 @@ describe("CORS Policy", () => {
     const env = { ...mockEnv, ALLOWED_ORIGINS: "" };
     const request = new Request("http://localhost/api/contact", {
       method: "POST",
-      headers: { "Origin": "https://example.com" }
+      headers: { Origin: "https://example.com" },
     });
     const response = await app.fetch(request, env, ctx);
-    
+
     // Should continue without CORS headers
     expect(response.headers.get("Access-Control-Allow-Origin")).toBeNull();
   });

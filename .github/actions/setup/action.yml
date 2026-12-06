@@ -1,24 +1,24 @@
-name: 'Setup monorepo (Node + pnpm)'
-description: 'Lightweight composite action to setup Node.js and pnpm for repository workflows.'
-author: 'automation'
+name: "Setup monorepo (Node + pnpm)"
+description: "Lightweight composite action to setup Node.js and pnpm for repository workflows."
+author: "automation"
 
 inputs:
   node-version:
-    description: 'Node.js version to install'
+    description: "Node.js version to install"
     required: false
-    default: '26.14.0'
+    default: "26.14.0"
   pnpm-version:
-    description: 'pnpm version to prepare via corepack (or fallback to npm install)'
+    description: "pnpm version to prepare via corepack (or fallback to npm install)"
     required: false
-    default: '10'
+    default: "10"
 
 outputs:
   cache-hit:
-    description: 'Indicates whether a cache was hit (best-effort; default false)'
+    description: "Indicates whether a cache was hit (best-effort; default false)"
     value: ${{ steps.emit.outputs.cache-hit }}
 
 runs:
-  using: 'composite'
+  using: "composite"
   steps:
     - name: Setup Node.js
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7

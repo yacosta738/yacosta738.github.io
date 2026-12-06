@@ -1,3 +1,4 @@
+# biome-ignore-all format: Preserve the CMS configuration layout.
 local_backend: true
 
 logo_url: /favicon.svg
@@ -76,47 +77,37 @@ collections:
       - {label: 'Title', name: 'title', widget: 'string', i18n: true}
       - {label: 'Cover', name: 'cover', widget: 'image', i18n: 'duplicate'}
       - {label: 'Date', name: 'date', widget: 'datetime', i18n: 'duplicate'}
-      - {
-        label: 'Repository',
-        name: 'repository',
-        widget: 'string',
-        required: false,
-        i18n: 'duplicate',
-      }
+      - label: 'Repository'
+        name: 'repository'
+        widget: 'string'
+        required: false
+        i18n: 'duplicate'
       - {label: 'URL', name: 'url', widget: 'string', required: false, i18n: 'duplicate'}
       - {label: 'Company', name: 'company', widget: 'string', required: false, i18n: true}
-      - {
-        label: 'Technologies',
-        name: 'tech',
-        widget: 'relation',
-        collection: 'skillsLibrary',
-        search_fields: ['name'],
-        value_field: 'name',
-        display_fields: ['name'],
-        i18n: 'duplicate',
-      }
-      - {
-        label: 'Show in projects',
-        name: 'showInProjects',
-        widget: 'boolean',
-        default: false,
-        i18n: 'duplicate',
-      }
-      - {
-        label: 'Featured',
-        name: 'featured',
-        widget: 'boolean',
-        default: false,
-        i18n: 'duplicate',
-      }
+      - label: 'Technologies'
+        name: 'tech'
+        widget: 'relation'
+        collection: 'skillsLibrary'
+        search_fields: ['name']
+        value_field: 'name'
+        display_fields: ['name']
+        i18n: 'duplicate'
+      - label: 'Show in projects'
+        name: 'showInProjects'
+        widget: 'boolean'
+        default: false
+        i18n: 'duplicate'
+      - label: 'Featured'
+        name: 'featured'
+        widget: 'boolean'
+        default: false
+        i18n: 'duplicate'
       - {label: 'Priority', name: 'priority', widget: 'number', default: 0, i18n: 'duplicate'}
-      - {
-        label: 'Published',
-        name: 'published',
-        widget: 'boolean',
-        default: true,
-        i18n: 'duplicate',
-      }
+      - label: 'Published'
+        name: 'published'
+        widget: 'boolean'
+        default: true
+        i18n: 'duplicate'
 
   # Main Resume Collection (Multiple Languages)
   - name: "resume"

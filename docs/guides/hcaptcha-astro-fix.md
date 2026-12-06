@@ -28,14 +28,20 @@ Instead of auto-rendering, we now use hCaptcha's JavaScript API to explicitly re
 
 ```javascript
 // Load script with explicit rendering
-<script src="https://js.hcaptcha.com/1/api.js?render=explicit" async defer></script>
+<script
+  src="https://js.hcaptcha.com/1/api.js?render=explicit"
+  async
+  defer
+></script>;
 
 // Manually render when API is ready
 const widgetId = window.hcaptcha.render(container, {
   sitekey: siteKey,
   theme: theme,
   size: size,
-  callback: (token) => { /* ... */ }
+  callback: (token) => {
+    /* ... */
+  },
 });
 ```
 
@@ -81,7 +87,7 @@ Simple helper functions are maintained for forms:
 // Get token by container ID
 window.getCaptchaToken(containerId);
 
-// Reset widget by container ID  
+// Reset widget by container ID
 window.resetCaptcha(containerId);
 ```
 
@@ -143,11 +149,11 @@ declare global {
 
 ```astro
 <form id="my-form">
-  <input type="email" name="email" required />
-  
+  <input type="email" name="email" required>
+
   <!-- hCaptcha Widget -->
   <HCaptcha id="my-captcha" theme="light" size="normal" />
-  
+
   <button type="submit">Submit</button>
 </form>
 ```
@@ -155,22 +161,22 @@ declare global {
 ### Form Script
 
 ```javascript
-form.addEventListener('submit', async (e) => {
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  
+
   // Get token
-  const token = window.getCaptchaToken('my-captcha');
-  
+  const token = window.getCaptchaToken("my-captcha");
+
   if (!token) {
-    alert('Please complete the captcha');
+    alert("Please complete the captcha");
     return;
   }
-  
+
   // Submit form with token
   await submitForm({ email, hcaptchaToken: token });
-  
+
   // Reset captcha after submission
-  window.resetCaptcha('my-captcha');
+  window.resetCaptcha("my-captcha");
 });
 ```
 
@@ -209,27 +215,27 @@ These keys always pass validation.
 console.log(window.hcaptchaWidgets);
 
 // Test getting token
-console.log(window.getCaptchaToken('newsletter-captcha'));
+console.log(window.getCaptchaToken("newsletter-captcha"));
 
 // Check if hCaptcha API is loaded
-console.log(window.hcaptcha ? 'Loaded' : 'Not loaded');
+console.log(window.hcaptcha ? "Loaded" : "Not loaded");
 ```
 
 ### 3. Events for Debugging
 
 ```javascript
-const container = document.getElementById('my-captcha');
+const container = document.getElementById("my-captcha");
 
-container.addEventListener('hcaptcha-success', (e) => {
-  console.log('Success:', e.detail.token);
+container.addEventListener("hcaptcha-success", (e) => {
+  console.log("Success:", e.detail.token);
 });
 
-container.addEventListener('hcaptcha-error', (e) => {
-  console.error('Error:', e.detail.error);
+container.addEventListener("hcaptcha-error", (e) => {
+  console.error("Error:", e.detail.error);
 });
 
-container.addEventListener('hcaptcha-expired', () => {
-  console.warn('Token expired');
+container.addEventListener("hcaptcha-expired", () => {
+  console.warn("Token expired");
 });
 ```
 

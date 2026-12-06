@@ -77,7 +77,7 @@ WEBHOOK_FORM_TOKEN_ID=your_form_token_id_here
 ### Required Variables Summary
 
 | Variable                 | Type      | Description                               |
-|--------------------------|-----------|-------------------------------------------|
+| ------------------------ | --------- | ----------------------------------------- |
 | `CONTACT_WEBHOOK_URL`    | Plaintext | Webhook URL for contact form submissions  |
 | `NEWSLETTER_WEBHOOK_URL` | Plaintext | Webhook URL for newsletter subscriptions  |
 | `HCAPTCHA_SECRET_KEY`    | Secret    | hCaptcha secret key for validation        |
@@ -91,8 +91,8 @@ the [Cloudflare Workers Environment Variables documentation](https://developers.
 
 1. Your main router is defined in `src/index.ts`.
 2. Each endpoint has its own file in `src/endpoints/`.
-    - `contact.ts` - Contact form endpoint
-    - `newsletter.ts` - Newsletter subscription endpoint
+   - `contact.ts` - Contact form endpoint
+   - `newsletter.ts` - Newsletter subscription endpoint
 3. Type definitions are in `src/types.ts`.
 4. For more information read the [chanfana documentation](https://chanfana.pages.dev/)
    and [Hono documentation](https://hono.dev/docs).

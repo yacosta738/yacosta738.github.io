@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
 	"assist": {
 		"actions": {
 			"source": {
@@ -79,6 +79,11 @@
 			}
 		}
 	},
+	"markdown": {
+		"parser": {
+			"frontmatter": true
+		}
+	},
 	"overrides": [
 		{
 			"includes": ["**/*.svelte", "**/*.astro", "**/*.vue"],
@@ -99,6 +104,23 @@
 			"includes": ["**/*.css"],
 			"linter": {
 				"enabled": false
+			}
+		},
+		{
+			"formatter": {
+				"indentStyle": "space"
+			},
+			"includes": ["**/*.md"]
+		},
+		{
+			"formatter": {
+				"indentStyle": "space"
+			},
+			"includes": ["packages/shared/src/data/**/*.md"],
+			"markdown": {
+				"formatter": {
+					"formatEmbeds": false
+				}
 			}
 		}
 	],

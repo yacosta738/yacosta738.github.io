@@ -64,7 +64,7 @@ language links.
 
 Tags are stored in `src/data/tags/[lang]/[tagname].md` with frontmatter like:
 
-```markdown
+```yaml
 ---
 title: security
 ---

@@ -9,11 +9,11 @@ on:
       - reopened
       - synchronize
     paths:
-      - '**.jpg'
-      - '**.jpeg'
-      - '**.png'
-      - '**.webp'
-      - '**.avif'
+      - "**.jpg"
+      - "**.jpeg"
+      - "**.png"
+      - "**.webp"
+      - "**.avif"
 
 permissions:
   contents: read
@@ -38,11 +38,11 @@ jobs:
           persist-credentials: false
 
       - name: Compress Images
-        uses: calibreapp/image-actions@9d037c06280028c110ff61c433ad4dc7d33c3c43 # 1.5.0
+        uses: calibreapp/image-actions@761ca74da1e23f79c4892b4311e153f2d93780eb # 1.6.0
         with:
           GITHUB_TOKEN: ${{ github.token }}
-          jpegQuality: '80'
+          jpegQuality: "80"
           jpegProgressive: true
-          pngQuality: '80'
-          webpQuality: '80'
-          ignorePaths: 'node_modules/**,dist/**,build/**,.astro/**,public/admin/**'
+          pngQuality: "80"
+          webpQuality: "80"
+          ignorePaths: "node_modules/**,dist/**,build/**,.astro/**,public/admin/**"

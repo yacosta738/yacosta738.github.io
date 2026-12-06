@@ -34,7 +34,7 @@ const result = await contactService.submitContact({
   email: "john@example.com",
   subject: "Hello",
   message: "This is a test message",
-  _gotcha: "" // Honeypot field
+  _gotcha: "", // Honeypot field
 });
 
 if (result.success) {
@@ -51,7 +51,7 @@ import { newsletterService } from "@/services";
 
 const result = await newsletterService.subscribe({
   email: "john@example.com",
-  _gotcha: "" // Honeypot field
+  _gotcha: "", // Honeypot field
 });
 
 if (result.success) {
@@ -69,7 +69,7 @@ For custom endpoints:
 import { apiClient } from "@/services";
 
 const response = await apiClient.post("/custom-endpoint", {
-  data: "value"
+  data: "value",
 });
 ```
 
@@ -128,9 +128,9 @@ import { ContactService } from "@/services";
 
 const mockService = new ContactService();
 // Mock the submitContact method
-jest.spyOn(mockService, 'submitContact').mockResolvedValue({
+jest.spyOn(mockService, "submitContact").mockResolvedValue({
   success: true,
-  message: "Mocked success"
+  message: "Mocked success",
 });
 ```
 
@@ -176,7 +176,7 @@ Before (in component):
 const response = await fetch("/api/contact.json", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(data)
+  body: JSON.stringify(data),
 });
 ```
 

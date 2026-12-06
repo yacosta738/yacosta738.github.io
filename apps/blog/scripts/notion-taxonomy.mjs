@@ -153,7 +153,7 @@ const writeFrontmatterFile = async (dir, slug, title) => {
 	await fs.mkdir(dir, { recursive: true });
 	await fs.writeFile(
 		path.join(dir, `${slug}.md`),
-		`---\ntitle: ${JSON.stringify(title)}\n---\n\n`,
+		`---\ntitle: ${JSON.stringify(title)}\n---\n`,
 		"utf-8",
 	);
 };

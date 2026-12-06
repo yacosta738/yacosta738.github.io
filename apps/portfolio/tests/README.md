@@ -129,17 +129,17 @@ tests/
 Our test suite includes reusable fixtures for common operations:
 
 ```typescript
-import { test, expect, selectors, mockResponses, testData } from '../fixtures';
+import { test, expect, selectors, mockResponses, testData } from "../fixtures";
 
-test('my test', async ({ page }) => {
+test("my test", async ({ page }) => {
   // Use predefined selectors
   await page.click(selectors.contact.submit);
-  
+
   // Use mock responses
-  await page.route('**/api/contact.json', route =>
-    route.fulfill(mockResponses.contact.success)
+  await page.route("**/api/contact.json", (route) =>
+    route.fulfill(mockResponses.contact.success),
   );
-  
+
   // Use test data
   await page.fill(selectors.contact.email, testData.contact.valid.email);
 });
@@ -154,7 +154,7 @@ Always use `data-test` attributes for reliable element selection:
 await page.click('[data-test="download-cv"]');
 
 // ❌ Bad - brittle, implementation-dependent
-await page.click('.btn-primary.download');
+await page.click(".btn-primary.download");
 ```
 
 ### API Mocking
@@ -162,12 +162,12 @@ await page.click('.btn-primary.download');
 Mock external API calls to ensure test determinism:
 
 ```typescript
-await page.route('**/api/contact.json', route =>
+await page.route("**/api/contact.json", (route) =>
   route.fulfill({
     status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ success: true })
-  })
+    contentType: "application/json",
+    body: JSON.stringify({ success: true }),
+  }),
 );
 ```
 
@@ -186,7 +186,7 @@ if (element) {
 }
 
 // Check element exists without throwing
-const exists = await page.locator(selector).count() > 0;
+const exists = (await page.locator(selector).count()) > 0;
 ```
 
 ## 🔄 CI/CD Integration
@@ -244,7 +244,7 @@ await expect(page).toHaveURL(/pattern/);
 
 // ❌ Avoid raw assertions without retry
 const text = await page.textContent(selector);
-expect(text).toBe('value'); // No retry if fails
+expect(text).toBe("value"); // No retry if fails
 ```
 
 ### 4. Network Mocking
@@ -286,7 +286,7 @@ pnpm test:e2e:headed --repeat-each=3
 await page.click(selector, { timeout: 30000 });
 
 // Or for entire test
-test('slow test', async ({ page }) => {
+test("slow test", async ({ page }) => {
   test.setTimeout(60000);
   // ...
 });
@@ -371,10 +371,10 @@ pnpm exec playwright test --shard=2/4  # Machine 2
 ```typescript
 // playwright.config.ts
 reporter: [
-  ['html'],
-  ['json', { outputFile: 'results.json' }],
-  ['junit', { outputFile: 'results.xml' }]
-]
+  ["html"],
+  ["json", { outputFile: "results.json" }],
+  ["junit", { outputFile: "results.xml" }],
+];
 ```
 
 ### Environment Variables
