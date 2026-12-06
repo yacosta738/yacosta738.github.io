@@ -390,7 +390,17 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Run targeted shared coverage for Sonar
-        run: pnpm --filter=@portfolio/shared exec vitest run src/lib/seo/json-ld.test.ts src/core/tag/tag.mapper.test.ts src/i18n/types.test.ts src/i18n/ui.test.ts src/i18n/i18n.test.ts
+        run: >
+          pnpm --filter=@portfolio/shared exec vitest run
+          src/lib/seo/json-ld.test.ts
+          src/core/tag/tag.mapper.test.ts
+          src/i18n/types.test.ts
+          src/i18n/ui.test.ts
+          src/i18n/i18n.test.ts
+          src/components/sections/contact-form.test.ts
+          src/core/article/__tests__/article-selection.strategy.test.ts
+          src/core/article/article.service.test.ts
+          src/utils/text-animations.test.ts
 
       - name: Normalize shared LCOV paths
         run: |

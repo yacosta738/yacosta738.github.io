@@ -9,11 +9,11 @@
 @import "./fonts.css";
 @plugin "@tailwindcss/typography";
 @custom-variant dark {
-	&:where(.dark, .dark *) {
+	:where(.dark, .dark *)& {
 		@slot;
 	}
 	@media (prefers-color-scheme: dark) {
-		&:where(:root:not(.light), :root:not(.light) *) {
+		:where(:root:not(.light), :root:not(.light) *)& {
 			@slot;
 		}
 	}

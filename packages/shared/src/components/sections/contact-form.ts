@@ -111,6 +111,49 @@ export function initializeContactForm(
 		inputElement.setAttribute("aria-invalid", "true");
 		setErrorDescription(errorElement, inputElement, true);
 	};
+	const validateForm = (
+		name: string,
+		email: string,
+		subject: string,
+		message: string,
+		hcaptchaToken: string | null,
+	): boolean => {
+		let hasErrors = false;
+
+		if (!name) {
+			showError(nameError, nameInput, messages.nameRequired);
+			hasErrors = true;
+		}
+
+		if (!email) {
+			showError(emailError, emailInput, messages.emailRequired);
+			hasErrors = true;
+		} else if (!validateEmail(email)) {
+			showError(emailError, emailInput, messages.emailInvalid);
+			hasErrors = true;
+		}
+
+		if (!subject) {
+			showError(subjectError, subjectInput, messages.subjectRequired);
+			hasErrors = true;
+		}
+
+		if (!message) {
+			showError(messageError, messageInput, messages.messageRequired);
+			hasErrors = true;
+		} else if (message.length < 10) {
+			showError(messageError, messageInput, messages.messageTooShort);
+			hasErrors = true;
+		}
+
+		if (!hcaptchaToken) {
+			formStatus.textContent = messages.captchaRequired;
+			formStatus.className = "mt-4 text-center h-6 text-red-600 font-medium";
+			hasErrors = true;
+		}
+
+		return !hasErrors;
+	};
 
 	for (const input of [nameInput, emailInput, subjectInput, messageInput]) {
 		input.setAttribute("aria-invalid", "false");
@@ -171,41 +214,8 @@ export function initializeContactForm(
 			const message = messageInput.value.trim();
 			const _gotcha = honeypotInput.value;
 			const hcaptchaToken = getCaptchaToken();
-			let hasErrors = false;
 
-			if (!name) {
-				showError(nameError, nameInput, messages.nameRequired);
-				hasErrors = true;
-			}
-
-			if (!email) {
-				showError(emailError, emailInput, messages.emailRequired);
-				hasErrors = true;
-			} else if (!validateEmail(email)) {
-				showError(emailError, emailInput, messages.emailInvalid);
-				hasErrors = true;
-			}
-
-			if (!subject) {
-				showError(subjectError, subjectInput, messages.subjectRequired);
-				hasErrors = true;
-			}
-
-			if (!message) {
-				showError(messageError, messageInput, messages.messageRequired);
-				hasErrors = true;
-			} else if (message.length < 10) {
-				showError(messageError, messageInput, messages.messageTooShort);
-				hasErrors = true;
-			}
-
-			if (!hcaptchaToken) {
-				formStatus.textContent = messages.captchaRequired;
-				formStatus.className = "mt-4 text-center h-6 text-red-600 font-medium";
-				hasErrors = true;
-			}
-
-			if (hasErrors) {
+			if (!validateForm(name, email, subject, message, hcaptchaToken)) {
 				[nameInput, emailInput, subjectInput, messageInput]
 					.find((input) => input.getAttribute("aria-invalid") === "true")
 					?.focus();
