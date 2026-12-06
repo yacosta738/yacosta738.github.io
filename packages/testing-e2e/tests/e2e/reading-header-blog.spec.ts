@@ -21,10 +21,16 @@ for (const colorScheme of ["light", "dark"] as const) {
 					(y) => window.scrollTo({ top: y, behavior: "instant" }),
 					top,
 				);
+			expect(await indicator.evaluate((element) => element.tagName)).toBe(
+				"PROGRESS",
+			);
 
 			await expect(siteHeader).not.toHaveClass(/\bhide\b/);
+			await expect(siteHeader).toHaveCSS("animation-name", "none");
+			await expect(siteHeader).toHaveCSS("transition-duration", "0s");
 			await scrollTo(780);
 			await expect(siteHeader).toHaveClass(/\bhide\b/);
+			await expect(siteHeader).toHaveCSS("display", "none");
 			await expect(readingToolbar).toHaveCSS("opacity", "1");
 			await expect(readingTools).toBeVisible();
 
@@ -38,8 +44,23 @@ for (const colorScheme of ["light", "dark"] as const) {
 			await expect(readingToolbar).toHaveCSS("opacity", "1");
 			await expect(indicator).toBeVisible();
 			await expect
-				.poll(async () => Number(await indicator.getAttribute("aria-valuenow")))
+				.poll(() =>
+					indicator.evaluate(
+						(element) => (element as HTMLProgressElement).value,
+					),
+				)
 				.toBeGreaterThan(0);
+			await expect(indicator).toHaveCSS("height", "4px");
+			await expect
+				.poll(() =>
+					indicator.evaluate((element) => {
+						const elementWidth = element.getBoundingClientRect().width;
+						const trackWidth =
+							element.parentElement?.getBoundingClientRect().width ?? 0;
+						return Math.abs(elementWidth - trackWidth);
+					}),
+				)
+				.toBeLessThan(1);
 			await expect
 				.poll(async () => {
 					const headerBox = await siteHeader.boundingBox();
@@ -61,3 +82,19 @@ for (const colorScheme of ["light", "dark"] as const) {
 		});
 	});
 }
+
+test.describe("header movement without reduced motion", () => {
+	test.use({ reducedMotion: "no-preference" });
+	test("moves the hidden header above the viewport", async ({ page }) => {
+		await page.goto(article);
+		const siteHeader = page.locator("[data-header-scroll]");
+
+		await page.evaluate(() =>
+			window.scrollTo({ top: 780, behavior: "instant" }),
+		);
+		await expect(siteHeader).toHaveClass(/\bhide\b/);
+		await expect
+			.poll(async () => (await siteHeader.boundingBox())?.y ?? 0)
+			.toBeLessThan(0);
+	});
+});

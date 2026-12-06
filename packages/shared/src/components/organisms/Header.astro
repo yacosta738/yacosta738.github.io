@@ -137,8 +137,8 @@ header.scrolled nav a:hover {
 }
 
 header.hide {
-	transform: translateY(-100%) !important;
-	-webkit-transform: translateY(-100%) !important;
+	transform: translateY(-100%);
+	-webkit-transform: translateY(-100%);
 }
 
 /* Search container integration */
@@ -155,8 +155,8 @@ nav {
 
 /* Safari-specific header navigation fixes */
 nav.safari-header-nav {
-	display: -webkit-box; /* biome-ignore lint/suspicious/noDuplicateProperties: Safari 6.1–8.0 fallback */
-	display: -webkit-flex; /* biome-ignore lint/suspicious/noDuplicateProperties: Safari 8–15.0 fallback */
+	display: -webkit-box; /* biome-ignore lint/suspicious/noDuplicateProperties: Safari display fallback chain */
+	display: -webkit-flex;
 	display: flex;
 	-webkit-box-align: center;
 	-webkit-align-items: center;
@@ -172,7 +172,7 @@ nav.safari-header-nav {
 	display: none;
 }
 
-:global(.header-mobile-menu.menu-btn-box) {
+.header-mobile-menu.menu-btn-box {
 	display: flex;
 }
 
@@ -182,8 +182,8 @@ nav.safari-header-nav {
 		align-items: center;
 	}
 
-	:global(.header-mobile-menu.menu-btn-box) {
-		display: none !important;
+	.header-mobile-menu.menu-btn-box {
+		display: none;
 	}
 }
 
@@ -207,9 +207,11 @@ header button:focus-visible {
 
 /* Respect user's motion preferences */
 @media (prefers-reduced-motion: reduce) {
-	header {
-		transition: none !important;
-		animation: none !important;
+	header,
+	header.scrolled,
+	header.animate-fade-in-down {
+		transition: none;
+		animation: none;
 	}
 
 	header.hide {
@@ -217,7 +219,7 @@ header button:focus-visible {
 	}
 
 	.w-10.h-10 {
-		transition: none !important;
+		transition: none;
 	}
 }
 
@@ -320,7 +322,7 @@ header {
 			const handler = (e) => {
 				// Check if this is a same-page hash link
 				const href = element.getAttribute("href");
-				if (href && href.startsWith("#")) {
+				if (href?.startsWith("#")) {
 					closeInitiatedByNavLink = true;
 				}
 				mobileDrawer.close();

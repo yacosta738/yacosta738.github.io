@@ -53,10 +53,18 @@ const translatePath = isSpanishBlog
 	closedby="any"
 >
 	<!-- Header -->
-	<div class="p-4 border-b border-border">
+	<div class="flex items-center justify-between p-4 border-b border-border">
 		<h2 id="mobile-drawer-title" class="text-lg font-semibold text-foreground">
 			{t("nav.menu") || "Menu"}
 		</h2>
+		<button
+			type="button"
+			class="flex size-10 items-center justify-center rounded-md text-foreground hover:bg-brand-accent/10 focus-visible:outline-2 focus-visible:outline-brand-accent"
+			aria-label={t("nav.close") || "Close menu"}
+			data-drawer-close
+		>
+			<span aria-hidden="true" class="text-2xl leading-none">&times;</span>
+		</button>
 	</div>
 
 	<!-- Navigation -->
@@ -132,47 +140,57 @@ const translatePath = isSpanishBlog
 	/* Position at right edge */
 	inset-inline-end: 0;
 	inset-block-start: 0;
-
-	/* Slide-in animation */
-	translate: 100% 0;
-	transition:
-		translate 0.3s ease-in-out,
-		overlay 0.3s ease-in-out allow-discrete,
-		display 0.3s ease-in-out allow-discrete;
+	translate: 0 0;
 }
 
-/* Open state */
 .drawer-dialog[open] {
 	translate: 0 0;
 }
 
-/* Starting style for entry animation */
-@starting-style {
-	.drawer-dialog[open] {
-		translate: 100% 0;
-	}
-}
-
-/* Backdrop animation */
 .drawer-dialog::backdrop {
-	background-color: rgb(0 0 0 / 0);
-	backdrop-filter: blur(0px);
-	transition:
-		background-color 0.3s ease-in-out,
-		backdrop-filter 0.3s ease-in-out,
-		overlay 0.3s ease-in-out allow-discrete,
-		display 0.3s ease-in-out allow-discrete;
-}
-
-.drawer-dialog[open]::backdrop {
 	background-color: rgb(0 0 0 / 0.5);
 	backdrop-filter: blur(4px);
 }
 
-@starting-style {
-	.drawer-dialog[open]::backdrop {
+@media (prefers-reduced-motion: no-preference) {
+	.drawer-dialog {
+		translate: 100% 0;
+		transition:
+			translate 0.3s ease-in-out,
+			overlay 0.3s ease-in-out allow-discrete,
+			display 0.3s ease-in-out allow-discrete;
+	}
+
+	.drawer-dialog[open] {
+		translate: 0 0;
+	}
+
+	@starting-style {
+		.drawer-dialog[open] {
+			translate: 100% 0;
+		}
+	}
+
+	.drawer-dialog::backdrop {
 		background-color: rgb(0 0 0 / 0);
 		backdrop-filter: blur(0px);
+		transition:
+			background-color 0.3s ease-in-out,
+			backdrop-filter 0.3s ease-in-out,
+			overlay 0.3s ease-in-out allow-discrete,
+			display 0.3s ease-in-out allow-discrete;
+	}
+
+	.drawer-dialog[open]::backdrop {
+		background-color: rgb(0 0 0 / 0.5);
+		backdrop-filter: blur(4px);
+	}
+
+	@starting-style {
+		.drawer-dialog[open]::backdrop {
+			background-color: rgb(0 0 0 / 0);
+			backdrop-filter: blur(0px);
+		}
 	}
 }
 

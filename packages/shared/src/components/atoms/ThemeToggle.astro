@@ -30,45 +30,68 @@ const t = useTranslations(currentLocale);
 const uniqueId = Math.random().toString(36).substring(2, 9);
 ---
 
-<button
-	id={`theme-toggle-button-${uniqueId}`}
-	class={cn(
-		"rounded bg-transparent p-2 text-sm text-foreground-muted hover:text-brand-accent hover:bg-brand-accent/10 transition-all duration-200 border border-transparent hover:border-brand-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-accent",
-		"cursor-pointer print:hidden",
-		showText ? "flex items-center gap-3" : "",
-		className,
-	)}
-	aria-label={t("theme.toggle.button")}
-	title={t("theme.toggle.tooltip")}
-	type="button"
-	{...attrs}
->
-	<div class="flex items-center">
-		<Icon
-			id={`theme-toggle-dark-icon-${uniqueId}`}
-			class="w-5 h-5 theme-toggle-dark-icon hidden"
-			name="lucide:moon"
-		/>
-		<Icon
-			id={`theme-toggle-light-icon-${uniqueId}`}
-			class="w-5 h-5 theme-toggle-light-icon hidden"
-			name="lucide:sun"
-		/>
-	</div>
-	{showText && (
-		<span class="theme-toggle-text text-sm font-medium">
-			<span class="theme-toggle-light-text hidden">
-				{t("theme.light") || "Light"}
+<div class="inline-flex items-center gap-1">
+	<button
+		id={`theme-toggle-button-${uniqueId}`}
+		class={cn(
+			"rounded bg-transparent p-2 text-sm text-foreground-muted hover:text-brand-accent hover:bg-brand-accent/10 transition-all duration-200 border border-transparent hover:border-brand-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-accent",
+			"cursor-pointer print:hidden",
+			showText ? "flex items-center gap-3" : "",
+			className,
+		)}
+		aria-label={t("theme.toggle.button")}
+		title={t("theme.toggle.tooltip")}
+		type="button"
+		{...attrs}
+	>
+		<div class="flex items-center">
+			<Icon
+				id={`theme-toggle-dark-icon-${uniqueId}`}
+				class="w-5 h-5 theme-toggle-dark-icon hidden"
+				name="lucide:moon"
+			/>
+			<Icon
+				id={`theme-toggle-light-icon-${uniqueId}`}
+				class="w-5 h-5 theme-toggle-light-icon hidden"
+				name="lucide:sun"
+			/>
+		</div>
+		{showText && (
+			<span class="theme-toggle-text text-sm font-medium">
+				<span class="theme-toggle-light-text hidden">
+					{t("theme.light") || "Light"}
+				</span>
+				<span class="theme-toggle-dark-text hidden">
+					{t("theme.dark") || "Dark"}
+				</span>
 			</span>
-			<span class="theme-toggle-dark-text hidden">
-				{t("theme.dark") || "Dark"}
-			</span>
-		</span>
-	)}
-</button>
+		)}
+	</button>
+	<button
+		id={`theme-system-button-${uniqueId}`}
+		class="theme-system-button rounded bg-transparent px-2 py-1 text-xs text-foreground-muted hover:text-brand-accent hover:bg-brand-accent/10 transition-all duration-200 border border-transparent hover:border-brand-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-accent cursor-pointer print:hidden"
+		aria-label={t("theme.system.button")}
+		title={t("theme.system.tooltip")}
+		type="button"
+		hidden
+	>
+		{t("theme.system.button")}
+	</button>
+</div>
 
 <script>
 import type { Theme } from "@/types";
+
+const themeControlSyncers = new WeakMap<HTMLElement, () => void>();
+document.addEventListener("themeChanged", () => {
+	document
+		.querySelectorAll('[id^="theme-toggle-button-"]')
+		.forEach((button) => {
+			if (button instanceof HTMLElement) {
+				themeControlSyncers.get(button)?.();
+			}
+		});
+});
 
 // Function to initialize a single theme toggle button
 function initializeThemeToggle(button: HTMLElement): void {
@@ -86,6 +109,9 @@ function initializeThemeToggle(button: HTMLElement): void {
 	const darkText = button.querySelector(
 		".theme-toggle-dark-text",
 	) as HTMLElement;
+	const systemButton = button.parentElement?.querySelector<HTMLButtonElement>(
+		".theme-system-button",
+	);
 
 	// Type guard to ensure elements exist
 	if (!lightIcon || !darkIcon) {
@@ -119,35 +145,34 @@ function initializeThemeToggle(button: HTMLElement): void {
 		}
 	};
 
-	// Set initial visibility based on current theme
-	const initialTheme: Theme = document.documentElement.classList.contains(
-		"dark",
-	)
-		? "dark"
-		: "light";
-	setVisibility(initialTheme);
+	const syncThemeControls = (): void => {
+		const root = document.documentElement;
+		const theme: Theme = root.classList.contains("dark")
+			? "dark"
+			: root.classList.contains("light")
+				? "light"
+				: window.matchMedia("(prefers-color-scheme: dark)").matches
+					? "dark"
+					: "light";
+		setVisibility(theme);
+		if (systemButton) {
+			systemButton.hidden =
+				root.dataset.themePreference !== "dark" &&
+				root.dataset.themePreference !== "light";
+		}
+	};
 
-	// Handle theme toggle button click
-	button.addEventListener("click", (): void => {
-		if (!window.themeSystem) return;
+	themeControlSyncers.set(button, syncThemeControls);
+	syncThemeControls();
 
-		const applyToggle = (): void => {
-			window.themeSystem!.toggle();
-			const newTheme: Theme = document.documentElement.classList.contains(
-				"dark",
-			)
-				? "dark"
-				: "light";
-			setVisibility(newTheme);
-		};
-
+	const runThemeTransition = (apply: () => void): void => {
 		// Skip animated transition when the user prefers reduced motion or the
 		// View Transitions API is not supported.
 		if (
 			!document.startViewTransition ||
 			window.matchMedia("(prefers-reduced-motion: reduce)").matches
 		) {
-			applyToggle();
+			apply();
 			return;
 		}
 
@@ -155,7 +180,7 @@ function initializeThemeToggle(button: HTMLElement): void {
 		// during theme switches (page-navigation transitions are unaffected).
 		document.documentElement.setAttribute("data-theme-transition", "");
 
-		const transition = document.startViewTransition(applyToggle);
+		const transition = document.startViewTransition(apply);
 
 		// Once the snapshots are ready, drive a top-to-bottom clip-path wipe on
 		// the incoming (new) view, revealing it from the top edge downward.
@@ -181,6 +206,25 @@ function initializeThemeToggle(button: HTMLElement): void {
 				// Transition was skipped before ready – clean up the marker anyway.
 				document.documentElement.removeAttribute("data-theme-transition");
 			});
+	};
+
+	// Handle theme toggle button click
+	button.addEventListener("click", (): void => {
+		if (!window.themeSystem) return;
+
+		runThemeTransition(() => {
+			window.themeSystem?.toggle();
+			syncThemeControls();
+		});
+	});
+
+	systemButton?.addEventListener("click", (): void => {
+		if (!window.themeSystem) return;
+
+		runThemeTransition(() => {
+			window.themeSystem?.clear();
+			syncThemeControls();
+		});
 	});
 }
 
@@ -209,7 +253,7 @@ document.addEventListener("astro:page-load", () => {
 			mutation.addedNodes.forEach((node) => {
 				if (node instanceof HTMLElement) {
 					// Check if the added node is a theme toggle button
-					if (node.id && node.id.startsWith("theme-toggle-button-")) {
+					if (node.id?.startsWith("theme-toggle-button-")) {
 						initializeThemeToggle(node);
 					}
 					// Check if the added node contains theme toggle buttons

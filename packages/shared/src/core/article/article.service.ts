@@ -56,7 +56,7 @@ const getSortDate = (article: Article): Date => {
 };
 
 const sortArticles = (articles: Article[]): Article[] => {
-	return [...articles].sort(
+	return articles.toSorted(
 		(a, b) => getSortDate(b).valueOf() - getSortDate(a).valueOf(),
 	);
 };

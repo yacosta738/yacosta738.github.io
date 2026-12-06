@@ -5,6 +5,7 @@ export type Theme = "light" | "dark";
 
 export interface ThemeSystem {
 	toggle: () => void;
+	clear: () => void;
 	set: (theme: Theme) => void;
 	get: () => Theme;
 	getStored: () => Theme | null;

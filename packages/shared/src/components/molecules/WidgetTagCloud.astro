@@ -46,7 +46,7 @@ const textSize = (count: number): string => {
 	return fontSizeClass[index];
 };
 
-const sortedTags = [...tags].sort((a, b) =>
+const sortedTags = tags.toSorted((a, b) =>
 	a.title.localeCompare(b.title, undefined, { sensitivity: "base" }),
 );
 const currentLocale = Astro.currentLocale as Lang;

@@ -212,37 +212,45 @@ const localeTag = LOCALES[locale].lang || locale;
 
 		<!-- Optimized inline theme script - View Transitions supported -->
 		<script is:inline define:vars={{ STORAGE_KEY, LIGHT_COLOR, DARK_COLOR }}>
+		const getStoredTheme = () => {
+			try {
+				const stored = localStorage.getItem(STORAGE_KEY);
+				return stored === "dark" || stored === "light" ? stored : null;
+			} catch {
+				return null;
+			}
+		};
+
+		const getSystemTheme = () =>
+			matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+
+		const applyTheme = (theme, preference = theme) => {
+			const docEl = document.documentElement;
+			const metaColor = document.getElementById("theme-color");
+			const colorScheme = document.querySelector('meta[name="color-scheme"]');
+			docEl.classList.toggle("dark", theme === "dark");
+			docEl.classList.toggle("light", preference === "light");
+			docEl.dataset.themePreference = preference;
+			if (colorScheme) {
+				colorScheme.setAttribute(
+					"content",
+					preference === "system" ? "light dark" : preference,
+				);
+			}
+			if (metaColor) {
+				metaColor.setAttribute(
+					"content",
+					theme === "dark" ? DARK_COLOR : LIGHT_COLOR,
+				);
+			}
+			document.dispatchEvent(
+				new CustomEvent("themeChanged", { detail: { theme } }),
+			);
+		};
+
 		const initTheme = () => {
-			const getPreferredTheme = () => {
-				try {
-					const stored = localStorage.getItem(STORAGE_KEY);
-					if (stored === "dark" || stored === "light") return stored;
-				} catch {}
-				return matchMedia("(prefers-color-scheme: dark)").matches
-					? "dark"
-					: "light";
-			};
-
-			const applyTheme = (theme) => {
-				const docEl = document.documentElement;
-				const metaColor = document.getElementById("theme-color");
-				if (theme === "dark") {
-					docEl.classList.add("dark");
-					if (metaColor) metaColor.setAttribute("content", DARK_COLOR);
-					document.dispatchEvent(
-						new CustomEvent("themeChanged", { detail: { theme: "dark" } }),
-					);
-				} else {
-					docEl.classList.remove("dark");
-					if (metaColor) metaColor.setAttribute("content", LIGHT_COLOR);
-					document.dispatchEvent(
-						new CustomEvent("themeChanged", { detail: { theme: "light" } }),
-					);
-				}
-			};
-
-			const currentTheme = getPreferredTheme();
-			applyTheme(currentTheme);
+			const storedTheme = getStoredTheme();
+			applyTheme(storedTheme ?? getSystemTheme(), storedTheme ?? "system");
 
 			window.themeSystem = {
 				toggle() {
@@ -250,7 +258,14 @@ const localeTag = LOCALES[locale].lang || locale;
 						? "dark"
 						: "light";
 					const next = current === "dark" ? "light" : "dark";
-					applyTheme(next);
+					if (next === getSystemTheme()) {
+						try {
+							localStorage.removeItem(STORAGE_KEY);
+						} catch {}
+						applyTheme(getSystemTheme(), "system");
+						return;
+					}
+					applyTheme(next, next);
 					try {
 						localStorage.setItem(STORAGE_KEY, next);
 					} catch {}
@@ -259,7 +274,7 @@ const localeTag = LOCALES[locale].lang || locale;
 					try {
 						localStorage.removeItem(STORAGE_KEY);
 					} catch {}
-					applyTheme(getPreferredTheme());
+					applyTheme(getSystemTheme(), "system");
 				},
 			};
 		};
@@ -267,9 +282,24 @@ const localeTag = LOCALES[locale].lang || locale;
 		const syncThemeToIncomingDocument = (newDocument) => {
 			if (!newDocument?.documentElement) return;
 
-			const isDark = document.documentElement.classList.contains("dark");
-			newDocument.documentElement.classList.toggle("dark", isDark);
+			const currentRoot = document.documentElement;
+			const incomingRoot = newDocument.documentElement;
+			const preference = currentRoot.dataset.themePreference || "system";
+			const isDark = currentRoot.classList.contains("dark");
+			const isLight = currentRoot.classList.contains("light");
+			incomingRoot.classList.toggle("dark", isDark);
+			incomingRoot.classList.toggle("light", isLight);
+			incomingRoot.dataset.themePreference = preference;
 
+			const incomingColorScheme = newDocument.querySelector(
+				'meta[name="color-scheme"]',
+			);
+			if (incomingColorScheme) {
+				incomingColorScheme.setAttribute(
+					"content",
+					preference === "system" ? "light dark" : preference,
+				);
+			}
 			const incomingThemeColor = newDocument.getElementById("theme-color");
 			if (incomingThemeColor) {
 				incomingThemeColor.setAttribute(
@@ -290,16 +320,18 @@ const localeTag = LOCALES[locale].lang || locale;
 		matchMedia("(prefers-color-scheme: dark)").addEventListener(
 			"change",
 			(e) => {
-				try {
-					if (!localStorage.getItem(STORAGE_KEY)) {
-						const theme = e.matches ? "dark" : "light";
-						const docEl = document.documentElement;
-						if (theme === "dark") docEl.classList.add("dark");
-						else docEl.classList.remove("dark");
-					}
-				} catch {}
+				if (getStoredTheme() === null) {
+					applyTheme(e.matches ? "dark" : "light", "system");
+				}
 			},
 		);
+
+		window.addEventListener("storage", (event) => {
+			if (event.key !== STORAGE_KEY && event.key !== null) return;
+
+			const storedTheme = getStoredTheme();
+			applyTheme(storedTheme ?? getSystemTheme(), storedTheme ?? "system");
+		});
 		</script>
 
 		<!-- Favicons -->

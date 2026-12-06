@@ -67,11 +67,39 @@ export function initializeContactForm(
 
 	const validateEmail = (email: string): boolean =>
 		/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+	const setErrorDescription = (
+		errorElement: HTMLElement,
+		inputElement: HTMLElement,
+		shown: boolean,
+	) => {
+		const descriptions = new Set(
+			(inputElement.getAttribute("aria-describedby") ?? "")
+				.split(/\s+/)
+				.filter(Boolean),
+		);
+		if (shown) descriptions.add(errorElement.id);
+		else descriptions.delete(errorElement.id);
+
+		if (descriptions.size) {
+			inputElement.setAttribute(
+				"aria-describedby",
+				[...descriptions].join(" "),
+			);
+		} else {
+			inputElement.removeAttribute("aria-describedby");
+		}
+	};
+	const isNameValid = (): boolean => Boolean(nameInput.value.trim());
+	const isEmailValid = (): boolean => validateEmail(emailInput.value.trim());
+	const isSubjectValid = (): boolean => Boolean(subjectInput.value.trim());
+	const isMessageValid = (): boolean => messageInput.value.trim().length >= 10;
 	const getCaptchaToken = (): string | null =>
 		window.getCaptchaToken?.("contact-captcha") ?? null;
 	const clearError = (errorElement: HTMLElement, inputElement: HTMLElement) => {
 		errorElement.textContent = "";
 		inputElement.classList.remove("border-red-500");
+		inputElement.setAttribute("aria-invalid", "false");
+		setErrorDescription(errorElement, inputElement, false);
 	};
 	const showError = (
 		errorElement: HTMLElement,
@@ -80,7 +108,56 @@ export function initializeContactForm(
 	) => {
 		errorElement.textContent = message;
 		inputElement.classList.add("border-red-500");
+		inputElement.setAttribute("aria-invalid", "true");
+		setErrorDescription(errorElement, inputElement, true);
 	};
+	const validateForm = (
+		name: string,
+		email: string,
+		subject: string,
+		message: string,
+		hcaptchaToken: string | null,
+	): boolean => {
+		let hasErrors = false;
+
+		if (!name) {
+			showError(nameError, nameInput, messages.nameRequired);
+			hasErrors = true;
+		}
+
+		if (!email) {
+			showError(emailError, emailInput, messages.emailRequired);
+			hasErrors = true;
+		} else if (!validateEmail(email)) {
+			showError(emailError, emailInput, messages.emailInvalid);
+			hasErrors = true;
+		}
+
+		if (!subject) {
+			showError(subjectError, subjectInput, messages.subjectRequired);
+			hasErrors = true;
+		}
+
+		if (!message) {
+			showError(messageError, messageInput, messages.messageRequired);
+			hasErrors = true;
+		} else if (message.length < 10) {
+			showError(messageError, messageInput, messages.messageTooShort);
+			hasErrors = true;
+		}
+
+		if (!hcaptchaToken) {
+			formStatus.textContent = messages.captchaRequired;
+			formStatus.className = "mt-4 text-center h-6 text-red-600 font-medium";
+			hasErrors = true;
+		}
+
+		return !hasErrors;
+	};
+
+	for (const input of [nameInput, emailInput, subjectInput, messageInput]) {
+		input.setAttribute("aria-invalid", "false");
+	}
 
 	let successTimer: number | undefined;
 	signal.addEventListener(
@@ -91,22 +168,32 @@ export function initializeContactForm(
 		{ once: true },
 	);
 
-	nameInput.addEventListener("input", () => clearError(nameError, nameInput), {
-		signal,
-	});
+	nameInput.addEventListener(
+		"input",
+		() => {
+			if (isNameValid()) clearError(nameError, nameInput);
+		},
+		{ signal },
+	);
 	emailInput.addEventListener(
 		"input",
-		() => clearError(emailError, emailInput),
+		() => {
+			if (isEmailValid()) clearError(emailError, emailInput);
+		},
 		{ signal },
 	);
 	subjectInput.addEventListener(
 		"input",
-		() => clearError(subjectError, subjectInput),
+		() => {
+			if (isSubjectValid()) clearError(subjectError, subjectInput);
+		},
 		{ signal },
 	);
 	messageInput.addEventListener(
 		"input",
-		() => clearError(messageError, messageInput),
+		() => {
+			if (isMessageValid()) clearError(messageError, messageInput);
+		},
 		{ signal },
 	);
 
@@ -127,41 +214,13 @@ export function initializeContactForm(
 			const message = messageInput.value.trim();
 			const _gotcha = honeypotInput.value;
 			const hcaptchaToken = getCaptchaToken();
-			let hasErrors = false;
 
-			if (!name) {
-				showError(nameError, nameInput, messages.nameRequired);
-				hasErrors = true;
+			if (!validateForm(name, email, subject, message, hcaptchaToken)) {
+				[nameInput, emailInput, subjectInput, messageInput]
+					.find((input) => input.getAttribute("aria-invalid") === "true")
+					?.focus();
+				return;
 			}
-
-			if (!email) {
-				showError(emailError, emailInput, messages.emailRequired);
-				hasErrors = true;
-			} else if (!validateEmail(email)) {
-				showError(emailError, emailInput, messages.emailInvalid);
-				hasErrors = true;
-			}
-
-			if (!subject) {
-				showError(subjectError, subjectInput, messages.subjectRequired);
-				hasErrors = true;
-			}
-
-			if (!message) {
-				showError(messageError, messageInput, messages.messageRequired);
-				hasErrors = true;
-			} else if (message.length < 10) {
-				showError(messageError, messageInput, messages.messageTooShort);
-				hasErrors = true;
-			}
-
-			if (!hcaptchaToken) {
-				formStatus.textContent = messages.captchaRequired;
-				formStatus.className = "mt-4 text-center h-6 text-red-600 font-medium";
-				hasErrors = true;
-			}
-
-			if (hasErrors) return;
 
 			submitButton.disabled = true;
 			const originalButtonText = submitButton.innerHTML;

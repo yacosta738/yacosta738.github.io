@@ -68,10 +68,12 @@ describe("og.service — generateOgImage()", () => {
 
 	it("throws a descriptive error when satori rejects", async () => {
 		const satori = await import("satori");
-		vi.mocked(satori.default).mockRejectedValueOnce(new Error("satori boom"));
+		const cause = new Error("satori boom");
+		vi.mocked(satori.default).mockRejectedValueOnce(cause);
 
-		await expect(generateOgImage("Bad")).rejects.toThrow(
-			"Failed to generate OG image",
-		);
+		await expect(generateOgImage("Bad")).rejects.toMatchObject({
+			message: expect.stringContaining("Failed to generate OG image"),
+			cause,
+		});
 	});
 });

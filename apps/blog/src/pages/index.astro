@@ -57,7 +57,6 @@ const featuredImageIndex = featuredPosts.findIndex((post) => post.cover);
 							url={getBlogPostUrl(post, currentLocale, Astro.site?.origin)}
 							loading="eager"
 							fetchpriority={index === featuredImageIndex ? "high" : undefined}
-							disableHoverAnimation={true}
 						/>
 					))}
 				</div>

@@ -64,6 +64,13 @@ describe("ArticleSelectionStrategy", () => {
 			expect(result[0].id).toBe("article-5"); // Most recent
 			expect(result[1].id).toBe("article-4");
 			expect(result[2].id).toBe("article-3");
+			expect(testArticles.map((article) => article.id)).toEqual([
+				"article-1",
+				"article-2",
+				"article-3",
+				"article-4",
+				"article-5",
+			]);
 		});
 
 		it("should handle articles with missing dates", () => {

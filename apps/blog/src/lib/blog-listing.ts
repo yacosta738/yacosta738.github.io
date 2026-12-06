@@ -30,7 +30,7 @@ export const buildBlogListing = ({
 		(post) => post.id.split("/")[0] === locale,
 	);
 	const combinedPosts = [...localizedArticles, ...localizedExternal];
-	const sortedPosts = [...combinedPosts].sort(sortByDateDesc);
+	const sortedPosts = combinedPosts.toSorted(sortByDateDesc);
 	const featuredPosts = [...localizedArticles]
 		.filter((post) => isArticle(post) && post.featured)
 		.sort(sortByDateDesc)

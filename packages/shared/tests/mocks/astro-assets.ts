@@ -1,7 +1,11 @@
+import Image from "./AstroImage.astro";
+
 export const getImage = async () => ({
 	src: "",
 	attributes: {},
 });
+
+export { Image };
 
 export const Picture = (props: { src?: string; alt?: string }) => {
 	const src = props?.src ?? "";

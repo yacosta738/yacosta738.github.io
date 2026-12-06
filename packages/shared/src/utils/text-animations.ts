@@ -84,7 +84,7 @@ function wrapTextUnits(
 	const text = element.textContent || "";
 	const units = splitText(text, target);
 
-	element.innerHTML = "";
+	element.replaceChildren();
 	const wrappedUnits: HTMLElement[] = [];
 
 	units.forEach((unit) => {
