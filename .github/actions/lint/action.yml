@@ -35,7 +35,7 @@ runs:
     - name: Setup Biome
       uses: biomejs/setup-biome@v2
       with:
-        version: 2.5.15
+        version: 2.6.10
 
     - name: Cache Biome
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
