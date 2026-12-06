@@ -69,13 +69,13 @@ const uniqueId = Math.random().toString(36).substring(2, 9);
 	</button>
 	<button
 		id={`theme-system-button-${uniqueId}`}
-		class="theme-system-button rounded bg-transparent px-2 py-1 text-xs text-foreground-muted hover:text-brand-accent hover:bg-brand-accent/10 transition-all duration-200 border border-transparent hover:border-brand-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-accent cursor-pointer print:hidden"
-		aria-label={t("theme.system.button")}
+		class="theme-system-button rounded bg-transparent p-2 text-foreground-muted hover:text-brand-accent hover:bg-brand-accent/10 transition-all duration-200 border border-transparent hover:border-brand-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-accent cursor-pointer print:hidden flex items-center justify-center"
 		title={t("theme.system.tooltip")}
 		type="button"
 		hidden
 	>
-		{t("theme.system.button")}
+		<Icon name="lucide:monitor" class="h-4 w-4" aria-hidden="true" />
+		<span class="sr-only">{t("theme.system.button")}</span>
 	</button>
 </div>
 

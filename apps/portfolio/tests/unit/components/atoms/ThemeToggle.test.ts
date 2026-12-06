@@ -35,8 +35,14 @@ test("ThemeToggle renders a localized control to return to system preference", a
 		props: { currentLocale: "es" },
 	});
 
-	expect(englishResult).toContain('aria-label="Use system theme"');
-	expect(englishResult).toContain(">Use system theme</button>");
-	expect(spanishResult).toContain('aria-label="Usar tema del sistema"');
-	expect(spanishResult).toContain(">Usar tema del sistema</button>");
+	expect(englishResult).toContain('data-icon="lucide:monitor"');
+	expect(englishResult).toContain(
+		'<span class="sr-only">Use system theme</span>',
+	);
+	expect(englishResult).toContain('class="theme-system-button');
+	expect(spanishResult).toContain(
+		'<span class="sr-only">Usar tema del sistema</span>',
+	);
+	expect(englishResult).not.toContain(">Use system theme</button>");
+	expect(spanishResult).not.toContain(">Usar tema del sistema</button>");
 });

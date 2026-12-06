@@ -48,9 +48,6 @@ const isStringImage = typeof image === "string";
 		rel={rel}
 		target={target}
 		class="h-full w-full blog-article-card__link"
-		aria-label={isExternal
-			? t("read.article.external", { title })
-			: `${t("read.article")}: ${title}`}
 	>
 		<div class="blog-article-card__media">
 			{image && isStringImage ? (
@@ -90,6 +87,7 @@ const isStringImage = typeof image === "string";
 				>
 			</p>
 			<span class="blog-article-card__cta">{t("blog.readMore")}</span>
+			{isExternal && <span class="sr-only">{t("external.site")}</span>}
 		</footer>
 	</a>
 </article>
