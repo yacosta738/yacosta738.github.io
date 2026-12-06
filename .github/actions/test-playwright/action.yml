@@ -117,7 +117,7 @@ runs:
 
     - name: Upload test results
       if: always() && inputs.upload-results == 'true'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
         name: playwright-report-${{ inputs.app }}-${{ inputs.browser }}-${{ github.run_number }}
         path: apps/${{ inputs.app }}/playwright-report/
@@ -126,7 +126,7 @@ runs:
 
     - name: Upload test traces
       if: failure() && inputs.upload-results == 'true'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
         name: playwright-traces-${{ inputs.app }}-${{ inputs.browser }}-${{ github.run_number }}
         path: apps/${{ inputs.app }}/test-results/
