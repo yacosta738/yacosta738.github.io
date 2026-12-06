@@ -1,0 +1,63 @@
+import { expect, test } from "@playwright/test";
+
+const article = "/2022/10/22/caching-results-with-spring-boot/";
+
+for (const colorScheme of ["light", "dark"] as const) {
+	test.describe(colorScheme, () => {
+		test.use({ colorScheme, reducedMotion: "reduce" });
+		test("the returning navigation covers the reading tools but leaves the progress line", async ({
+			page,
+		}) => {
+			await page.goto(article);
+
+			const siteHeader = page.locator("[data-header-scroll]");
+			const readingToolbar = page.locator("[data-progress-bar]");
+			const readingTools = readingToolbar.locator(
+				"[data-reading-toolbar-content]",
+			);
+			const indicator = readingToolbar.getByRole("progressbar");
+			const scrollTo = (top: number) =>
+				page.evaluate(
+					(y) => window.scrollTo({ top: y, behavior: "instant" }),
+					top,
+				);
+
+			await expect(siteHeader).not.toHaveClass(/\bhide\b/);
+			await scrollTo(780);
+			await expect(siteHeader).toHaveClass(/\bhide\b/);
+			await expect(readingToolbar).toHaveCSS("opacity", "1");
+			await expect(readingTools).toBeVisible();
+
+			await scrollTo(550);
+			await expect(siteHeader).not.toHaveClass(/\bhide\b/);
+			await expect(siteHeader).toHaveCSS(
+				"background-color",
+				colorScheme === "dark" ? "rgb(17, 34, 51)" : "rgb(246, 245, 242)",
+			);
+			await expect(readingTools).toBeHidden();
+			await expect(readingToolbar).toHaveCSS("opacity", "1");
+			await expect(indicator).toBeVisible();
+			await expect
+				.poll(async () => Number(await indicator.getAttribute("aria-valuenow")))
+				.toBeGreaterThan(0);
+			await expect
+				.poll(async () => {
+					const headerBox = await siteHeader.boundingBox();
+					const lineBox = await indicator.boundingBox();
+					return Math.abs(
+						(lineBox?.y ?? -100) -
+							((headerBox?.y ?? 0) + (headerBox?.height ?? 0)),
+					);
+				})
+				.toBeLessThan(2);
+
+			await scrollTo(780);
+			await expect(siteHeader).toHaveClass(/\bhide\b/);
+			await expect(readingTools).toBeVisible();
+
+			await scrollTo(0);
+			await expect(siteHeader).not.toHaveClass(/\bhide\b/);
+			await expect(readingToolbar).toHaveCSS("opacity", "0");
+		});
+	});
+}

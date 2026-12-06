@@ -28,13 +28,16 @@ const {
 <div
 	id="progress-bar"
 	class={cn(
-		"fixed -top-[80px] left-0 w-full h-22 px-4 lg:px-12 z-40 opacity-0 flex items-center justify-between gap-8 border-b border-transparent transition-all duration-[350ms] ease-in-out",
+		"fixed -top-[80px] left-0 w-full h-22 px-4 lg:px-12 z-40 opacity-0 flex items-center justify-between gap-8 border-b border-transparent transition-[top,opacity,transform] duration-300 ease-in-out",
 		"bg-background/75 backdrop-blur-md supports-[backdrop-filter]:bg-background-secondary/75",
 		attr.class,
 	)}
 	data-progress-bar
 >
-	<div class="container mx-auto flex items-center justify-between h-full">
+	<div
+		class="container mx-auto flex items-center justify-between h-full"
+		data-reading-toolbar-content
+	>
 		<div class="flex items-center gap-2.5">
 			<span
 				class="font-inter text-sm md:text-xl font-semibold leading-[130%] tracking-tighter text-foreground"
@@ -81,6 +84,32 @@ const {
 	border-bottom: 1px solid rgba(35, 53, 84, 0.3);
 }
 
+/* Let the returning navigation cover the toolbar, but not the progress line. */
+body:has(#progress-bar[data-reading-active])
+[data-header-scroll].scrolled:not(.hide) {
+	background-color: rgb(246, 245, 242);
+}
+
+.dark
+	body:has(#progress-bar[data-reading-active])
+	[data-header-scroll].scrolled:not(.hide) {
+	background-color: rgb(17, 34, 51);
+}
+
+body:has([data-header-scroll]:not(.hide)) #progress-bar {
+	height: calc(var(--reading-navigation-height) + 0.25rem);
+	background-color: transparent;
+	border-bottom: 0;
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
+
+body:has([data-header-scroll]:not(.hide))
+	#progress-bar
+	[data-reading-toolbar-content] {
+	visibility: hidden;
+}
+
 /* Enhanced blur on hover to match main header */
 #progress-bar:hover {
 	backdrop-filter: blur(20px);
@@ -116,6 +145,17 @@ const {
 		if (!progressBar || !progressIndicator) {
 			return;
 		}
+
+		const navigation = document.querySelector<HTMLElement>(
+			"[data-header-scroll]",
+		);
+		const updateNavigationHeight = () => {
+			if (!navigation) return;
+			progressBar.style.setProperty(
+				"--reading-navigation-height",
+				`${navigation.offsetHeight}px`,
+			);
+		};
 
 		let progressUpdateId: number | null = null;
 		let cachedArticleRect: { top: number; height: number } | null = null;
@@ -180,6 +220,8 @@ const {
 				scrollY > headerHeight &&
 				scrollY < articleRect.top + articleRect.height - window.innerHeight / 4;
 
+			progressBar.toggleAttribute("data-reading-active", shouldShow);
+
 			if (shouldShow && !isVisible) {
 				progressBar.style.top = "0";
 				progressBar.style.opacity = "1";
@@ -204,6 +246,7 @@ const {
 		};
 
 		const handleResize = () => {
+			updateNavigationHeight();
 			cachedArticleRect = null;
 			cacheTime = 0;
 			handleScroll();
@@ -212,7 +255,7 @@ const {
 		progressBar.style.position = "fixed";
 		progressBar.style.top = "-80px";
 		progressBar.style.opacity = "0";
-		progressBar.style.transition = "all 0.3s ease-in-out";
+		updateNavigationHeight();
 		progressBar.style.zIndex = "40";
 
 		window.addEventListener("scroll", handleScroll, { passive: true });
