@@ -179,6 +179,15 @@ export function initializeContactForm(
 		"input",
 		() => {
 			if (isEmailValid()) clearError(emailError, emailInput);
+			else if (emailInput.getAttribute("aria-invalid") === "true") {
+				showError(
+					emailError,
+					emailInput,
+					emailInput.value.trim()
+						? messages.emailInvalid
+						: messages.emailRequired,
+				);
+			}
 		},
 		{ signal },
 	);
@@ -193,6 +202,15 @@ export function initializeContactForm(
 		"input",
 		() => {
 			if (isMessageValid()) clearError(messageError, messageInput);
+			else if (messageInput.getAttribute("aria-invalid") === "true") {
+				showError(
+					messageError,
+					messageInput,
+					messageInput.value.trim()
+						? messages.messageTooShort
+						: messages.messageRequired,
+				);
+			}
 		},
 		{ signal },
 	);

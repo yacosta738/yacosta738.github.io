@@ -82,6 +82,12 @@ test("exposes validation errors and clears them only after correction", () => {
 		control.dispatchEvent(new dom.Event("input", { bubbles: true }));
 	}
 
+	expect(errors[1]?.textContent).toBe("Please enter a valid email address");
+	expect(controls[1]?.getAttribute("aria-invalid")).toBe("true");
+	expect(controls[1]?.getAttribute("aria-describedby")).toBe("email-error");
+	expect(errors[3]?.textContent).toBe("Message must be at least 10 characters");
+	expect(controls[3]?.getAttribute("aria-invalid")).toBe("true");
+	expect(controls[3]?.getAttribute("aria-describedby")).toBe("message-error");
 	expect(controls[0]?.getAttribute("aria-invalid")).toBe("false");
 	expect(errors[0]?.textContent).toBe("");
 	for (const index of [1, 2, 3]) {
