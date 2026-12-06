@@ -59,6 +59,10 @@ jobs:
           BLOG_REQUIRE_NOTION: "1"
         run: pnpm --filter=blog build
 
+      - name: Validate Pages Functions bundle
+        working-directory: apps/blog
+        run: pnpm exec wrangler pages functions build functions --outdir "$RUNNER_TEMP/blog-functions"
+
       - name: Upload build for deployment
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -66,6 +70,7 @@ jobs:
           path: |
             apps/blog/dist/
             apps/blog/functions/
+            apps/blog/generated/_csp-hashes.generated.js
           retention-days: 1
 
   deploy:
@@ -112,6 +117,7 @@ jobs:
           # Se despliega desde apps/blog para que wrangler encuentre la carpeta functions/
           # (Pages Functions) en el directorio donde corre el comando, junto a dist/.
           workingDirectory: apps/blog
+          packageManager: pnpm
 
       - name: Deployment summary
         env:

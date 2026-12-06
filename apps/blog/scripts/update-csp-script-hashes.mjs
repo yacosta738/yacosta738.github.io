@@ -10,8 +10,8 @@ import { join, resolve } from "node:path";
 
 const rootDir = resolve(process.cwd());
 const distDir = join(rootDir, "dist");
-const functionsDir = join(rootDir, "functions");
-const outputPath = join(functionsDir, "_csp-hashes.generated.js");
+const generatedDir = join(rootDir, "generated");
+const outputPath = join(generatedDir, "_csp-hashes.generated.js");
 
 const walkHtmlFiles = (dir) => {
 	const entries = readdirSync(dir);
@@ -61,7 +61,7 @@ if (hashes.size === 0) {
 	throw new Error("No inline script hashes found in dist HTML files.");
 }
 
-mkdirSync(functionsDir, { recursive: true });
+mkdirSync(generatedDir, { recursive: true });
 
 const sortedHashes = Array.from(hashes).sort((a, b) => a.localeCompare(b));
 const hashLines = sortedHashes.map((h) => `  "${h}",`).join("\n");

@@ -56,7 +56,8 @@
 		"tailwind-merge": "catalog:",
 		"vfile": "catalog:",
 		"vite": "catalog:",
-		"vitest": "catalog:"
+		"vitest": "catalog:",
+		"wrangler": "catalog:"
 	},
 	"name": "blog",
 	"packageManager": "pnpm@12.26.0",
