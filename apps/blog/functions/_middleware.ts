@@ -1,4 +1,4 @@
-import { scriptHashes } from "./_csp-hashes.generated.js";
+import { scriptHashes } from "../generated/_csp-hashes.generated.js";
 
 interface PagesFunctionContext {
 	request: Request;
