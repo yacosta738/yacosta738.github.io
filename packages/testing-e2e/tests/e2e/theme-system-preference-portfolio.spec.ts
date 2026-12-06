@@ -55,15 +55,19 @@ test.describe("system color preference controls", () => {
 		);
 		await expect
 			.poll(() =>
-				page
-					.locator("html")
-					.evaluate((element) =>
-						getComputedStyle(element)
-							.getPropertyValue("--color-background")
-							.trim(),
-					),
+				page.locator("html").evaluate((element) => {
+					const background = getComputedStyle(element)
+						.getPropertyValue("--color-background")
+						.trim();
+					const probe = document.createElement("div");
+					probe.style.backgroundColor = background;
+					document.body.append(probe);
+					const normalizedBackground = getComputedStyle(probe).backgroundColor;
+					probe.remove();
+					return normalizedBackground;
+				}),
 			)
-			.toBe("#ffffff");
+			.toBe("rgb(255, 255, 255)");
 	});
 
 	test("tracks OS scheme changes while system preference is active", async ({
