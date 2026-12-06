@@ -61,3 +61,58 @@ for (const colorScheme of ["light", "dark"] as const) {
 		});
 	});
 }
+
+test.describe("resizing with reduced motion", () => {
+	test.use({ reducedMotion: "reduce" });
+
+	test("keeps the progress line below the navigation after resizing it while hidden", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(article);
+
+		const siteHeader = page.locator("[data-header-scroll]");
+		const readingToolbar = page.locator("[data-progress-bar]");
+		const readingTools = readingToolbar.locator(
+			"[data-reading-toolbar-content]",
+		);
+		const indicator = readingToolbar.getByRole("progressbar");
+		const scrollTo = (top: number) =>
+			page.evaluate(
+				(y) => window.scrollTo({ top: y, behavior: "instant" }),
+				top,
+			);
+
+		await scrollTo(780);
+		await expect(siteHeader).toBeHidden();
+		await expect(readingTools).toBeVisible();
+
+		await page.setViewportSize({ width: 850, height: 900 });
+		await page.evaluate(
+			() =>
+				new Promise((resolve) =>
+					requestAnimationFrame(() => requestAnimationFrame(resolve)),
+				),
+		);
+		await expect(siteHeader).toBeHidden();
+
+		await scrollTo(550);
+		await expect(siteHeader).toBeVisible();
+		await expect(readingTools).toBeHidden();
+		await expect
+			.poll(async () => Number(await indicator.getAttribute("aria-valuenow")))
+			.toBeGreaterThan(0);
+		await expect
+			.poll(async () => {
+				const headerBox = await siteHeader.boundingBox();
+				const lineBox = await indicator.boundingBox();
+				if (!headerBox || !lineBox) return Infinity;
+				return Math.abs(lineBox.y - headerBox.y - headerBox.height);
+			})
+			.toBeLessThan(2);
+
+		await scrollTo(780);
+		await expect(siteHeader).toBeHidden();
+		await expect(readingTools).toBeVisible();
+	});
+});
