@@ -182,12 +182,20 @@ body:has([data-header-scroll]:not(.hide))
 			"[data-header-scroll]",
 		);
 		const updateNavigationHeight = () => {
-			if (!navigation) return;
-			progressBar.style.setProperty(
-				"--reading-navigation-height",
-				`${navigation.offsetHeight}px`,
-			);
+			const height = navigation?.offsetHeight ?? 0;
+			// Reduced motion can hide the navigation with display: none.
+			if (height > 0) {
+				progressBar.style.setProperty(
+					"--reading-navigation-height",
+					`${height}px`,
+				);
+			}
 		};
+		const navigationObserver = navigation
+			? new ResizeObserver(updateNavigationHeight)
+			: null;
+		if (navigation)
+			navigationObserver?.observe(navigation, { box: "border-box" });
 
 		let progressUpdateId: number | null = null;
 		let cachedArticleRect: { top: number; height: number } | null = null;
@@ -274,7 +282,6 @@ body:has([data-header-scroll]:not(.hide))
 		};
 
 		const handleResize = () => {
-			updateNavigationHeight();
 			cachedArticleRect = null;
 			cacheTime = 0;
 			handleScroll();
@@ -291,6 +298,7 @@ body:has([data-header-scroll]:not(.hide))
 		handleScroll();
 
 		window[CLEANUP_KEY] = () => {
+			navigationObserver?.disconnect();
 			window.removeEventListener("scroll", handleScroll);
 			window.removeEventListener("resize", handleResize);
 
