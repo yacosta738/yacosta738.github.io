@@ -80,7 +80,7 @@ catalog:
   rehype-slug: ^6.0.0
   rehype-stringify: ^10.0.1
   rimraf: ^6.1.4
-  satori: 0.35.0
+  satori: 0.35.2
   sharp: ^0.35.6
   svgo: ^4.1.0
   slug: ^12.0.1
@@ -145,7 +145,7 @@ overrides:
   '@tailwindcss/typography>postcss-selector-parser': 7.2.1
   miniflare>undici: 8.12.4
   picomatch: "catalog:"
-  rehype-katex>katex: 0.18.2
+  rehype-katex>katex: 0.18.10
   satori>fflate: 0.7.5
   svgo: "catalog:"
   vite: "catalog:"
