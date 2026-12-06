@@ -14,8 +14,8 @@ catalog:
   "@astrojs/sitemap": ^3.7.7
 
   # Testing
-  "@axe-core/playwright": 4.13.0
-  "@biomejs/biome": 2.5.15
+  "@axe-core/playwright": 4.14.1
+  "@biomejs/biome": 2.6.10
 
   # API and Cloudflare
   "@cloudflare/workers-types": ^5.20261203.1
@@ -30,7 +30,7 @@ catalog:
   # Content and data processing
   "@jsdevtools/rehype-toc": ^3.0.2
   "@notionhq/client": ^5.34.0
-  "@playwright/test": 1.63.0
+  "@playwright/test": 1.65.2
   "@tailwindcss/typography": ^0.5.20
   "@tailwindcss/vite": ^4.3.5
   "@testing-library/dom": ^10.4.2
@@ -51,7 +51,7 @@ catalog:
   astro-pagefind: ^2.0.1
 
   # Security and compatibility overrides
-  brace-expansion: ^5.0.13
+  brace-expansion: ^5.1.2
   chanfana: ^3.7.0
   clsx: ^2.1.1
   cross-env: ^10.1.0
@@ -66,21 +66,21 @@ catalog:
   hono: ^4.13.23
   jsdom: ^31.0.1
   kleur: ^4.1.5
-  lefthook: ^2.1.17
+  lefthook: ^2.2.4
   mdast-util-to-string: ^4.0.0
   minimatch: ^11.0.10
   notion-rehype-k: ^1.1.6
   npm-run-all2: ^9.1.0
-  pagefind: 1.5.2
+  pagefind: 1.6.0
   picomatch: ^4.0.7
-  playwright: 1.63.0
+  playwright: 1.65.2
   preact-render-to-string: ^6.8.3
   reading-time: ^1.5.0
   rehype-katex: ^7.0.1
   rehype-slug: ^6.0.0
   rehype-stringify: ^10.0.1
   rimraf: ^6.1.4
-  satori: 0.35.0
+  satori: 0.64.3
   sharp: ^0.35.6
   svgo: ^4.1.0
   slug: ^12.0.1
@@ -93,7 +93,7 @@ catalog:
   vfile: ^6.0.3
   vite: ^8.4.1
   vitest: ^5.1.2
-  wrangler: 4.147.0
+  wrangler: 4.170.0
   yaml: ^2.9.1
   zod: 4.6.7
 
@@ -143,10 +143,10 @@ overrides:
   handlebars: "catalog:"
   minimatch: "catalog:"
   '@tailwindcss/typography>postcss-selector-parser': 7.2.1
-  miniflare>undici: 8.12.4
+  miniflare>undici: 8.14.0
   picomatch: "catalog:"
-  rehype-katex>katex: 0.18.2
-  satori>fflate: 0.7.5
+  rehype-katex>katex: 0.19.1
+  satori>fflate: 0.8.3
   svgo: "catalog:"
   vite: "catalog:"
   sharp: ">=0.35.6"
