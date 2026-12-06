@@ -77,5 +77,5 @@
 		"update-interactive": "pnpm update --interactive",
 		"verify:workspace-lockfiles": "node scripts/verify-workspace-lockfiles.mjs"
 	},
-	"version": "6.1.1"
+	"version": "6.1.2"
 }
