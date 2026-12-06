@@ -64,13 +64,12 @@ const t = useTranslations(Astro.currentLocale as Lang);
 							autocomplete="name"
 							placeholder={t("contact.name_placeholder")}
 							required
+							aria-invalid="false"
 							class="w-full px-4 py-3 border rounded-md bg-[color:var(--color-background-secondary)] text-[color:var(--color-foreground)] border-[color:var(--color-border)] placeholder:text-[color:var(--color-foreground-subtle)] focus:outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary)]/20 transition-colors"
-							aria-describedby="name-error"
 						>
 						<p
 							id="name-error"
 							class="text-red-500 text-sm mt-1 min-h-[1.25rem]"
-							aria-live="polite"
 						></p>
 					</div>
 
@@ -88,13 +87,12 @@ const t = useTranslations(Astro.currentLocale as Lang);
 							autocomplete="email"
 							placeholder={t("contact.email_placeholder")}
 							required
+							aria-invalid="false"
 							class="w-full px-4 py-3 border rounded-md bg-[color:var(--color-background-secondary)] text-[color:var(--color-foreground)] border-[color:var(--color-border)] placeholder:text-[color:var(--color-foreground-subtle)] focus:outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary)]/20 transition-colors"
-							aria-describedby="email-error"
 						>
 						<p
 							id="email-error"
 							class="text-red-500 text-sm mt-1 min-h-[1.25rem]"
-							aria-live="polite"
 						></p>
 					</div>
 
@@ -112,13 +110,12 @@ const t = useTranslations(Astro.currentLocale as Lang);
 							autocomplete="off"
 							placeholder={t("contact.subject_placeholder")}
 							required
+							aria-invalid="false"
 							class="w-full px-4 py-3 border rounded-md bg-[color:var(--color-background-secondary)] text-[color:var(--color-foreground)] border-[color:var(--color-border)] placeholder:text-[color:var(--color-foreground-subtle)] focus:outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary)]/20 transition-colors"
-							aria-describedby="subject-error"
 						>
 						<p
 							id="subject-error"
 							class="text-red-500 text-sm mt-1 min-h-[1.25rem]"
-							aria-live="polite"
 						></p>
 					</div>
 
@@ -137,13 +134,12 @@ const t = useTranslations(Astro.currentLocale as Lang);
 							placeholder={t("contact.message_placeholder")}
 							required
 							minlength="10"
+							aria-invalid="false"
 							class="w-full px-4 py-3 border rounded-md bg-[color:var(--color-background-secondary)] text-[color:var(--color-foreground)] border-[color:var(--color-border)] placeholder:text-[color:var(--color-foreground-subtle)] focus:outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary)]/20 transition-colors"
-							aria-describedby="message-error"
 						></textarea>
 						<p
 							id="message-error"
 							class="text-red-500 text-sm mt-1 min-h-[1.25rem]"
-							aria-live="polite"
 						></p>
 					</div>
 				</fieldset>
@@ -207,15 +203,15 @@ const t = useTranslations(Astro.currentLocale as Lang);
 }
 
 /* Additional styles for contact form validation */
-input:focus:invalid,
-textarea:focus:invalid {
+input[aria-invalid="true"]:focus,
+textarea[aria-invalid="true"]:focus {
 	border-color: #ef4444; /* red-500 */
 	--tw-ring-color: rgb(239 68 68 / 0.2);
 	box-shadow: 0 0 0 2px var(--tw-ring-color);
 }
 
-input:focus:valid,
-textarea:focus:valid {
+input[aria-invalid="false"]:focus:valid,
+textarea[aria-invalid="false"]:focus:valid {
 	border-color: var(--color-brand-accent);
 }
 </style>

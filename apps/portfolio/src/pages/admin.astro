@@ -15,47 +15,60 @@
 		<meta name="robots" content="noindex">
 		<link href="/admin/config.yml" type="text/yaml" rel="cms-config-url">
 		<title>Content Manager</title>
-		<style>
+		<style is:global>
 		/* Fix cursor */
 		.app-shell p,
 		.app-shell h1,
 		.app-shell h2,
 		.app-shell h3,
 		.app-shell h4,
-		.app-shell h5,
 		.app-shell h5 {
-			cursor: auto !important;
-			user-select: text !important;
+			cursor: auto;
+			user-select: text;
 		}
 
 		/* Improve scrollbar layout */
-		::-webkit-scrollbar-track {
-			border: none;
-			background-color: transparent;
+		:root {
+			--scrollbar-thumb: #2c3337;
+			--scrollbar-track: transparent;
+			scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+			scrollbar-width: thin;
 		}
 
-		::-webkit-scrollbar {
-			width: 6px;
-			height: 6px;
-			background-color: transparent;
+		[data-theme="dark"] {
+			--scrollbar-thumb: #b6b6b6;
+			scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 		}
 
-		::-webkit-scrollbar-thumb {
-			background-color: #2c3337;
-			border-radius: 2px;
-		}
+		@supports not (scrollbar-color: auto) {
+			:root {
+				scrollbar-width: auto;
+			}
 
-		::-webkit-scrollbar-thumb:hover {
-			background-color: #576b77;
-		}
+			::-webkit-scrollbar-track {
+				border: none;
+				background-color: var(--scrollbar-track);
+			}
 
-		/* Scrollbar layout Dark theme */
-		[data-theme="dark"] ::-webkit-scrollbar-thumb {
-			background-color: #b6b6b6;
-		}
+			::-webkit-scrollbar {
+				width: 6px;
+				height: 6px;
+				background-color: var(--scrollbar-track);
+			}
 
-		[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-			background-color: white;
+			::-webkit-scrollbar-thumb {
+				background-color: var(--scrollbar-thumb);
+				border-radius: 2px;
+			}
+
+			::-webkit-scrollbar-thumb:hover {
+				background-color: #576b77;
+			}
+
+			/* Scrollbar layout Dark theme */
+			[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+				background-color: white;
+			}
 		}
 
 		/* Improve sidebar width */

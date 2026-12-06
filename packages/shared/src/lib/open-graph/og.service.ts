@@ -92,6 +92,7 @@ const generateOgImage = async (
 		console.error("Failed to generate OG image:", error);
 		throw new Error(
 			`Failed to generate OG image: ${error instanceof Error ? error.message : String(error)}`,
+			{ cause: error },
 		);
 	}
 };

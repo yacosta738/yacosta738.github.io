@@ -474,6 +474,7 @@ const importNotionModule = async (
 		if (traceMode) {
 			throw new Error(
 				`notion-loader: failed to import @notionhq/client: ${error instanceof Error ? error.message : String(error)}`,
+				{ cause: error },
 			);
 		}
 		throw error;
@@ -738,6 +739,7 @@ const importArticleMapper = async (traceMode: string) => {
 		if (traceMode === "map-import") {
 			throw new Error(
 				`notion-loader: mapper import failed: ${error instanceof Error ? error.message : String(error)}`,
+				{ cause: error },
 			);
 		}
 		throw error;

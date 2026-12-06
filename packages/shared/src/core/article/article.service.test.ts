@@ -226,6 +226,11 @@ describe("ArticleService", () => {
 			);
 			expect(articles).toHaveLength(3);
 			expect(articles.some((a) => a.draft)).toBe(false);
+			expect(articles.map((article) => article.id)).toEqual([
+				"en/notion-1",
+				"en/article-3",
+				"en/article-1",
+			]);
 		});
 
 		it("should return local articles when Notion source is empty", async () => {

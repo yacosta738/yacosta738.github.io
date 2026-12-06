@@ -55,8 +55,8 @@ export class PositionSelectionStrategy implements ArticleSelectionStrategy {
 export class NewestSelectionStrategy implements ArticleSelectionStrategy {
 	select(articles: Article[], count: number): Article[] {
 		// Sort by date, newest first
-		return [...articles]
-			.sort((a, b) => {
+		return articles
+			.toSorted((a, b) => {
 				const dateA = a.date ? new Date(a.date) : new Date(0);
 				const dateB = b.date ? new Date(b.date) : new Date(0);
 				return dateB.getTime() - dateA.getTime();

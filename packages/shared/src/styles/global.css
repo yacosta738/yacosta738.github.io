@@ -8,7 +8,16 @@
 @source "../../../../packages/shared/src";
 @import "./fonts.css";
 @plugin "@tailwindcss/typography";
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark {
+	&:where(.dark, .dark *) {
+		@slot;
+	}
+	@media (prefers-color-scheme: dark) {
+		&:where(:root:not(.light), :root:not(.light) *) {
+			@slot;
+		}
+	}
+}
 
 /* Theme variables using Tailwind CSS 4 @theme directive */
 @theme {
@@ -48,6 +57,8 @@
 
 /* Dark mode overrides */
 .dark {
+	color-scheme: dark;
+
 	/* Dark mode semantic colors */
 	--color-primary: #64ffda;
 	--color-primary-foreground: #0a192f;
@@ -79,6 +90,31 @@
 	--giscus-bg: var(--color-background-secondary);
 	--giscus-text: var(--color-foreground);
 	--giscus-border: var(--color-border);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(.light) {
+		--color-primary: #64ffda;
+		--color-primary-foreground: #0a192f;
+		--color-foreground: #e2e8f0;
+		--color-foreground-muted: #cbd5e0;
+		--color-foreground-subtle: #8892b0;
+		--color-background: #0a192f;
+		--color-background-secondary: #112240;
+		--color-background-surface: #172a45;
+		--color-background-tertiary: #1e3951;
+		--color-muted: #9ca3af;
+		--color-border: #233554;
+		--color-border-hover: #a8b2d1;
+		--color-brand-navy: #0a192f;
+		--color-brand-navy-light: #112240;
+		--color-brand-navy-lighter: #233554;
+		--color-brand-accent: #5ce3c6;
+		--color-brand-accent-hover: #64ffda;
+		--giscus-bg: var(--color-background-secondary);
+		--giscus-text: var(--color-foreground);
+		--giscus-border: var(--color-border);
+	}
 }
 
 /* Giscus comment widget color overrides + Legacy variables */
@@ -147,6 +183,10 @@ html.dark {
 	--color-lightest-navy: var(--color-brand-navy-lighter);
 	--color-green-500: var(--color-brand-accent);
 	--color-green: var(--color-brand-accent);
+}
+
+html.light {
+	color-scheme: light;
 }
 
 /* Custom Tailwind utilities for semantic colors and fonts */
@@ -451,7 +491,7 @@ html {
 	letter-spacing: -0.025rem;
 
 	/* Browser optimizations */
-	color-scheme: light;
+	color-scheme: light dark;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	-webkit-text-size-adjust: 100%;
@@ -465,6 +505,14 @@ html {
 	/* Firefox scrollbar styling */
 	scrollbar-width: thin;
 	scrollbar-color: var(--color-foreground-subtle) var(--color-brand-navy);
+}
+
+html:has(> head > meta[name="color-scheme"][content="dark"]) {
+	color-scheme: dark;
+}
+
+html:has(> head > meta[name="color-scheme"][content="light"]) {
+	color-scheme: light;
 }
 
 body {

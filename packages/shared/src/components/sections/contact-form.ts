@@ -67,11 +67,39 @@ export function initializeContactForm(
 
 	const validateEmail = (email: string): boolean =>
 		/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+	const setErrorDescription = (
+		errorElement: HTMLElement,
+		inputElement: HTMLElement,
+		shown: boolean,
+	) => {
+		const descriptions = new Set(
+			(inputElement.getAttribute("aria-describedby") ?? "")
+				.split(/\s+/)
+				.filter(Boolean),
+		);
+		if (shown) descriptions.add(errorElement.id);
+		else descriptions.delete(errorElement.id);
+
+		if (descriptions.size) {
+			inputElement.setAttribute(
+				"aria-describedby",
+				[...descriptions].join(" "),
+			);
+		} else {
+			inputElement.removeAttribute("aria-describedby");
+		}
+	};
+	const isNameValid = (): boolean => Boolean(nameInput.value.trim());
+	const isEmailValid = (): boolean => validateEmail(emailInput.value.trim());
+	const isSubjectValid = (): boolean => Boolean(subjectInput.value.trim());
+	const isMessageValid = (): boolean => messageInput.value.trim().length >= 10;
 	const getCaptchaToken = (): string | null =>
 		window.getCaptchaToken?.("contact-captcha") ?? null;
 	const clearError = (errorElement: HTMLElement, inputElement: HTMLElement) => {
 		errorElement.textContent = "";
 		inputElement.classList.remove("border-red-500");
+		inputElement.setAttribute("aria-invalid", "false");
+		setErrorDescription(errorElement, inputElement, false);
 	};
 	const showError = (
 		errorElement: HTMLElement,
@@ -80,7 +108,13 @@ export function initializeContactForm(
 	) => {
 		errorElement.textContent = message;
 		inputElement.classList.add("border-red-500");
+		inputElement.setAttribute("aria-invalid", "true");
+		setErrorDescription(errorElement, inputElement, true);
 	};
+
+	for (const input of [nameInput, emailInput, subjectInput, messageInput]) {
+		input.setAttribute("aria-invalid", "false");
+	}
 
 	let successTimer: number | undefined;
 	signal.addEventListener(
@@ -91,22 +125,32 @@ export function initializeContactForm(
 		{ once: true },
 	);
 
-	nameInput.addEventListener("input", () => clearError(nameError, nameInput), {
-		signal,
-	});
+	nameInput.addEventListener(
+		"input",
+		() => {
+			if (isNameValid()) clearError(nameError, nameInput);
+		},
+		{ signal },
+	);
 	emailInput.addEventListener(
 		"input",
-		() => clearError(emailError, emailInput),
+		() => {
+			if (isEmailValid()) clearError(emailError, emailInput);
+		},
 		{ signal },
 	);
 	subjectInput.addEventListener(
 		"input",
-		() => clearError(subjectError, subjectInput),
+		() => {
+			if (isSubjectValid()) clearError(subjectError, subjectInput);
+		},
 		{ signal },
 	);
 	messageInput.addEventListener(
 		"input",
-		() => clearError(messageError, messageInput),
+		() => {
+			if (isMessageValid()) clearError(messageError, messageInput);
+		},
 		{ signal },
 	);
 
@@ -161,7 +205,12 @@ export function initializeContactForm(
 				hasErrors = true;
 			}
 
-			if (hasErrors) return;
+			if (hasErrors) {
+				[nameInput, emailInput, subjectInput, messageInput]
+					.find((input) => input.getAttribute("aria-invalid") === "true")
+					?.focus();
+				return;
+			}
 
 			submitButton.disabled = true;
 			const originalButtonText = submitButton.innerHTML;

@@ -1,0 +1,6 @@
+---
+const { src, alt, fetchpriority } = Astro.props;
+const imageSrc = typeof src === "string" ? src : (src?.src ?? "");
+---
+
+<img src={imageSrc} alt={alt ?? ""} fetchpriority={fetchpriority}>

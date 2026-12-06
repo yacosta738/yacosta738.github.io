@@ -500,17 +500,19 @@ h6 {
 
 .blog-prose a {
 	color: var(--color-brand-accent);
-	text-decoration: none;
-	border-bottom: 1px solid transparent;
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
 	transition:
 		color 180ms ease,
-		border-color 180ms ease;
+		text-decoration-color 180ms ease;
 }
 
 .blog-prose a:hover,
 .blog-prose a:focus-visible {
 	color: var(--color-brand-accent-hover);
-	border-color: currentcolor;
+	text-decoration-color: currentcolor;
 }
 
 .blog-prose blockquote {
@@ -644,24 +646,32 @@ h6 {
 	animation: blog-rise 0.6s ease both;
 }
 
-.blog-stagger li:nth-child(2) {
-	animation-delay: 0.05s;
+@supports (animation-delay: calc(sibling-index() * 0.05s)) {
+	.blog-stagger li {
+		animation-delay: calc((sibling-index() - 1) * 0.05s);
+	}
 }
 
-.blog-stagger li:nth-child(3) {
-	animation-delay: 0.1s;
-}
+@supports not (animation-delay: calc(sibling-index() * 0.05s)) {
+	.blog-stagger li:nth-child(2) {
+		animation-delay: 0.05s;
+	}
 
-.blog-stagger li:nth-child(4) {
-	animation-delay: 0.15s;
-}
+	.blog-stagger li:nth-child(3) {
+		animation-delay: 0.1s;
+	}
 
-.blog-stagger li:nth-child(5) {
-	animation-delay: 0.2s;
-}
+	.blog-stagger li:nth-child(4) {
+		animation-delay: 0.15s;
+	}
 
-.blog-stagger li:nth-child(6) {
-	animation-delay: 0.25s;
+	.blog-stagger li:nth-child(5) {
+		animation-delay: 0.2s;
+	}
+
+	.blog-stagger li:nth-child(6) {
+		animation-delay: 0.25s;
+	}
 }
 
 @keyframes blog-rise {

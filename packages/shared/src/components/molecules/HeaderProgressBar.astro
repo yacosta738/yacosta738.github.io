@@ -57,21 +57,43 @@ const {
 	</div>
 
 	<div class="absolute left-0 bottom-0 w-full h-1">
-		<div
+		<progress
 			id="progress-indicator"
-			class="h-full w-0 bg-brand-accent dark:bg-brand-accent rounded-r-lg transition-all duration-150"
+			class="reading-progress-indicator"
 			aria-label={`${t("progress.aria.label")}: 0%`}
-			role="progressbar"
-			aria-valuenow="0"
-			aria-valuemin="0"
-			aria-valuemax="100"
-			aria-valuetext={t("progress.aria.label")}
-		></div>
+			max="100"
+			value="0"
+		></progress>
 	</div>
 </div>
 
 <style is:global>
 /* Progress bar styles to match main header */
+.reading-progress-indicator {
+	display: block;
+	width: 100%;
+	height: 100%;
+	appearance: none;
+	border: 0 solid;
+	background: transparent;
+}
+
+.reading-progress-indicator::-webkit-progress-bar {
+	background: transparent;
+}
+
+.reading-progress-indicator::-webkit-progress-value {
+	background: var(--color-brand-accent);
+	border-radius: 0 0.5rem 0.5rem 0;
+	transition: inline-size 150ms;
+}
+
+.reading-progress-indicator::-moz-progress-bar {
+	background: var(--color-brand-accent);
+	border-radius: 0 0.5rem 0.5rem 0;
+	transition: inline-size 150ms;
+}
+
 #progress-bar {
 	background-color: rgba(17, 34, 51, 0.75);
 	backdrop-filter: blur(16px);
@@ -79,7 +101,7 @@ const {
 	border-bottom: 1px solid rgba(35, 53, 84, 0.3);
 }
 
-:global(.dark) #progress-bar {
+.dark #progress-bar {
 	background-color: rgba(17, 34, 51, 0.75);
 	border-bottom: 1px solid rgba(35, 53, 84, 0.3);
 }
@@ -119,7 +141,15 @@ body:has([data-header-scroll]:not(.hide))
 /* Respect user's motion preferences */
 @media (prefers-reduced-motion: reduce) {
 	#progress-bar {
-		transition: none !important;
+		transition: none;
+	}
+
+	.reading-progress-indicator::-webkit-progress-value {
+		transition: none;
+	}
+
+	.reading-progress-indicator::-moz-progress-bar {
+		transition: none;
 	}
 }
 </style>
@@ -140,7 +170,9 @@ body:has([data-header-scroll]:not(.hide))
 		cleanup();
 
 		const progressBar = document.getElementById("progress-bar");
-		const progressIndicator = document.getElementById("progress-indicator");
+		const progressIndicator = document.querySelector<HTMLProgressElement>(
+			"#progress-indicator",
+		);
 
 		if (!progressBar || !progressIndicator) {
 			return;
@@ -200,11 +232,7 @@ body:has([data-header-scroll]:not(.hide))
 			);
 			const roundedProgress = Math.round(progress);
 
-			progressIndicator.style.width = `${progress}%`;
-			progressIndicator.setAttribute(
-				"aria-valuenow",
-				roundedProgress.toString(),
-			);
+			progressIndicator.value = progress;
 			progressIndicator.setAttribute(
 				"aria-label",
 				`Reading progress: ${roundedProgress}%`,
