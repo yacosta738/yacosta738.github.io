@@ -1,5 +1,37 @@
 # Changelog
 
+## [7.0.0](https://github.com/yacosta738/yacosta738.github.io/compare/v6.1.2...v7.0.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** Update actions/checkout action to v7 ([#2130](https://github.com/yacosta738/yacosta738.github.io/issues/2130))
+* **deps:** Update actions/cache action to v6 ([#2129](https://github.com/yacosta738/yacosta738.github.io/issues/2129))
+* **deps:** Update actions/setup-node action to v7 ([#2131](https://github.com/yacosta738/yacosta738.github.io/issues/2131))
+* **deps:** Update dependency @tailwindcss/typography>postcss-selector-parser to v7 ([#2132](https://github.com/yacosta738/yacosta738.github.io/issues/2132))
+* **deps:** Update vitest monorepo to v5 ([#2133](https://github.com/yacosta738/yacosta738.github.io/issues/2133))
+
+### Features
+
+* **deps:** Update actions/cache action to v6 ([#2129](https://github.com/yacosta738/yacosta738.github.io/issues/2129)) ([9203647](https://github.com/yacosta738/yacosta738.github.io/commit/92036478b7f0b6fd036dc0ef4f3de3399a32a281))
+* **deps:** Update actions/checkout action to v7 ([#2130](https://github.com/yacosta738/yacosta738.github.io/issues/2130)) ([1277941](https://github.com/yacosta738/yacosta738.github.io/commit/1277941ad89b98fabce262597f4e0f7830a31711))
+* **deps:** Update actions/setup-node action to v7 ([#2131](https://github.com/yacosta738/yacosta738.github.io/issues/2131)) ([91b895b](https://github.com/yacosta738/yacosta738.github.io/commit/91b895bc82f784c6793c1e4837879e1d4861f2dc))
+* **deps:** Update dependency @tailwindcss/typography&gt;postcss-selector-parser to v7 ([#2132](https://github.com/yacosta738/yacosta738.github.io/issues/2132)) ([0a35b38](https://github.com/yacosta738/yacosta738.github.io/commit/0a35b388d682b1472a576fd89cc673be2d7efc8d))
+* **deps:** Update vitest monorepo to v5 ([#2133](https://github.com/yacosta738/yacosta738.github.io/issues/2133)) ([4d7898d](https://github.com/yacosta738/yacosta738.github.io/commit/4d7898d8568d5dd9c8d319e52e260657340b6b27))
+* **web:** moderniza la plataforma web ([#2136](https://github.com/yacosta738/yacosta738.github.io/issues/2136)) ([5a962ab](https://github.com/yacosta738/yacosta738.github.io/commit/5a962abdd8045c6f7ce55ffeb7ca8b5ad98b3934))
+
+
+### Bug Fixes
+
+* **blog:** keep reading progress aligned after resize ([#2137](https://github.com/yacosta738/yacosta738.github.io/issues/2137)) ([441a346](https://github.com/yacosta738/yacosta738.github.io/commit/441a3462fb6c501199c92122336a2151e8a86d5c))
+* **blog:** restore Cloudflare Pages deployment ([#2139](https://github.com/yacosta738/yacosta738.github.io/issues/2139)) ([2498b9f](https://github.com/yacosta738/yacosta738.github.io/commit/2498b9f67fc99076d2f4bee8eada0a62b972df65))
+* **deps:** Lock file maintenance ([#2134](https://github.com/yacosta738/yacosta738.github.io/issues/2134)) ([e84b62e](https://github.com/yacosta738/yacosta738.github.io/commit/e84b62e4428720c9066e266045df0c736be98411))
+* **deps:** Update Docker pins and digests ([#2127](https://github.com/yacosta738/yacosta738.github.io/issues/2127)) ([c90ffe4](https://github.com/yacosta738/yacosta738.github.io/commit/c90ffe40791d002cac29bec2e4c295b0386f8995))
+* **deps:** Update GitHub Actions (patch) ([#2121](https://github.com/yacosta738/yacosta738.github.io/issues/2121)) ([bbf7128](https://github.com/yacosta738/yacosta738.github.io/commit/bbf71287a098fed8618b0cecd1fa2bd25293b9f6))
+* **deps:** Update GitHub Actions pins and digests ([#2128](https://github.com/yacosta738/yacosta738.github.io/issues/2128)) ([33aea34](https://github.com/yacosta738/yacosta738.github.io/commit/33aea3479072350a7b534b4a174590bf4915b8f7))
+* **deps:** Update npm/pnpm dependencies (patch) ([#2122](https://github.com/yacosta738/yacosta738.github.io/issues/2122)) ([8655792](https://github.com/yacosta738/yacosta738.github.io/commit/86557922c3d8458cefa7226e64dd4c396d40898d))
+* **deps:** Update pnpm to v12.26.0 ([#2126](https://github.com/yacosta738/yacosta738.github.io/issues/2126)) ([43de57d](https://github.com/yacosta738/yacosta738.github.io/commit/43de57d1879710b22a13460e9015027f30b9f7e8))
+
 ## [6.1.2](https://github.com/yacosta738/yacosta738.github.io/compare/v6.1.1...v6.1.2) (2026-12-06)
 
 
