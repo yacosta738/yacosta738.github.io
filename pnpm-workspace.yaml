@@ -51,7 +51,7 @@ catalog:
   astro-pagefind: ^2.0.1
 
   # Security and compatibility overrides
-  brace-expansion: ^5.0.12
+  brace-expansion: ^5.0.13
   chanfana: ^3.7.0
   clsx: ^2.1.1
   cross-env: ^10.1.0
@@ -61,12 +61,12 @@ catalog:
   gray-matter: ^4.0.3
   deepmerge-ts: ^8.0.2
   h3: ^2.0.8
-  handlebars: ^4.7.9
-  happy-dom: ^21.0.0
+  handlebars: ^4.7.10
+  happy-dom: ^21.0.4
   hono: ^4.13.23
   jsdom: ^31.0.1
   kleur: ^4.1.5
-  lefthook: ^2.1.16
+  lefthook: ^2.1.17
   mdast-util-to-string: ^4.0.0
   minimatch: ^11.0.10
   notion-rehype-k: ^1.1.6
@@ -135,22 +135,22 @@ minimumReleaseAgeExclude:
 
 overrides:
   brace-expansion: "catalog:"
-  devalue: ">=6.0.3"
+  devalue: ">=6.0.4"
   deepmerge-ts: ^8.0.2
-  fast-uri: ">=4.2.3"
+  fast-uri: ">=4.2.4"
   fast-xml-parser: "catalog:"
   h3: "catalog:"
   handlebars: "catalog:"
   minimatch: "catalog:"
-  '@tailwindcss/typography>postcss-selector-parser': 6.1.5
-  miniflare>undici: 8.12.2
+  '@tailwindcss/typography>postcss-selector-parser': 6.1.6
+  miniflare>undici: 8.12.4
   picomatch: "catalog:"
   rehype-katex>katex: 0.18.2
   satori>fflate: 0.7.5
   svgo: "catalog:"
   vite: "catalog:"
   sharp: ">=0.35.6"
-  ws: ">=8.23.0"
+  ws: ">=8.23.1"
   yaml: "catalog:"
 allowBuilds:
   esbuild@0.28.1: true
