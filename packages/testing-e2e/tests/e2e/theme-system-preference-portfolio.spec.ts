@@ -104,6 +104,15 @@ test.describe("system color preference controls", () => {
 			"content",
 			"dark",
 		);
+		const darkUtilityBackground = await page.evaluate(() => {
+			const probe = document.createElement("div");
+			probe.className = "dark:bg-slate-800/50";
+			document.body.append(probe);
+			const background = getComputedStyle(probe).backgroundColor;
+			probe.remove();
+			return background;
+		});
+		expect(darkUtilityBackground).not.toBe("rgba(0, 0, 0, 0)");
 		await expect
 			.poll(() => page.evaluate(() => localStorage.getItem("theme")))
 			.toBe("dark");
