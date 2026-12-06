@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.2](https://github.com/yacosta738/yacosta738.github.io/compare/v6.1.1...v6.1.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **blog:** preserve reading progress below returning navigation ([#2119](https://github.com/yacosta738/yacosta738.github.io/issues/2119)) ([22401bf](https://github.com/yacosta738/yacosta738.github.io/commit/22401bfcffa35ba1d1e575bda881f4902b2fae48))
+
 ## [6.1.1](https://github.com/yacosta738/yacosta738.github.io/compare/v6.1.0...v6.1.1) (2026-12-05)
 
 
