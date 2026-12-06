@@ -258,13 +258,6 @@ const localeTag = LOCALES[locale].lang || locale;
 						? "dark"
 						: "light";
 					const next = current === "dark" ? "light" : "dark";
-					if (next === getSystemTheme()) {
-						try {
-							localStorage.removeItem(STORAGE_KEY);
-						} catch {}
-						applyTheme(getSystemTheme(), "system");
-						return;
-					}
 					applyTheme(next, next);
 					try {
 						localStorage.setItem(STORAGE_KEY, next);

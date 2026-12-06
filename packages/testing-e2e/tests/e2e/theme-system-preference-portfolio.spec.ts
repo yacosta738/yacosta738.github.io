@@ -118,6 +118,24 @@ test.describe("system color preference controls", () => {
 			.toBe("dark");
 	});
 
+	test("keeps an explicit choice when it matches the OS", async ({ page }) => {
+		await page.goto("/");
+		const toggle = page.getByRole("button", { name: "Toggle Theme" });
+		await toggle.click();
+		await toggle.click();
+
+		await expect(page.locator("html")).toHaveAttribute(
+			"data-theme-preference",
+			"dark",
+		);
+		await expect
+			.poll(() => page.evaluate(() => localStorage.getItem("theme")))
+			.toBe("dark");
+
+		await page.emulateMedia({ colorScheme: "light" });
+		await expect(page.locator("html")).toHaveClass(/dark/);
+	});
+
 	test("provides a visible control to restore the system preference", async ({
 		page,
 	}) => {

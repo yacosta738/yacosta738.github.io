@@ -94,7 +94,12 @@ test.describe("header movement without reduced motion", () => {
 		);
 		await expect(siteHeader).toHaveClass(/\bhide\b/);
 		await expect
-			.poll(async () => (await siteHeader.boundingBox())?.y ?? 0)
-			.toBeLessThan(0);
+			.poll(async () => {
+				const headerBox = await siteHeader.boundingBox();
+				return headerBox
+					? headerBox.y + headerBox.height
+					: Number.POSITIVE_INFINITY;
+			})
+			.toBeLessThanOrEqual(0);
 	});
 });
