@@ -25,6 +25,7 @@ const {
 	...attrs
 } = Astro.props;
 const t = useTranslations(currentLocale);
+const showSystemControl = import.meta.env.SHOW_SYSTEM_THEME_CONTROL !== false;
 
 // Generate unique IDs to avoid conflicts when multiple ThemeToggle components exist
 const uniqueId = Math.random().toString(36).substring(2, 9);
@@ -67,16 +68,18 @@ const uniqueId = Math.random().toString(36).substring(2, 9);
 			</span>
 		)}
 	</button>
-	<button
-		id={`theme-system-button-${uniqueId}`}
-		class="theme-system-button rounded bg-transparent p-2 text-foreground-muted hover:text-brand-accent hover:bg-brand-accent/10 transition-all duration-200 border border-transparent hover:border-brand-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-accent cursor-pointer print:hidden flex items-center justify-center"
-		title={t("theme.system.tooltip")}
-		type="button"
-		hidden
-	>
-		<Icon name="lucide:monitor" class="h-4 w-4" aria-hidden="true" />
-		<span class="sr-only">{t("theme.system.button")}</span>
-	</button>
+	{showSystemControl && (
+		<button
+			id={`theme-system-button-${uniqueId}`}
+			class="theme-system-button rounded bg-transparent p-2 text-foreground-muted hover:text-brand-accent hover:bg-brand-accent/10 transition-all duration-200 border border-transparent hover:border-brand-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-accent cursor-pointer print:hidden flex items-center justify-center"
+			title={t("theme.system.tooltip")}
+			type="button"
+			hidden
+		>
+			<Icon name="lucide:monitor" class="h-4 w-4" aria-hidden="true" />
+			<span class="sr-only">{t("theme.system.button")}</span>
+		</button>
+	)}
 </div>
 
 <script>

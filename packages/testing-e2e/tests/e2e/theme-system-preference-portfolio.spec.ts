@@ -1,4 +1,13 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+async function openThemeControls(page: Page) {
+	const menu = page.getByRole("button", { name: "Open menu" });
+	if (await menu.isVisible()) {
+		await menu.click();
+		await expect(page.locator("#mobile-drawer")).toBeVisible();
+	}
+	return page.getByRole("button", { name: "Toggle Theme" });
+}
 
 test.describe("system color preference without JavaScript", () => {
 	test.use({ colorScheme: "dark", javaScriptEnabled: false });
@@ -42,11 +51,11 @@ test.describe("system color preference without JavaScript", () => {
 });
 
 test.describe("system color preference controls", () => {
-	test.use({ colorScheme: "dark" });
+	test.use({ colorScheme: "dark", reducedMotion: "reduce" });
 
 	test("explicit light overrides the dark OS preference", async ({ page }) => {
 		await page.goto("/");
-		await page.getByRole("button", { name: "Toggle Theme" }).click();
+		await (await openThemeControls(page)).click();
 
 		await expect(page.locator("html")).toHaveClass(/light/);
 		await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute(
@@ -97,7 +106,7 @@ test.describe("system color preference controls", () => {
 	test("keeps .dark for an explicit dark choice", async ({ page }) => {
 		await page.emulateMedia({ colorScheme: "light" });
 		await page.goto("/");
-		await page.getByRole("button", { name: "Toggle Theme" }).click();
+		await (await openThemeControls(page)).click();
 
 		await expect(page.locator("html")).toHaveClass(/dark/);
 		await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute(
@@ -120,7 +129,7 @@ test.describe("system color preference controls", () => {
 
 	test("keeps an explicit choice when it matches the OS", async ({ page }) => {
 		await page.goto("/");
-		const toggle = page.getByRole("button", { name: "Toggle Theme" });
+		const toggle = await openThemeControls(page);
 		await toggle.click();
 		await toggle.click();
 
@@ -136,36 +145,34 @@ test.describe("system color preference controls", () => {
 		await expect(page.locator("html")).toHaveClass(/dark/);
 	});
 
-	test("provides a visible control to restore the system preference", async ({
+	test("keeps a single sun and moon toggle after an explicit choice", async ({
 		page,
 	}) => {
 		await page.goto("/");
-		await page.getByRole("button", { name: "Toggle Theme" }).click();
+		const toggle = await openThemeControls(page);
+		const sun = toggle.locator('[data-icon="lucide:sun"]');
+		const moon = toggle.locator('[data-icon="lucide:moon"]');
 
-		const systemPreferenceButton = page.getByRole("button", {
-			name: "Use system theme",
-		});
-		await expect(systemPreferenceButton).toBeVisible();
-		await systemPreferenceButton.click();
-
-		await expect
-			.poll(() => page.evaluate(() => localStorage.getItem("theme")))
-			.toBeNull();
-		await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute(
-			"content",
-			"light dark",
+		await expect(toggle).toHaveCount(1);
+		await expect(sun).toBeVisible();
+		await toggle.click();
+		await expect(moon).toBeVisible();
+		await expect(page.locator("html")).toHaveAttribute(
+			"data-theme-preference",
+			"light",
 		);
-		await expect
-			.poll(() =>
-				page
-					.locator("html")
-					.evaluate((element) =>
-						getComputedStyle(element)
-							.getPropertyValue("--color-background")
-							.trim(),
-					),
-			)
-			.toBe("#0a192f");
+		await expect(page.locator(".theme-system-button")).toHaveCount(0);
+
+		await page.reload();
+		const reloaded = await openThemeControls(page);
+		await expect(reloaded.locator('[data-icon="lucide:moon"]')).toBeVisible();
+		await reloaded.click();
+		await expect(reloaded.locator('[data-icon="lucide:sun"]')).toBeVisible();
+		await expect(page.locator("html")).toHaveAttribute(
+			"data-theme-preference",
+			"dark",
+		);
+		await expect(page.locator(".theme-system-button")).toHaveCount(0);
 	});
 
 	test("syncs theme overrides from another tab", async ({ page, context }) => {
@@ -180,8 +187,7 @@ test.describe("system color preference controls", () => {
 			"content",
 			"light",
 		);
-		await expect(
-			page.getByRole("button", { name: "Use system theme" }),
-		).toBeVisible();
+		const toggle = await openThemeControls(page);
+		await expect(toggle.locator('[data-icon="lucide:moon"]')).toBeVisible();
 	});
 });

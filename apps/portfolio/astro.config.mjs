@@ -193,6 +193,7 @@ export default defineConfig({
 	],
 
 	vite: {
+		define: { "import.meta.env.SHOW_SYSTEM_THEME_CONTROL": "false" },
 		plugins: [
 			tailwindcss(),
 			{
