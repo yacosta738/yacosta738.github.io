@@ -131,7 +131,10 @@ export default defineConfig({
 
 	vite: {
 		// Keep the Spanish-only blog routing isolated from the bilingual portfolio.
-		define: { "import.meta.env.BLOG_SPANISH_EDITION": "true" },
+		define: {
+			"import.meta.env.BLOG_SPANISH_EDITION": "true",
+			"import.meta.env.SHOW_SYSTEM_THEME_CONTROL": "false",
+		},
 		plugins: [
 			tailwindcss(),
 			{
