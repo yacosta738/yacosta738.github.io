@@ -70,6 +70,7 @@ const socialMediaLinkShare: {
 
 <div
 	class="flex items-center justify-center md:justify-end gap-3 not-prose w-full"
+	data-social-share
 	{...attrs}
 >
 	<span
@@ -83,44 +84,82 @@ const socialMediaLinkShare: {
 			className,
 		)}
 		socials={socialMediaLinkShare}
+		inlineIcons
 	>
 		<IconButton
-			id="copy-url-button"
+			data-share-copy
 			aria-label={t("copy.link")}
 			title={t("copy.link")}
-			class="opacity-80 hover:opacity-100 transition-opacity cursor-pointer py-2 px-0"
+			class="grid place-items-center shrink-0 p-0 opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
 			type="button"
 		>
-			<Icon name="tabler:copy" class="size-5" id="copy-icon" />
-			<Icon name="tabler:check" class="size-5 hidden" id="copied-icon" />
+			<Icon
+				name="tabler:copy"
+				is:inline
+				class="size-5"
+				data-share-copy-icon
+				aria-hidden="true"
+			/>
+			<Icon
+				name="tabler:check"
+				is:inline
+				class="size-5 hidden"
+				data-share-copied-icon
+				aria-hidden="true"
+			/>
 		</IconButton>
 	</SocialLinks>
 </div>
 
-<script is:inline type="module">
-(() => {
-	const copyButton = document.getElementById("copy-url-button");
-	const copyIcon = document.getElementById("copy-icon");
-	const copiedIcon = document.getElementById("copied-icon");
+<style>
+[data-social-share] :global(li) {
+	display: flex;
+	align-items: center;
+}
 
-	if (!copyButton) return;
+/* The reading toolbar has a dark surface even in light mode. */
+:global([data-reading-toolbar-content]) [data-social-share] {
+	color: #e2e8f0;
+}
 
-	copyButton.addEventListener("click", async () => {
-		const pageUrl = window.location.href;
+:global([data-reading-toolbar-content]) [data-social-share] :global(a) {
+	color: inherit;
+}
 
-		try {
-			await navigator.clipboard.writeText(pageUrl);
+:global([data-reading-toolbar-content]) [data-social-share] :global(a:hover) {
+	color: #7ff5f1;
+}
+</style>
 
-			copyIcon?.classList.add("hidden");
-			copiedIcon?.classList.remove("hidden");
+<script>
+const resetTimers = new WeakMap<HTMLButtonElement, number>();
 
-			setTimeout(() => {
+document.addEventListener("click", async (event) => {
+	const button =
+		event.target instanceof Element
+			? event.target.closest<HTMLButtonElement>("button[data-share-copy]")
+			: null;
+	if (!button) return;
+
+	try {
+		await navigator.clipboard.writeText(window.location.href);
+
+		const copyIcon = button.querySelector("[data-share-copy-icon]");
+		const copiedIcon = button.querySelector("[data-share-copied-icon]");
+		copyIcon?.classList.add("hidden");
+		copiedIcon?.classList.remove("hidden");
+
+		window.clearTimeout(resetTimers.get(button));
+		resetTimers.set(
+			button,
+			window.setTimeout(() => {
 				copyIcon?.classList.remove("hidden");
 				copiedIcon?.classList.add("hidden");
-			}, 2000);
-		} catch (err) {
-			console.error("Failed to copy URL: ", err);
-		}
-	});
-})();
+				resetTimers.delete(button);
+			}, 2000),
+		);
+	} catch (error) {
+		console.error("Failed to copy URL:", error);
+	}
+});
 </script>
