@@ -38,6 +38,7 @@
 		"schedule": ["* * * * 1"]
 	},
 	"minimumReleaseAge": "3 days",
+	"minimumReleaseAgeBuffer": "1 day",
 	"packageRules": [
 		{
 			"addLabels": ["major-update"],
@@ -194,7 +195,6 @@
 		"groupSlug": null,
 		"labels": ["dependencies", "renovate", "security", "vulnerability"],
 		"minimumReleaseAge": null,
-		"prPriority": 10,
 		"schedule": []
 	}
 }
