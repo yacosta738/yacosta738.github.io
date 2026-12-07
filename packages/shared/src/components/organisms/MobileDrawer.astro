@@ -43,7 +43,7 @@ const translatePath = isSpanishBlog
 	id={id}
 	class={cn(
 		"drawer-dialog",
-		"fixed top-0 right-0 m-0 h-screen w-80 max-w-[90vw]",
+		"fixed m-0 h-screen w-80 max-w-[90vw]",
 		"bg-background border-l border-border shadow-2xl",
 		"overflow-y-auto scrollbar-thin",
 		"p-0",
@@ -137,9 +137,8 @@ const translatePath = isSpanishBlog
 	max-width: 90vw;
 	max-height: 100vh;
 
-	/* Position at right edge */
-	inset-inline-end: 0;
-	inset-block-start: 0;
+	/* Reset both opposite UA dialog insets; otherwise left wins in LTR. */
+	inset: 0 0 auto auto;
 	translate: 0 0;
 }
 
