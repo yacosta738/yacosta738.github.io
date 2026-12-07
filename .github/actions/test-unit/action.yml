@@ -1,27 +1,27 @@
-name: 'Unit Tests (Vitest)'
-description: 'Run Vitest unit tests with coverage reporting'
-author: 'yacosta738'
+name: "Unit Tests (Vitest)"
+description: "Run Vitest unit tests with coverage reporting"
+author: "yacosta738"
 
 inputs:
   coverage:
-    description: 'Enable coverage reporting'
+    description: "Enable coverage reporting"
     required: false
-    default: 'true'
+    default: "true"
   project:
-    description: 'Specific project to test (portfolio/blog/api/all)'
+    description: "Specific project to test (portfolio/blog/api/all)"
     required: false
-    default: 'all'
+    default: "all"
   upload-coverage:
-    description: 'Upload coverage artifact'
+    description: "Upload coverage artifact"
     required: false
-    default: 'true'
+    default: "true"
 
 outputs:
   coverage-percentage:
-    description: 'Code coverage percentage'
+    description: "Code coverage percentage"
     value: ${{ steps.coverage-report.outputs.percentage }}
   tests-passed:
-    description: 'Number of tests passed'
+    description: "Number of tests passed"
     value: ${{ steps.run-tests.outputs.passed }}
 
 runs:
@@ -278,14 +278,14 @@ runs:
         echo "## 🧪 Unit Tests Summary" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
         echo "- **Project**: $PROJECT_INPUT" >> $GITHUB_STEP_SUMMARY
-        
+
         # Check the actual test outcome
         if [ "$TEST_OUTCOME" == "success" ]; then
           echo "- **Status**: ✅ Passed" >> $GITHUB_STEP_SUMMARY
         else
           echo "- **Status**: ❌ Failed" >> $GITHUB_STEP_SUMMARY
         fi
-        
+
         if [ "$COVERAGE_INPUT" == "true" ]; then
           COVERAGE="$COVERAGE_PERCENTAGE"
           if [ "$COVERAGE" != "unknown" ] && [ "$COVERAGE" != "0" ]; then

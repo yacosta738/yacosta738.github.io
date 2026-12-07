@@ -13,5 +13,5 @@ test("external article card announces external destination in its accessible nam
 		},
 	});
 
-	expect(result).toContain("external site");
+	expect(result).toContain("External site");
 });

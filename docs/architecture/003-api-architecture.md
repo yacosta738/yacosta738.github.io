@@ -34,24 +34,24 @@ GET  /doc            - OpenAPI documentation
 ### Security Measures Implemented
 
 1. **Rate Limiting**
-    - In-memory per IP (20 req/min)
-    - Consider Cloudflare Level in production
+   - In-memory per IP (20 req/min)
+   - Consider Cloudflare Level in production
 
 2. **CORS with Allowlist**
-    - Only allowed origins via `ALLOWED_ORIGINS`
-    - No wildcards (`*`)
+   - Only allowed origins via `ALLOWED_ORIGINS`
+   - No wildcards (`*`)
 
 3. **hCaptcha**
-    - Server-side token verification
-    - Invalid tokens are rejected
+   - Server-side token verification
+   - Invalid tokens are rejected
 
 4. **Honeypot**
-    - `_gotcha` field (hidden field)
-    - If it has value = spam
+   - `_gotcha` field (hidden field)
+   - If it has value = spam
 
 5. **Input Validation**
-    - Zod schemas with strict validation
-    - Data sanitization
+   - Zod schemas with strict validation
+   - Data sanitization
 
 ### Integration
 

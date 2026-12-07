@@ -1,16 +1,16 @@
-name: 'Build API (Cloudflare Workers)'
-description: 'Validate and build Cloudflare Workers API with Wrangler'
-author: 'yacosta738'
+name: "Build API (Cloudflare Workers)"
+description: "Validate and build Cloudflare Workers API with Wrangler"
+author: "yacosta738"
 
 inputs:
   dry-run:
-    description: 'Run in dry-run mode (validation only)'
+    description: "Run in dry-run mode (validation only)"
     required: false
-    default: 'true'
+    default: "true"
 
 outputs:
   validation-status:
-    description: 'Validation status'
+    description: "Validation status"
     value: ${{ steps.validate.outputs.status }}
 
 runs:
@@ -32,7 +32,7 @@ runs:
       working-directory: apps/api
       run: |
         echo "🔍 Validating Wrangler configuration..."
-        
+
         if [ "${{ inputs.dry-run }}" == "true" ]; then
           echo "Running dry-run validation..."
           pnpm build
@@ -41,7 +41,7 @@ runs:
           echo "Skipping dry-run (deploy mode)"
           STATUS=0
         fi
-        
+
         if [ $STATUS -eq 0 ]; then
           echo "status=success" >> $GITHUB_OUTPUT
           echo "✅ Configuration valid"

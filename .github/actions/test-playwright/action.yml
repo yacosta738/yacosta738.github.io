@@ -1,31 +1,31 @@
-name: 'E2E Tests (Playwright)'
-description: 'Run Playwright E2E tests with intelligent browser caching'
-author: 'yacosta738'
+name: "E2E Tests (Playwright)"
+description: "Run Playwright E2E tests with intelligent browser caching"
+author: "yacosta738"
 
 inputs:
   app:
-    description: 'App to test (portfolio/blog)'
+    description: "App to test (portfolio/blog)"
     required: false
-    default: 'portfolio'
+    default: "portfolio"
   browser:
-    description: 'Browser to test (chromium/firefox/webkit/all)'
+    description: "Browser to test (chromium/firefox/webkit/all)"
     required: false
-    default: 'chromium'
+    default: "chromium"
   headed:
-    description: 'Run in headed mode'
+    description: "Run in headed mode"
     required: false
-    default: 'false'
+    default: "false"
   upload-results:
-    description: 'Upload test results and traces'
+    description: "Upload test results and traces"
     required: false
-    default: 'true'
+    default: "true"
 
 outputs:
   tests-status:
-    description: 'Test execution status'
+    description: "Test execution status"
     value: ${{ steps.run-tests.outputs.status }}
   report-path:
-    description: 'Path to test report'
+    description: "Path to test report"
     value: apps/${{ inputs.app }}/playwright-report
 
 runs:
@@ -57,7 +57,7 @@ runs:
         BROWSER_INPUT: ${{ inputs.browser }}
       run: |
         echo "📥 Installing Playwright browsers..."
-        
+
         if [ "$BROWSER_INPUT" == "all" ]; then
           pnpm exec playwright install --with-deps
         else
@@ -72,7 +72,7 @@ runs:
         BROWSER_INPUT: ${{ inputs.browser }}
       run: |
         echo "♻️ Using cached browsers, validating browser binaries and dependencies..."
-        
+
         if [ "$BROWSER_INPUT" == "all" ]; then
           pnpm exec playwright install
           pnpm exec playwright install-deps
@@ -87,25 +87,25 @@ runs:
       working-directory: apps/${{ inputs.app }}
       env:
         CI: true
-        PW_USE_PREVIEW: '1'
+        PW_USE_PREVIEW: "1"
         BROWSER_INPUT: ${{ inputs.browser }}
         HEADED_INPUT: ${{ inputs.headed }}
       run: |
         echo "🎭 Running E2E tests..."
-        
+
         EXTRA_ARGS=""
         if [ "$HEADED_INPUT" == "true" ]; then
           EXTRA_ARGS="--headed"
         fi
-        
+
         if [ "$BROWSER_INPUT" == "all" ]; then
           pnpm test:e2e $EXTRA_ARGS
         else
           pnpm test:e2e --project="$BROWSER_INPUT" $EXTRA_ARGS
         fi
-        
+
         STATUS=$?
-        
+
         if [ $STATUS -eq 0 ]; then
           echo "status=success" >> $GITHUB_OUTPUT
           echo "✅ All tests passed"
@@ -160,7 +160,7 @@ runs:
         echo "- **Browser**: $BROWSER_INPUT" >> $GITHUB_STEP_SUMMARY
         echo "- **Status**: $STATUS_TEXT" >> $GITHUB_STEP_SUMMARY
         echo "- **Mode**: $MODE_TEXT" >> $GITHUB_STEP_SUMMARY
-        
+
         # Try to extract test statistics
         if [ -f "apps/$APP_INPUT/playwright-report/index.html" ]; then
           echo "- **Report**: Available in artifacts" >> $GITHUB_STEP_SUMMARY

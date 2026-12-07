@@ -26,13 +26,13 @@ The portfolio follows a "thin app" pattern where UI components and business logi
 ### Key Locations
 
 1. **Pages & Routing**: `apps/portfolio/src/pages/`
-    - Handles the actual URL structure and page-level data fetching.
+   - Handles the actual URL structure and page-level data fetching.
 2. **Content Configuration**: `apps/portfolio/src/content.config.ts`
-    - Uses the `glob` loader to pull content from `../../packages/shared/src/data/`.
+   - Uses the `glob` loader to pull content from `../../packages/shared/src/data/`.
 3. **Shared Resources**:
-    - **Components**: Imported from `@packages/shared/components/`.
-    - **Layouts**: Imported from `@packages/shared/layouts/`.
-    - **Logic**: Imported from `@packages/shared/lib/` and `@packages/shared/services/`.
+   - **Components**: Imported from `@packages/shared/components/`.
+   - **Layouts**: Imported from `@packages/shared/layouts/`.
+   - **Logic**: Imported from `@packages/shared/lib/` and `@packages/shared/services/`.
 
 ## 4. Content Management
 

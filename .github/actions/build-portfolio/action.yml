@@ -1,24 +1,24 @@
 ---
-name: 'Build Portfolio (Astro)'
-description: 'Build Astro portfolio application with caching'
-author: 'yacosta738'
+name: "Build Portfolio (Astro)"
+description: "Build Astro portfolio application with caching"
+author: "yacosta738"
 
 inputs:
   skip-check:
-    description: 'Skip Astro check for faster builds'
+    description: "Skip Astro check for faster builds"
     required: false
-    default: 'false'
+    default: "false"
   upload-artifact:
-    description: 'Upload build artifact'
+    description: "Upload build artifact"
     required: false
-    default: 'false'
+    default: "false"
 
 outputs:
   build-size:
-    description: 'Build output size in MB'
+    description: "Build output size in MB"
     value: ${{ steps.build-stats.outputs.size }}
   artifact-name:
-    description: 'Name of the uploaded artifact'
+    description: "Name of the uploaded artifact"
     value: ${{ steps.upload.outputs.artifact-name }}
 
 runs:

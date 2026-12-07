@@ -141,3 +141,4 @@ Unit tests for both endpoints can be found in:
 - `apps/api/src/endpoints/newsletter.test.ts`
 
 ```text
+```

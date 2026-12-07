@@ -6,7 +6,7 @@ vulnerabilities seriously and appreciate your efforts to disclose them responsib
 ## Supported Versions
 
 | Version | Supported          |
-|---------|--------------------|
+| ------- | ------------------ |
 | main    | :white_check_mark: |
 
 ## Reporting a Vulnerability

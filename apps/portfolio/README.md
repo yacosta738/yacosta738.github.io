@@ -17,7 +17,7 @@ projects, experience, and skills.
 All commands are run from the root of the monorepo or from this directory:
 
 | Command          | Action                                      |
-|:-----------------|:--------------------------------------------|
+| :--------------- | :------------------------------------------ |
 | `pnpm dev`       | Starts local dev server at `localhost:4321` |
 | `pnpm build`     | Build the production site to `./dist/`      |
 | `pnpm preview`   | Preview the build locally                   |

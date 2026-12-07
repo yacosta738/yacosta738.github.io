@@ -245,19 +245,19 @@ describe("syncNotionTaxonomy", () => {
 				path.join(dataRoot, "tags", "es", "kafka.md"),
 				"utf-8",
 			);
-			expect(tagContent).toContain('title: "Kafka"');
+			expect(tagContent).toBe('---\ntitle: "Kafka"\n---\n');
 
 			const punctuationContent = await readFile(
 				path.join(dataRoot, "tags", "es", "design-patterns.md"),
 				"utf-8",
 			);
-			expect(punctuationContent).toContain('title: "Design: Patterns"');
+			expect(punctuationContent).toBe('---\ntitle: "Design: Patterns"\n---\n');
 
 			const categoryContent = await readFile(
 				path.join(dataRoot, "categories", "es", "software-development.md"),
 				"utf-8",
 			);
-			expect(categoryContent).toContain('title: "Software Development"');
+			expect(categoryContent).toBe('---\ntitle: "Software Development"\n---\n');
 
 			const secondRun = await syncNotionTaxonomy({
 				pages,

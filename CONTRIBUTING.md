@@ -73,7 +73,7 @@ pnpm check:biome
 This project uses [Biome](https://biomejs.dev/) for linting and formatting:
 
 | Setting      | Value         |
-|--------------|---------------|
+| ------------ | ------------- |
 | Indentation  | Tabs          |
 | Quotes       | Double quotes |
 | Semicolons   | Required      |

@@ -65,7 +65,7 @@ All commands are run from the root of the project using pnpm:
 ### Global Commands
 
 | Command          | Action                                      |
-|:-----------------|:--------------------------------------------|
+| :--------------- | :------------------------------------------ |
 | `pnpm install`   | Installs dependencies for all projects      |
 | `pnpm run dev`   | Starts all applications in development mode |
 | `pnpm run build` | Builds all applications                     |
@@ -76,7 +76,7 @@ All commands are run from the root of the project using pnpm:
 ### App-Specific Commands
 
 | App           | Command                | Action                   |
-|:--------------|:-----------------------|:-------------------------|
+| :------------ | :--------------------- | :----------------------- |
 | **Portfolio** | `pnpm dev:portfolio`   | Dev server for portfolio |
 |               | `pnpm build:portfolio` | Build portfolio          |
 | **Blog**      | `pnpm dev:blog`        | Dev server for blog      |
