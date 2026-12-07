@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.2](https://github.com/yacosta738/yacosta738.github.io/compare/v7.0.1...v7.0.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** Update Pre-1.0 patches ([#2123](https://github.com/yacosta738/yacosta738.github.io/issues/2123)) ([5102d51](https://github.com/yacosta738/yacosta738.github.io/commit/5102d515a987f1998a2531a6e2d5f36484dad464))
+
 ## [7.0.1](https://github.com/yacosta738/yacosta738.github.io/compare/v7.0.0...v7.0.1) (2026-12-07)
 
 ### Bug Fixes
