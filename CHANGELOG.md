@@ -1,5 +1,19 @@
 # Changelog
 
+## [7.0.1](https://github.com/yacosta738/yacosta738.github.io/compare/v7.0.0...v7.0.1) (2026-12-07)
+
+### Bug Fixes
+
+- **blog:** keep one theme toggle in navigation ([#2149](https://github.com/yacosta738/yacosta738.github.io/issues/2149)) ([759f10f](https://github.com/yacosta738/yacosta738.github.io/commit/759f10f9080c0ae3a6b9a6a4307f0f05e5697a72))
+- **blog:** render reading toolbar share icons reliably ([#2144](https://github.com/yacosta738/yacosta738.github.io/issues/2144)) ([88234e1](https://github.com/yacosta738/yacosta738.github.io/commit/88234e181ea2c735ce63b3a27794660550c5288c))
+- **ci:** unblock combined Renovate updates ([#2140](https://github.com/yacosta738/yacosta738.github.io/issues/2140)) ([b34c638](https://github.com/yacosta738/yacosta738.github.io/commit/b34c6380036f22d2a36846b875411d3d5282ee61))
+- **deps:** pin review-assign-action to v1.4.0 ([#2143](https://github.com/yacosta738/yacosta738.github.io/issues/2143)) ([1249722](https://github.com/yacosta738/yacosta738.github.io/commit/12497220b27ee3aa2a380a13b53ed7782ffe5fd6))
+- **deps:** Update GitHub Actions pins and digests ([#2148](https://github.com/yacosta738/yacosta738.github.io/issues/2148)) ([4b83dc3](https://github.com/yacosta738/yacosta738.github.io/commit/4b83dc30b0088a51bf58afb6defbf050dd50c6b2))
+- **deps:** Update npm/pnpm dependencies (patch) ([#2147](https://github.com/yacosta738/yacosta738.github.io/issues/2147)) ([7b1ff6d](https://github.com/yacosta738/yacosta738.github.io/commit/7b1ff6d113bb8c6cbbf8e47c40ca5d3f088c2db4))
+- **navigation:** anchor mobile drawer to the right edge ([#2150](https://github.com/yacosta738/yacosta738.github.io/issues/2150)) ([72506ca](https://github.com/yacosta738/yacosta738.github.io/commit/72506cac49708c1c3cd39bce7ff0da7e13b882fb))
+- **portfolio:** keep one theme toggle in navigation ([#2145](https://github.com/yacosta738/yacosta738.github.io/issues/2145)) ([87a39d1](https://github.com/yacosta738/yacosta738.github.io/commit/87a39d181ac1c7f68baf7e57e25c39e31e2daeea))
+- **renovate:** prevent lockfile resolution failures ([#2146](https://github.com/yacosta738/yacosta738.github.io/issues/2146)) ([8e5140b](https://github.com/yacosta738/yacosta738.github.io/commit/8e5140b015acf83faf6f9951e04a2234c7d4cd7d))
+
 ## [7.0.0](https://github.com/yacosta738/yacosta738.github.io/compare/v6.1.2...v7.0.0) (2026-12-06)
 
 ### ⚠ BREAKING CHANGES
