@@ -217,8 +217,8 @@ catalogs:
       specifier: 0.6.2
       version: 0.6.2
     '@hono/zod-openapi':
-      specifier: 1.6.3
-      version: 1.6.3
+      specifier: 1.6.4
+      version: 1.6.4
     '@iconify-json/lucide':
       specifier: ^1.2.164
       version: 1.2.164
@@ -440,7 +440,7 @@ importers:
         version: 0.6.2(hono@4.13.23)
       '@hono/zod-openapi':
         specifier: 'catalog:'
-        version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+        version: 1.6.4(hono@4.13.23)(zod@4.6.7)
       chanfana:
         specifier: 'catalog:'
         version: 3.7.0
@@ -1602,8 +1602,8 @@ packages:
     peerDependencies:
       hono: '>=4.0.0'
 
-  '@hono/zod-openapi@1.6.3':
-    resolution: {integrity: sha512-VYR82Y60plu8g3pN60OUXMVKpmxh3R04Qs++3DY9vtwZ9/sA/BRY0PcRIR+Z37/3itWtM7pYwT9bKiH9JhqV6Q==}
+  '@hono/zod-openapi@1.6.4':
+    resolution: {integrity: sha512-lovYu5WjAAKLZA+wuTfEqQUpdLJK5TSlBQoQmNscoUd+Z0W1jf9cBBtS839oA/KXhLrUKQ/DN+70U5t20slzmw==}
     engines: {node: '>=16.0.0'}
     peerDependencies:
       hono: '>=4.10.0'
@@ -5081,7 +5081,7 @@ snapshots:
     dependencies:
       hono: 4.13.23
 
-  '@hono/zod-openapi@1.6.3(hono@4.13.23)(zod@4.6.7)':
+  '@hono/zod-openapi@1.6.4(hono@4.13.23)(zod@4.6.7)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.1.0(zod@4.6.7)
       '@hono/zod-validator': 0.9.1(hono@4.13.23)(zod@4.6.7)
