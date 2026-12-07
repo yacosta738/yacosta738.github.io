@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: hkusu/review-assign-action@fa51443d3c583b8f999663a46cb4373e67ac3631 # v1
+      - uses: hkusu/review-assign-action@5bee595fdb9765d4a0bd35724b6302fa15569158 # v1.4.0
         with:
           assignees: ${{ github.actor }} # assign pull request author
           reviewers: yacosta738 # if draft, assigned when draft is released
