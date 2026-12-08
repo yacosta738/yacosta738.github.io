@@ -2,6 +2,7 @@ import type { Root } from "hast";
 import type { Plugin } from "unified";
 import { visit } from "unist-util-visit";
 import { stripLocalePrefix } from "../../../../packages/shared/src/i18n/path.ts";
+import { getLegacyDestination } from "../../functions/_legacy-paths";
 
 interface Options {
 	siteUrl?: string;
@@ -21,7 +22,8 @@ const canonicalizeHref = (href: string, siteOrigin: string): string => {
 
 	if (url.origin !== siteOrigin) return href;
 
-	const pathname = stripLocalePrefix(url.pathname);
+	const pathname =
+		getLegacyDestination(url.pathname) ?? stripLocalePrefix(url.pathname);
 	return pathname === url.pathname
 		? href
 		: `${pathname}${url.search}${url.hash}`;

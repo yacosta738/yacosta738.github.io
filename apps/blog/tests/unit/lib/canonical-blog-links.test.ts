@@ -63,6 +63,15 @@ describe("canonicalBlogLinksRehypePlugin", () => {
 		expect(getLinkHref(tree)).toBe("/2023/02/02/singleton-pattern/");
 	});
 
+	it("updates Spanish article aliases directly to their canonical URL", () => {
+		const tree = processTree(
+			"/es/blog/2023/02/02/singleton-pattern/?ref=old#example",
+		);
+		expect(getLinkHref(tree)).toBe(
+			"/2023/02/02/singleton-pattern/?ref=old#example",
+		);
+	});
+
 	it("normalizes same-origin absolute links and preserves query and hash", () => {
 		const tree = processTree(
 			"https://blog.example.com/en/about/?source=article#contact",
