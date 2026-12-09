@@ -29,16 +29,20 @@ const translatePath = spanishOnly ? canonicalBlogPath : useTranslatedPath(lang);
 	{...attrs}
 	aria-label={t("nav.home") || "Go to homepage"}
 >
-	<span
-		class="inline-flex items-center justify-center dark:rounded-sm dark:bg-[#f6f5f2] dark:p-1"
+	<img
+		src="/logo.svg"
+		class="w-auto h-10 transition-transform hover:scale-110 dark:hidden"
+		alt="Yuniel Acosta logo"
+		height="40"
+		width="57"
+		loading="eager"
 	>
-		<img
-			src="/logo.svg"
-			class="w-auto h-10 transition-transform hover:scale-110"
-			alt="Yuniel Acosta logo"
-			height="40"
-			width="57"
-			loading="eager"
-		>
-	</span>
+	<img
+		src="/logo-dark.svg"
+		class="hidden w-auto h-10 transition-transform hover:scale-110 dark:block"
+		alt="Yuniel Acosta logo"
+		height="40"
+		width="57"
+		loading="eager"
+	>
 </a>
