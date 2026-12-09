@@ -29,10 +29,10 @@ All commands are run from the root of the monorepo or from this directory:
 El blog publica contenido exclusivamente en español y usa rutas raíz, sin prefijos `/es/` ni `/en/`.
 En Notion, selecciona el locale español para cada artículo. Para Markdown, agrega la publicación en
 `packages/shared/src/data/articles/es/`; no hace falta una traducción al inglés. Las solicitudes a
-rutas antiguas con `/es/` o `/en/` devuelven 404 y no redirigen. Si una URL histórica coincide con
-una publicación española, la ruta raíz sirve esa versión en español; el contenido disponible solo
-en inglés no se publica. Los aliases `/blog/...` de artículos españoles redirigen a sus rutas
-canónicas sin prefijo.
+rutas antiguas en español redirigen con HTTP 301 a su equivalente sin prefijo cuando ese recurso
+existe. Los aliases de artículos en inglés con una edición española confirmada también redirigen
+a esa edición. Las solicitudes sin un destino equivalente devuelven 404; no se redirigen a la
+portada. Los aliases `/blog/…` de artículos españoles siguen disponibles.
 
 El sitemap, los canonical y los enlaces internos usan rutas sin prefijo; el blog no publica enlaces
 `hreflang` alternativos porque tiene un solo idioma. Las fuentes compartidas de artículos siguen
