@@ -12,7 +12,7 @@ test("Logo renders with default props", async () => {
 
 	expect(result).toContain('href="/"');
 	expect(result).toContain('alt="Yuniel Acosta logo"');
-	expect(result).toContain('src="/favicon.svg"');
+	expect(result).toContain('src="/icon-192.png"');
 	expect(result).not.toContain('fetchpriority="high"');
 	expect(result).not.toContain("<picture");
 }, 10000);
