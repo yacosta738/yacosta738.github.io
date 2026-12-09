@@ -29,12 +29,16 @@ const translatePath = spanishOnly ? canonicalBlogPath : useTranslatedPath(lang);
 	{...attrs}
 	aria-label={t("nav.home") || "Go to homepage"}
 >
-	<img
-		src="/favicon.svg"
-		class="w-10 h-10 transition-transform hover:scale-110"
-		alt="Yuniel Acosta logo"
-		height="40"
-		width="40"
-		loading="eager"
+	<span
+		class="inline-flex items-center justify-center dark:rounded-sm dark:bg-[#f6f5f2] dark:p-1"
 	>
+		<img
+			src="/logo.svg"
+			class="w-auto h-10 transition-transform hover:scale-110"
+			alt="Yuniel Acosta logo"
+			height="40"
+			width="57"
+			loading="eager"
+		>
+	</span>
 </a>
