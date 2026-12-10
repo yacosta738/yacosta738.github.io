@@ -21,7 +21,7 @@ test("footer renders focus-visible target classes for navigation links", async (
 	expect(result).toContain("min-h-6");
 });
 
-test("Spanish footer contact links to the unprefixed portfolio root", async () => {
+test("Spanish footer contact links to the Spanish portfolio section", async () => {
 	const container = await AstroContainer.create();
 	const result = await container.renderToString(BlogFooter, {
 		request: new Request("https://blog.yunielacosta.com/"),
@@ -41,7 +41,8 @@ test("Spanish footer contact links to the unprefixed portfolio root", async () =
 		link?.getAttribute("href") ?? "",
 		"https://example.com",
 	);
-	expect(contactUrl.pathname).toBe("/");
+	expect(contactUrl.origin).toBe("https://yunielacosta.com");
+	expect(contactUrl.pathname).toBe("/es/");
 	expect(contactUrl.hash).toBe("#contact");
 	expect(logoLink?.getAttribute("href")).toBe("/");
 });

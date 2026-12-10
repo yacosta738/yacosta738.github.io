@@ -4,7 +4,10 @@ import SocialLinks from "@/components/molecules/SocialLinks.astro";
 import { SITE_TITLE } from "@/configs/site.consts";
 import { getSocialIcon } from "@/configs/social.consts";
 import { filterMenuItems, navLinks, navMenus } from "@/core/menu";
-import { resolveNavigationMenuHref } from "@/core/menu/menu.service";
+import {
+	resolveBlogNavigationMenuHref,
+	resolveNavigationMenuHref,
+} from "@/core/menu/menu.service";
 import { getMainResumeWithData } from "@/core/resume/resume/resume.service";
 import { canonicalBlogPath, useTranslatedPath, useTranslations } from "@/i18n";
 import { resolveLocaleFromUrl } from "@/i18n/utils/resolveLocaleFromUrl";
@@ -56,11 +59,13 @@ const contactMenu = navMenus.find(({ id }) => id === "contact");
 function getFooterHref(href: string): string {
 	if (href === "/rss.xml") return rssHref;
 	if (contactMenu?.link === href) {
-		return resolveNavigationMenuHref(
-			contactMenu,
-			translatePath,
-			DOMAIN || "https://yunielacosta.com",
-		);
+		return isSpanishBlog
+			? resolveBlogNavigationMenuHref(contactMenu, DOMAIN)
+			: resolveNavigationMenuHref(
+					contactMenu,
+					translatePath,
+					DOMAIN || "https://yunielacosta.com",
+				);
 	}
 	return translatePath(href);
 }

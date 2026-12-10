@@ -5,8 +5,11 @@ import { Icon } from "astro-icon/components";
 import ResumeButton from "@/components/atoms/ResumeButton.astro";
 import ThemeToggle from "@/components/atoms/ThemeToggle.astro";
 import { navMenus } from "@/core/menu";
-import { resolveNavigationMenuHref } from "@/core/menu/menu.service";
-import { canonicalBlogPath, useTranslatedPath, useTranslations } from "@/i18n";
+import {
+	resolveBlogNavigationMenuHref,
+	resolveNavigationMenuHref,
+} from "@/core/menu/menu.service";
+import { useTranslatedPath, useTranslations } from "@/i18n";
 import LocaleSelect from "@/i18n/components/LocaleSelect.astro";
 import { cn } from "@/lib/utils";
 import { buildBlogUrl, getBlogBaseUrl } from "@/utils/blog-url";
@@ -33,9 +36,11 @@ const currentLocale = isSpanishBlog
 	? "es"
 	: resolveLocaleFromUrl(Astro.url, Astro.params.lang);
 const t = useTranslations(currentLocale);
-const translatePath = isSpanishBlog
-	? canonicalBlogPath
-	: useTranslatedPath(currentLocale);
+const translatePath = useTranslatedPath(currentLocale);
+const menuHref = (menu: (typeof navMenus)[number]) =>
+	isSpanishBlog
+		? resolveBlogNavigationMenuHref(menu, DOMAIN)
+		: resolveNavigationMenuHref(menu, translatePath, DOMAIN);
 const siteOrigin = Astro.site?.origin || DOMAIN;
 const blogHref = (path: string) => buildBlogUrl(path, siteOrigin || DOMAIN);
 ---
@@ -55,7 +60,7 @@ const blogHref = (path: string) => buildBlogUrl(path, siteOrigin || DOMAIN);
 		{navMenus.map((menu) => (
 			<li>
 				<a
-					href={resolveNavigationMenuHref(menu, translatePath, DOMAIN)}
+					href={menuHref(menu)}
 					id={drawer ? `drawer-${menu.id}` : `nav-${menu.id}`}
 					data-drawer-dismiss={drawer ? "drawer-menu" : undefined}
 					aria-current={

@@ -46,9 +46,23 @@ jobs:
 
       - name: Build portfolio
         uses: ./.github/actions/build-portfolio
+        env:
+          # Public site key, embedded by Astro at build time.
+          HCAPTCHA_SITE_KEY: ${{ secrets.HCAPTCHA_SITE_KEY }}
         with:
           skip-check: "false"
           upload-artifact: "true"
+
+      - name: Verify the contact CAPTCHA in the deployment artifact
+        shell: bash
+        run: |
+          set -o pipefail
+          for page in apps/portfolio/dist/index.html apps/portfolio/dist/es/index.html; do
+            if ! grep -Eo '<div[^>]* id="contact-captcha"[^>]*>' "$page" | grep -E ' data-sitekey="[^"]+"' > /dev/null; then
+              echo "::error file=$page::Contact CAPTCHA is missing its public site key."
+              exit 1
+            fi
+          done
 
       - name: Upload build for deployment
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
