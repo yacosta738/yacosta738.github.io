@@ -6,6 +6,9 @@ import type { Context } from "hono";
  * NOTE: This interface extends the auto-generated Env from worker-configuration.d.ts
  * Run `pnpm cf-typegen` after changing wrangler.jsonc to regenerate types.
  *
+ * Bindings (from wrangler.jsonc):
+ * - N8N_CONTACT: Private Workers VPC service for contact webhook requests
+ *
  * Plaintext Variables (from wrangler.jsonc vars):
  * - CONTACT_WEBHOOK_URL: Webhook URL for contact form submissions
  * - NEWSLETTER_WEBHOOK_URL: Webhook URL for newsletter subscriptions

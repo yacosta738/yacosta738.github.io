@@ -199,3 +199,15 @@ requests.
 ## License
 
 See the main repository for license information.
+
+### Private contact webhook
+
+The contact endpoint reaches n8n through the `N8N_CONTACT` Workers VPC service binding.
+The binding is limited to the configured n8n HTTPS origin and uses certificate verification.
+The Worker only sends the configured contact POST, does not follow redirects, and fails closed if
+the binding is missing. No public n8n DNS record or route is needed. The newsletter transport is
+unchanged.
+
+Use the API unit tests for local contact development; they mock the VPC transport and do not send
+email. For a live connectivity check, use a remote binding in an isolated Worker to query the
+origin health endpoint without triggering the contact workflow.

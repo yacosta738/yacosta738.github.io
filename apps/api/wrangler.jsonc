@@ -30,6 +30,12 @@
 	 * databases, object storage, AI inference, real-time communication and more.
 	 * https://developers.cloudflare.com/workers/runtime-apis/bindings/
 	 */
+	"vpc_services": [
+		{
+			"binding": "N8N_CONTACT",
+			"service_id": "01a26000-342b-7c80-9e92-776ca7c5c21c"
+		}
+	],
 	/**
 	 * Environment Variables
 	 * https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables

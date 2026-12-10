@@ -7,6 +7,7 @@ declare namespace Cloudflare {
 	}
 
 	interface Env {
+		N8N_CONTACT: Fetcher;
 		HCAPTCHA_SECRET_KEY: string;
 		WEBHOOK_AUTH_TOKEN: string;
 		WEBHOOK_FORM_TOKEN_ID: string;
