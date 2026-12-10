@@ -43,10 +43,17 @@ export async function handleContactSubmission(c: Context<{ Bindings: Env }>) {
 		const authToken = c.env.WEBHOOK_AUTH_TOKEN;
 		const formTokenId = c.env.WEBHOOK_FORM_TOKEN_ID;
 		const contactUrl = c.env.CONTACT_WEBHOOK_URL;
+		const contactService = c.env.N8N_CONTACT;
 		const hcaptchaSecret = c.env.HCAPTCHA_SECRET_KEY;
 
 		// Validate that environment variables are configured
-		if (!authToken || !formTokenId || !contactUrl || !hcaptchaSecret) {
+		if (
+			!authToken ||
+			!formTokenId ||
+			!contactUrl ||
+			!hcaptchaSecret ||
+			!contactService
+		) {
 			console.error(
 				"Missing webhook or hCaptcha configuration in environment variables",
 			);
@@ -88,8 +95,9 @@ export async function handleContactSubmission(c: Context<{ Bindings: Env }>) {
 		const payload = { name, email, subject, message };
 
 		// Make the request to n8n
-		const response = await fetch(contactUrl, {
+		const response = await contactService.fetch(contactUrl, {
 			method: "POST",
+			redirect: "manual",
 			headers: {
 				"Content-Type": "application/json",
 				"YAP-AUTH-TOKEN": authToken,

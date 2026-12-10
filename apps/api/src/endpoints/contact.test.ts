@@ -6,12 +6,14 @@ import * as hcaptcha from "../utils/hcaptcha";
 // Mock the hCaptcha utility
 vi.mock("../utils/hcaptcha");
 
-// Mock fetch for the webhook call
+// Mock the private webhook transport and reject accidental public egress.
 const mockFetch = vi.fn();
-globalThis.fetch = mockFetch;
+const publicFetch = vi.fn();
+vi.stubGlobal("fetch", publicFetch);
 
 // Mock environment object for tests
 const mockEnv = {
+	N8N_CONTACT: { fetch: mockFetch },
 	CONTACT_WEBHOOK_URL: "https://test-webhook.example.com/contact",
 	NEWSLETTER_WEBHOOK_URL: "https://test-webhook.example.com/newsletter",
 	WEBHOOK_AUTH_TOKEN: "test-auth-token",
@@ -60,10 +62,12 @@ describe("Contact Endpoint", () => {
 			});
 
 			// Verify webhook call
+			expect(publicFetch).not.toHaveBeenCalled();
 			expect(mockFetch).toHaveBeenCalledWith(
 				mockEnv.CONTACT_WEBHOOK_URL,
 				expect.objectContaining({
 					method: "POST",
+					redirect: "manual",
 					headers: expect.objectContaining({
 						"Content-Type": "application/json",
 						"YAP-AUTH-TOKEN": mockEnv.WEBHOOK_AUTH_TOKEN,
@@ -137,12 +141,38 @@ describe("Contact Endpoint", () => {
 			});
 		});
 
-		it("should return 500 if webhook fails", async () => {
-			// Mock failed webhook response
-			mockFetch.mockResolvedValueOnce(
-				new Response(JSON.stringify({ success: false }), { status: 500 }),
-			);
+		it.each([302, 500])(
+			"should return 500 if the webhook returns %s",
+			async (status) => {
+				// Mock failed webhook response
+				mockFetch.mockResolvedValueOnce(
+					new Response(JSON.stringify({ success: false }), { status }),
+				);
 
+				const request = new Request("http://localhost/api/contact", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						name: "John Doe",
+						email: "john@example.com",
+						subject: "Test Subject",
+						message: "Test message content",
+						hcaptchaToken: "test-token",
+					}),
+				});
+
+				const response = await app.fetch(request, mockEnv, undefined);
+
+				expect(response.status).toBe(500);
+				const jsonResponse = await response.json();
+				expect(jsonResponse).toEqual({
+					success: false,
+					message: "Failed to send message",
+				});
+			},
+		);
+
+		it("should return 500 without the private binding even when other settings exist", async () => {
 			const request = new Request("http://localhost/api/contact", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
@@ -155,31 +185,11 @@ describe("Contact Endpoint", () => {
 				}),
 			});
 
-			const response = await app.fetch(request, mockEnv, undefined);
+			const { N8N_CONTACT: _binding, ...envWithoutBinding } = mockEnv;
+			const response = await app.fetch(request, envWithoutBinding, undefined);
 
-			expect(response.status).toBe(500);
-			const jsonResponse = await response.json();
-			expect(jsonResponse).toEqual({
-				success: false,
-				message: "Failed to send message",
-			});
-		});
-
-		it("should return 500 if env vars are missing", async () => {
-			const request = new Request("http://localhost/api/contact", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					name: "John Doe",
-					email: "john@example.com",
-					subject: "Test Subject",
-					message: "Test message content",
-					hcaptchaToken: "test-token",
-				}),
-			});
-
-			// Run with an empty env object
-			const response = await app.fetch(request, {}, undefined);
+			expect(mockFetch).not.toHaveBeenCalled();
+			expect(publicFetch).not.toHaveBeenCalled();
 
 			expect(response.status).toBe(500);
 			const jsonResponse = await response.json();
