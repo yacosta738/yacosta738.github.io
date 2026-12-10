@@ -1,0 +1,20 @@
+---
+title: 'En Kotlin, runCatching también puede tragarse una cancelación'
+description: 'Una cancelación de coroutine no es un fallo recuperable: runCatching captura CancellationException y puede activar fallbacks innecesarios si no se propaga. Mi criterio para preservar la semántica de cancelación.'
+date: 2026-12-04T08:00:00.000Z
+author: es/yuniel-acosta-perez
+tags:
+  - es/kotlin
+  - es/coroutines
+  - es/en-espanol
+category: es/software-development
+draft: false
+---
+
+Imagina que un cliente cierra la conexión mientras un endpoint Kotlin espera la respuesta de otro servicio. En el handler aparece una línea impecable a primera vista: `runCatching { fetchProfile() }.getOrElse { cachedProfile() }`.
+
+Yo la revisaría con cuidado. No porque el fallback sea malo, sino porque quizá está atrapando una orden de parar.
+
+Cancelar no es fallar. Es respetar el límite del trabajo.
+
+Lee el artículo completo en el blog: https://blog.yunielacosta.com/2026/12/04/en-kotlin-runcatching-tambien-puede-tragarse-una-cancelacion/
