@@ -33,6 +33,8 @@ jobs:
     name: 🏗️ Build Blog
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      SITE_URL: https://blog.yunielacosta.com
     permissions:
       contents: read
     environment:
@@ -58,6 +60,20 @@ jobs:
           # (token + database id, o snapshot). Evita publicar un blog sin contenido.
           BLOG_REQUIRE_NOTION: "1"
         run: pnpm --filter=blog build
+
+      - name: Verify the blog's canonical origin
+        working-directory: apps/blog/dist
+        run: |
+          if ! canonical=$(grep -oE '<link[^>]*rel="canonical"[^>]*>' index.html) ||
+             [[ "$canonical" != *"href=\"${SITE_URL}/\""* ]]; then
+            echo "::error::Blog homepage canonical must point to ${SITE_URL}/"
+            exit 1
+          fi
+          if ! grep -Fq "<loc>${SITE_URL}/sitemap-0.xml</loc>" sitemap-index.xml ||
+             ! grep -Fxq "Sitemap: ${SITE_URL}/sitemap-index.xml" robots.txt; then
+            echo "::error::Blog sitemap and robots.txt must point to ${SITE_URL}"
+            exit 1
+          fi
 
       - name: Validate Pages Functions bundle
         working-directory: apps/blog
