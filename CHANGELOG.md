@@ -1,5 +1,21 @@
 # Changelog
 
+## [7.1.0](https://github.com/yacosta738/yacosta738.github.io/compare/v7.0.2...v7.1.0) (2026-12-10)
+
+
+### Features
+
+* **portfolio:** show latest December posts in both languages ([#2159](https://github.com/yacosta738/yacosta738.github.io/issues/2159)) ([9d2a49b](https://github.com/yacosta738/yacosta738.github.io/commit/9d2a49ba2e08954da6c24dc784ba891e62bf4d62))
+
+
+### Bug Fixes
+
+* **api:** route contact webhook through private n8n service ([#2158](https://github.com/yacosta738/yacosta738.github.io/issues/2158)) ([04cea15](https://github.com/yacosta738/yacosta738.github.io/commit/04cea15713e10545d92da6e6a8b3b3a29773c910))
+* **blog:** redirect legacy URLs to live Spanish pages ([#2152](https://github.com/yacosta738/yacosta738.github.io/issues/2152)) ([2fcb33b](https://github.com/yacosta738/yacosta738.github.io/commit/2fcb33bc09a227a999a3bcfe255658ae2df13780))
+* **blog:** use the public blog URL for canonical metadata ([#2157](https://github.com/yacosta738/yacosta738.github.io/issues/2157)) ([059aff7](https://github.com/yacosta738/yacosta738.github.io/commit/059aff77e858001d9dca7102c72f86d06ed5822c))
+* **shared:** remove dark logo background ([#2155](https://github.com/yacosta738/yacosta738.github.io/issues/2155)) ([4123cab](https://github.com/yacosta738/yacosta738.github.io/commit/4123cab925f0cbf7d1e437a1e005a431d179bed9))
+* **site:** restore blog portfolio links and contact captcha ([#2156](https://github.com/yacosta738/yacosta738.github.io/issues/2156)) ([5b387a5](https://github.com/yacosta738/yacosta738.github.io/commit/5b387a5dd346c5cb8b717832b07521806c025d03))
+
 ## [7.0.2](https://github.com/yacosta738/yacosta738.github.io/compare/v7.0.1...v7.0.2) (2026-12-07)
 
 ### Bug Fixes
