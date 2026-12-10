@@ -6,7 +6,7 @@
  * This file only exports helpers, selectors, mock data, and test utilities.
  */
 
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
  * API Mock Responses - Reusable mock data for network interception
@@ -340,11 +340,28 @@ export const selectors = {
 
 	navigation: {
 		mainNav: "header > nav",
+		blogDrawerNav: "#mobile-drawer nav",
 		logo: 'a[href*="/"]',
 		menuButton: "button[data-drawer-target]",
 		navLinks: "nav a",
 	},
 };
+
+/** Asserts that the Spanish blog links to the four portfolio handoff anchors. */
+export async function expectSpanishPortfolioLinks(navigation: Locator) {
+	const portfolioLinks = [
+		["Acerca de", "about"],
+		["Experiencia", "experience"],
+		["Trabajo", "projects"],
+		["Contacto", "contact"],
+	] as const;
+
+	for (const [label, anchor] of portfolioLinks) {
+		await expect(
+			navigation.getByRole("link", { name: label, exact: true }),
+		).toHaveAttribute("href", `https://yunielacosta.com/es/#${anchor}`);
+	}
+}
 
 /**
  * Language-specific test data

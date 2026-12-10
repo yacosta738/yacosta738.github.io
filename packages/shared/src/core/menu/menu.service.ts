@@ -1,3 +1,4 @@
+import { buildLocalePath } from "@/i18n/path";
 import { getBlogBaseUrl, normalizeBaseUrl } from "@/utils/blog-url";
 import type { MenuItem } from "./menu.type";
 
@@ -31,4 +32,16 @@ export function resolveNavigationMenuHref(
 	return portfolioBaseUrl
 		? `${portfolioBaseUrl}${localizedPath}`
 		: localizedPath;
+}
+
+/** Routes the Spanish blog's navigation to the matching portfolio sections. */
+export function resolveBlogNavigationMenuHref(
+	menu: NavigationMenuLink,
+	domain?: string,
+): string {
+	if (menu.id === "blog") return menu.link;
+
+	const portfolioOrigin =
+		normalizeBaseUrl(domain) || "https://yunielacosta.com";
+	return `${portfolioOrigin}${buildLocalePath(menu.link, "es")}`;
 }

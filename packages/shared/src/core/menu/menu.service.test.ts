@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { filterMenuItems, resolveNavigationMenuHref } from "./menu.service";
+import {
+	filterMenuItems,
+	resolveBlogNavigationMenuHref,
+	resolveNavigationMenuHref,
+} from "./menu.service";
 import type { MenuItem } from "./menu.type";
 
 vi.mock("@/utils/blog-url", () => ({
@@ -122,5 +126,36 @@ describe("resolveNavigationMenuHref", () => {
 		const result = resolveNavigationMenuHref(menu, translatePath, "test.com");
 
 		expect(result).toBe("/en/");
+	});
+});
+
+describe("resolveBlogNavigationMenuHref", () => {
+	it.each([
+		["about", "/#about"],
+		["experience", "/#experience"],
+		["work", "/#projects"],
+		["contact", "/#contact"],
+	])("links the Spanish blog's %s item to the public portfolio", (id, link) => {
+		expect(resolveBlogNavigationMenuHref({ id, link })).toBe(
+			`https://yunielacosta.com/es${link}`,
+		);
+	});
+
+	it("preserves an explicitly configured portfolio origin", () => {
+		expect(
+			resolveBlogNavigationMenuHref(
+				{ id: "about", link: "/#about" },
+				"portfolio.example",
+			),
+		).toBe("https://portfolio.example/es/#about");
+	});
+
+	it("keeps Blog on the current origin", () => {
+		expect(
+			resolveBlogNavigationMenuHref(
+				{ id: "blog", link: "/" },
+				"portfolio.example",
+			),
+		).toBe("/");
 	});
 });
