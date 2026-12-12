@@ -18,7 +18,7 @@ catalog:
   "@biomejs/biome": 2.6.10
 
   # API and Cloudflare
-  "@cloudflare/workers-types": ^5.20261203.1
+  "@cloudflare/workers-types": ^5.20261207.1
   "@faker-js/faker": ^10.6.0
   "@hono/swagger-ui": 0.6.3
   "@hono/zod-openapi": 1.6.4
@@ -66,7 +66,7 @@ catalog:
   hono: ^4.13.23
   jsdom: ^31.0.1
   kleur: ^4.1.5
-  lefthook: ^2.2.4
+  lefthook: ^2.3.2
   mdast-util-to-string: ^4.0.0
   minimatch: ^11.0.10
   notion-rehype-k: ^1.1.6
@@ -93,7 +93,7 @@ catalog:
   vfile: ^6.0.3
   vite: ^8.4.1
   vitest: ^5.1.2
-  wrangler: 4.170.0
+  wrangler: 4.171.1
   yaml: ^2.9.1
   zod: 4.6.7
 
