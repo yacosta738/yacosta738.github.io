@@ -464,6 +464,13 @@ const localeTag = LOCALES[locale].lang || locale;
 		<slot name="aside" />
 		<slot name="json-ld" />
 		<Analytics />
+		<script
+			is:inline
+			src="https://margindrop.profiletailors.com/feedback-loader.js"
+			data-project-id="2"
+			data-locale={locale}
+			async
+		></script>
 		<Technologies />
 		<AppScripts />
 		<TorchEffect />
