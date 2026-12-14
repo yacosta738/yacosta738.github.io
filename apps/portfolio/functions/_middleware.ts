@@ -5,7 +5,7 @@ interface PagesFunctionContext {
 }
 
 const SCRIPT_SRC_BASE =
-	"'self' 'wasm-unsafe-eval' https://js.hcaptcha.com https://challenges.cloudflare.com https://static.cloudflareinsights.com https://analytics.ahrefs.com";
+	"'self' 'wasm-unsafe-eval' https://js.hcaptcha.com https://challenges.cloudflare.com https://static.cloudflareinsights.com https://analytics.ahrefs.com https://margindrop.profiletailors.com";
 
 const CSP_DIRECTIVES: string[] = [
 	"default-src 'self'",
@@ -13,9 +13,9 @@ const CSP_DIRECTIVES: string[] = [
 	"style-src 'self' 'unsafe-inline' https://hcaptcha.com",
 	"img-src 'self' data: https: blob:",
 	"font-src 'self' data:",
-	"connect-src 'self' https://api.hcaptcha.com https://hcaptcha.com https://*.hcaptcha.com https://cloudflareinsights.com https://api.yunielacosta.com",
+	"connect-src 'self' https://api.hcaptcha.com https://hcaptcha.com https://*.hcaptcha.com https://cloudflareinsights.com https://api.yunielacosta.com https://margindrop.profiletailors.com",
 	"worker-src 'self' blob:",
-	"frame-src https://hcaptcha.com https://challenges.cloudflare.com https://*.hcaptcha.com",
+	"frame-src https://hcaptcha.com https://challenges.cloudflare.com https://*.hcaptcha.com https://margindrop.profiletailors.com",
 	"object-src 'none'",
 	"base-uri 'self'",
 	"form-action 'self' https://api.hcaptcha.com",

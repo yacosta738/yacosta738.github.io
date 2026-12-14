@@ -13,6 +13,7 @@
  *
  * @prop {string} [title] - The title of the page, which will be combined with the site title.
  */
+
 import Analytics from "@/components/atoms/Analytics.astro";
 import LinkPrefetch from "@/components/atoms/LinkPrefetch.astro";
 import Header from "@/components/organisms/Header.astro";
@@ -24,6 +25,7 @@ import {
 	LOCALES,
 	useTranslations,
 } from "@/i18n";
+import margindropWidgetUrl from "../utils/margindrop-widget.js?url&no-inline";
 import "@/styles/global.css";
 
 import { ClientRouter } from "astro:transitions";
@@ -197,7 +199,13 @@ const localeTag = LOCALES[locale].lang || locale;
 ---
 
 <!doctype html>
-<html lang={LOCALES[locale].lang || locale} dir={LOCALES[locale].dir || "ltr"}>
+<html
+	lang={localeTag}
+	dir={LOCALES[locale].dir || "ltr"}
+	data-margindrop-origin={isSpanishBlog
+		? "https://blog.yunielacosta.com"
+		: "https://yunielacosta.com"}
+>
 	<head>
 		<meta charset="UTF-8">
 		<title>{localeTitle}</title>
@@ -464,6 +472,8 @@ const localeTag = LOCALES[locale].lang || locale;
 		<slot name="aside" />
 		<slot name="json-ld" />
 		<Analytics />
+		<div id="site-feedback" transition:persist="site-feedback"></div>
+		<script is:inline type="module" src={margindropWidgetUrl}></script>
 		<Technologies />
 		<AppScripts />
 		<TorchEffect />

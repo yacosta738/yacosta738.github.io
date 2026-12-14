@@ -155,3 +155,14 @@ function initLanguageSuggest() {
 
 document.addEventListener("astro:page-load", initLanguageSuggest);
 </script>
+
+<style>
+/* Both controls are fixed near the bottom and can intersect on narrow screens. */
+@media (width <= 40rem) {
+	:global(
+		body:has(button[aria-controls="margindrop-widget-2"]) #js-languageSuggest
+	) {
+		bottom: 5.5rem;
+	}
+}
+</style>

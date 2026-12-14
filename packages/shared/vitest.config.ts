@@ -44,7 +44,11 @@ export default getViteConfig({
 		coverage: {
 			enabled: true,
 			reporter: ["text", "json", "html", "lcov"],
-			include: ["src/**/*.ts", "src/**/*.astro"],
+			include: [
+				"src/**/*.ts",
+				"src/**/*.astro",
+				"src/utils/margindrop-widget.js",
+			],
 			exclude: [
 				"src/env.d.ts",
 				"src/pages/**/*.astro",

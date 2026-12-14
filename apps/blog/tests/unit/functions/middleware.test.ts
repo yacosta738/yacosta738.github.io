@@ -85,7 +85,14 @@ describe("blog middleware", () => {
 		const response = await onRequest(context);
 		expect(response.status).toBe(200);
 		expect(await response.text()).toBe("fallback");
-		expect(response.headers.get("Content-Security-Policy")).toBeTruthy();
+		const csp = response.headers.get("Content-Security-Policy")?.split("; ");
+		const origin = "https://margindrop.profiletailors.com";
+
+		for (const directive of ["script-src", "connect-src", "frame-src"]) {
+			const sources = csp?.find((value) => value.startsWith(`${directive} `));
+			expect(sources?.split(" ")).toContain(origin);
+		}
+		expect(csp).toContain("frame-ancestors 'none'");
 		expect(context.env.ASSETS.fetch).not.toHaveBeenCalled();
 	});
 });

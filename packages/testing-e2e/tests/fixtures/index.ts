@@ -286,6 +286,12 @@ export const helpers = {
  * Page selectors - Centralized selector management
  */
 export const selectors = {
+	feedback: {
+		loader:
+			'script[src="https://margindrop.profiletailors.com/feedback-loader.js"]',
+		widget: 'button[aria-controls="margindrop-widget-2"]',
+	},
+
 	language: {
 		toggle: '[data-test="lang-toggle"]',
 		htmlLang: "html",
