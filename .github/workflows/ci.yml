@@ -398,6 +398,7 @@ jobs:
           src/i18n/types.test.ts
           src/i18n/ui.test.ts
           src/i18n/i18n.test.ts
+          src/utils/margindrop-widget.test.ts
           src/components/sections/contact-form.test.ts
           src/core/article/__tests__/article-selection.strategy.test.ts
           src/core/article/article.service.test.ts
