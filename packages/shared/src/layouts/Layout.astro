@@ -468,13 +468,12 @@ const localeTag = LOCALES[locale].lang || locale;
 		<Analytics />
 		{isSpanishBlog && (
 			<>
-				<div
+				<section
 					id="site-feedback"
-					role="region"
 					aria-label="Comentarios sobre el blog"
 					transition:persist="site-feedback"
-				></div>
-				<script is:inline type="module" src={margindropWidgetUrl}></script>
+				/>
+				<script is:inline type="module" src={margindropWidgetUrl} />
 			</>
 		)}
 		<Technologies />
@@ -485,6 +484,11 @@ const localeTag = LOCALES[locale].lang || locale;
 </html>
 
 <style is:global>
+/* Do not leave an empty landmark if the request is blocked or off-origin. */
+#site-feedback:not(:has(> div > #margindrop-widget-2)) {
+	display: none;
+}
+
 /* The loader positions its wrapper inline. Only the open panel should float. */
 #site-feedback > div:has(> #margindrop-widget-2) {
 	position: static !important;
