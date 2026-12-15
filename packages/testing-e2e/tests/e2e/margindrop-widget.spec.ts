@@ -74,7 +74,7 @@ test.describe("Margindrop widget", () => {
 				const trigger = await button.boundingBox();
 				if (!email || !trigger) throw new Error("Missing portfolio controls");
 				expect(email.x - (trigger.x + trigger.width)).toBeGreaterThanOrEqual(
-					12,
+					16,
 				);
 			} else {
 				await expect(widgetContainer).toHaveCSS("right", "24px");
