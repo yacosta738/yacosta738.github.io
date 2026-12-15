@@ -480,3 +480,32 @@ const localeTag = LOCALES[locale].lang || locale;
 		<LinkPrefetch hoverDelay={100} priority="low" />
 	</body>
 </html>
+
+<style is:global>
+/* Margindrop sets these properties inline; only the portfolio owns this styling. */
+html[data-margindrop-origin="https://yunielacosta.com"]
+	button[aria-controls="margindrop-widget-2"] {
+	background: var(--color-background) !important;
+	color: var(--color-brand-accent) !important;
+	border: 1px solid currentColor !important;
+	border-radius: 0.375rem !important;
+	min-height: 44px;
+	font-family: var(--font-mono);
+	font-size: 0.875rem;
+}
+
+html[data-margindrop-origin="https://yunielacosta.com"]
+	button[aria-controls="margindrop-widget-2"]:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 3px;
+}
+
+@media (min-width: 64rem) {
+	/* The vertical email rail ends 5rem from the right edge. Leave 1rem clear. */
+	html[data-margindrop-origin="https://yunielacosta.com"]
+		div:has(> iframe#margindrop-widget-2) {
+		right: 6rem !important;
+		left: auto !important;
+	}
+}
+</style>
