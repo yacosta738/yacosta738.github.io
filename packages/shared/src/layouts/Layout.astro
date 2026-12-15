@@ -199,13 +199,7 @@ const localeTag = LOCALES[locale].lang || locale;
 ---
 
 <!doctype html>
-<html
-	lang={localeTag}
-	dir={LOCALES[locale].dir || "ltr"}
-	data-margindrop-origin={isSpanishBlog
-		? "https://blog.yunielacosta.com"
-		: "https://yunielacosta.com"}
->
+<html lang={localeTag} dir={LOCALES[locale].dir || "ltr"}>
 	<head>
 		<meta charset="UTF-8">
 		<title>{localeTitle}</title>
@@ -472,8 +466,17 @@ const localeTag = LOCALES[locale].lang || locale;
 		<slot name="aside" />
 		<slot name="json-ld" />
 		<Analytics />
-		<div id="site-feedback" transition:persist="site-feedback"></div>
-		<script is:inline type="module" src={margindropWidgetUrl}></script>
+		{isSpanishBlog && (
+			<>
+				<div
+					id="site-feedback"
+					role="region"
+					aria-label="Comentarios sobre el blog"
+					transition:persist="site-feedback"
+				></div>
+				<script is:inline type="module" src={margindropWidgetUrl}></script>
+			</>
+		)}
 		<Technologies />
 		<AppScripts />
 		<TorchEffect />
@@ -482,30 +485,35 @@ const localeTag = LOCALES[locale].lang || locale;
 </html>
 
 <style is:global>
-/* Margindrop sets these properties inline; only the portfolio owns this styling. */
-html[data-margindrop-origin="https://yunielacosta.com"]
-	button[aria-controls="margindrop-widget-2"] {
+/* The loader positions its wrapper inline. Only the open panel should float. */
+#site-feedback > div:has(> #margindrop-widget-2) {
+	position: static !important;
+	align-items: center !important;
+	margin-inline: auto;
+	padding: 0.875rem 1rem 1.25rem;
+	max-width: 70rem;
+	border-top: 1px solid var(--color-border);
+}
+
+#site-feedback button[aria-controls="margindrop-widget-2"] {
 	background: var(--color-background) !important;
 	color: var(--color-brand-accent) !important;
 	border: 1px solid currentColor !important;
 	border-radius: 0.375rem !important;
 	min-height: 44px;
-	font-family: var(--font-mono);
-	font-size: 0.875rem;
+	font: 500 0.875rem var(--font-mono);
 }
 
-html[data-margindrop-origin="https://yunielacosta.com"]
-	button[aria-controls="margindrop-widget-2"]:focus-visible {
+#site-feedback button[aria-controls="margindrop-widget-2"]:focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: 3px;
 }
 
-@media (min-width: 64rem) {
-	/* The vertical email rail ends 5rem from the right edge. Leave 1rem clear. */
-	html[data-margindrop-origin="https://yunielacosta.com"]
-		div:has(> iframe#margindrop-widget-2) {
-		right: 6rem !important;
-		left: auto !important;
-	}
+#site-feedback #margindrop-widget-2:not([hidden]) {
+	position: fixed;
+	z-index: 2147483000;
+	right: max(1rem, env(safe-area-inset-right));
+	bottom: max(1rem, env(safe-area-inset-bottom));
+	max-height: calc(100dvh - 2rem);
 }
 </style>
