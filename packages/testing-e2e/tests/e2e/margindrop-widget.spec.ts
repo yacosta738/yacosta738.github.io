@@ -79,12 +79,12 @@ test("mounts feedback only on the canonical blog, in the footer flow", async ({
 		root.classList.remove("dark");
 		root.classList.add("light");
 	});
-	await expect(button).toHaveCSS("color", "rgb(6, 95, 70)");
+	await expect(button).toHaveCSS("color", "rgb(12, 107, 107)");
 	await page.locator("html").evaluate((root) => {
 		root.classList.remove("light");
 		root.classList.add("dark");
 	});
-	await expect(button).toHaveCSS("color", "rgb(92, 227, 198)");
+	await expect(button).toHaveCSS("color", "rgb(93, 230, 216)");
 	await expect(panel).toBeHidden();
 
 	await button.click();
