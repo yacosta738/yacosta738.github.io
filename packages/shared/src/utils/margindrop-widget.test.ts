@@ -40,55 +40,37 @@ test("does not request the production loader on an unauthorized preview", async 
 	expect(mount.dataset.margindropInitialized).toBeUndefined();
 });
 
-test.each([
-	[portfolio, "en-US", "en"],
-	[blog, "es-ES", "es"],
-])(
-	"mounts one localized widget for %s and preserves its container",
-	async (origin, lang, locale) => {
-		const { window, document, mount } = createPage(origin, origin, lang);
-		await import("./margindrop-widget.js");
-
-		const loader = mount.querySelector("script");
-		expect(loader?.src).toBe(
-			"https://margindrop.profiletailors.com/feedback-loader.js",
-		);
-		expect(loader?.dataset).toMatchObject({
-			projectId: "2",
-			locale,
-		});
-		expect(loader?.hasAttribute("data-astro-exec")).toBe(true);
-		expect(loader?.async).toBe(true);
-
-		const widget = document.createElement("div");
-		const frame = document.createElement("iframe");
-		frame.id = "margindrop-widget-2";
-		widget.append(frame);
-		document.body.append(widget);
-		loader?.dispatchEvent(new window.Event("load"));
-		expect(widget.parentElement).toBe(mount);
-
-		vi.resetModules();
-		await import("./margindrop-widget.js");
-		expect(mount.querySelectorAll("script")).toHaveLength(1);
-	},
-);
-
-test("lets Astro handle same-language pages but reloads for a portfolio language change", async () => {
-	const { window, document } = createPage(portfolio, portfolio, "en");
+test("never loads feedback on the portfolio, even with an old mount in the page", async () => {
+	const { mount } = createPage(portfolio, portfolio, "en-US");
 	await import("./margindrop-widget.js");
 
-	function prepare(from: string, to: string) {
-		const event = Object.assign(
-			new window.Event("astro:before-preparation", { cancelable: true }),
-			{ from: new URL(from, portfolio), to: new URL(to, portfolio) },
-		);
-		document.dispatchEvent(event);
-		return event.defaultPrevented;
-	}
+	expect(mount.querySelector("script")).toBeNull();
+});
 
-	expect(prepare("/", "/projects/")).toBe(false);
-	expect(prepare("/es/", "/es/projects/")).toBe(false);
-	expect(prepare("/", "/es")).toBe(true);
-	expect(prepare("/es/projects/", "/projects/")).toBe(true);
+test("mounts one Spanish blog widget and preserves its container", async () => {
+	const { window, document, mount } = createPage(blog, blog, "es-ES");
+	await import("./margindrop-widget.js");
+
+	const loader = mount.querySelector("script");
+	expect(loader?.src).toBe(
+		"https://margindrop.profiletailors.com/feedback-loader.js",
+	);
+	expect(loader?.dataset).toMatchObject({
+		projectId: "2",
+		locale: "es",
+	});
+	expect(loader?.hasAttribute("data-astro-exec")).toBe(true);
+	expect(loader?.async).toBe(true);
+
+	const widget = document.createElement("div");
+	const frame = document.createElement("iframe");
+	frame.id = "margindrop-widget-2";
+	widget.append(frame);
+	document.body.append(widget);
+	loader?.dispatchEvent(new window.Event("load"));
+	expect(widget.parentElement).toBe(mount);
+
+	vi.resetModules();
+	await import("./margindrop-widget.js");
+	expect(mount.querySelectorAll("script")).toHaveLength(1);
 });
