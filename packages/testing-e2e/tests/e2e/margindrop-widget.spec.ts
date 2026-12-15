@@ -16,7 +16,10 @@ test.describe("Margindrop widget", () => {
 				contentType: "application/javascript",
 				body: `
 					const widget = document.createElement("div");
+					widget.style.cssText = "position:fixed;right:24px;bottom:24px;display:flex;flex-direction:column;align-items:flex-end";
 					widget.innerHTML = '<button aria-controls="margindrop-widget-2">Feedback</button><iframe id="margindrop-widget-2" title="Feedback"></iframe>';
+					widget.firstElementChild.style.cssText = "background:#18181b;color:white;border:0;border-radius:9999px;padding:12px 18px";
+					widget.lastElementChild.style.height = "8px";
 					document.body.append(widget);
 				`,
 			});
@@ -57,6 +60,37 @@ test.describe("Margindrop widget", () => {
 		await expect(script).toHaveAttribute("async", "");
 		const isBlog = new URL(origin).hostname.startsWith("blog.");
 		await expect(script).toHaveAttribute("data-locale", isBlog ? "es" : "en");
+		const button = page.getByRole("button", { name: "Feedback", exact: true });
+		const widgetContainer = button.locator("..");
+		if (isBlog) {
+			await expect(widgetContainer).toHaveCSS("right", "24px");
+			await expect(button).toHaveCSS("background-color", "rgb(24, 24, 27)");
+		} else {
+			const sideEmail = page
+				.locator("aside")
+				.filter({ has: page.locator("#side-email-btn") });
+			if (await sideEmail.isVisible()) {
+				const email = await sideEmail.boundingBox();
+				const trigger = await button.boundingBox();
+				if (!email || !trigger) throw new Error("Missing portfolio controls");
+				expect(email.x - (trigger.x + trigger.width)).toBeGreaterThanOrEqual(
+					16,
+				);
+			} else {
+				await expect(widgetContainer).toHaveCSS("right", "24px");
+			}
+
+			await html.evaluate((root) => {
+				root.classList.remove("dark");
+				root.classList.add("light");
+			});
+			await expect(button).toHaveCSS("color", "rgb(6, 95, 70)");
+			await html.evaluate((root) => {
+				root.classList.remove("light");
+				root.classList.add("dark");
+			});
+			await expect(button).toHaveCSS("color", "rgb(92, 227, 198)");
+		}
 		const sameLanguagePath = isBlog ? "/about/" : "/projects/";
 		await page.waitForFunction(() => Number.isInteger(history.state?.index));
 		await page.evaluate((path) => {
@@ -87,5 +121,7 @@ test.describe("Margindrop widget", () => {
 			await expect(script).toHaveAttribute("data-locale", "es");
 			expect(loads).toBe(2);
 		}
+
+		await page.unrouteAll({ behavior: "wait" });
 	});
 });
