@@ -489,23 +489,51 @@ const localeTag = LOCALES[locale].lang || locale;
 	display: none;
 }
 
-/* The loader positions its wrapper inline. Only the open panel should float. */
+/* biome-ignore-start lint/complexity/noImportantStyles: Override Margindrop inline appearance only inside the blog mount. */
+/* Keep the vendor's launcher and panel behavior; the blog owns their placement. */
 #site-feedback > div:has(> #margindrop-widget-2) {
-	position: static !important;
-	align-items: center !important;
-	margin-inline: auto;
-	padding: 0.875rem 1rem 1.25rem;
-	max-width: 70rem;
-	border-top: 1px solid var(--color-border);
+	--feedback-inline-end: max(1.25rem, env(safe-area-inset-right));
+	--feedback-block-end: max(1.25rem, env(safe-area-inset-bottom));
+	position: fixed;
+	inset: auto var(--feedback-inline-end) var(--feedback-block-end) auto !important;
+	flex-direction: column !important;
+	align-items: flex-end !important;
+	gap: 0.5rem;
 }
 
 #site-feedback button[aria-controls="margindrop-widget-2"] {
+	position: relative;
+	box-sizing: border-box;
+	width: 48px;
+	height: 48px;
+	padding: 0 !important;
 	background: var(--color-background) !important;
 	color: var(--color-brand-accent) !important;
 	border: 1px solid currentColor !important;
-	border-radius: 0.375rem !important;
-	min-height: 44px;
-	font: 500 0.875rem var(--font-mono);
+	border-radius: 50% !important;
+	box-shadow: 0 2px 10px rgb(0 0 0 / 12%);
+	/* Keep the loader's dynamic Spanish text as the accessible name. */
+	font-size: 0;
+	line-height: 0;
+}
+
+/* biome-ignore-end lint/complexity/noImportantStyles: End of scoped vendor overrides. */
+
+#site-feedback button[aria-controls="margindrop-widget-2"]::before {
+	content: "";
+	width: 1.375rem;
+	height: 1.375rem;
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	background: currentColor;
+	mask:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-4A8.5 8.5 0 1 1 21 11.5Z'/%3E%3Cpath d='M9 10h7m-7 4h4'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+#site-feedback button[aria-expanded="true"]::before {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E");
 }
 
 #site-feedback button[aria-controls="margindrop-widget-2"]:focus-visible {
@@ -513,11 +541,24 @@ const localeTag = LOCALES[locale].lang || locale;
 	outline-offset: 3px;
 }
 
-#site-feedback #margindrop-widget-2:not([hidden]) {
-	position: fixed;
-	z-index: 2147483000;
-	right: max(1rem, env(safe-area-inset-right));
-	bottom: max(1rem, env(safe-area-inset-bottom));
-	max-height: calc(100dvh - 2rem);
+#site-feedback #margindrop-widget-2 {
+	max-width: calc(
+		100vw -
+		var(--feedback-inline-end) -
+		max(1rem, env(safe-area-inset-left))
+	);
+	max-height: calc(
+		100dvh -
+		var(--feedback-block-end) -
+		max(1rem, env(safe-area-inset-top)) -
+		3.5rem
+	);
+}
+
+@media (forced-colors: active) {
+	#site-feedback button[aria-controls="margindrop-widget-2"]::before {
+		background: ButtonText;
+		forced-color-adjust: none;
+	}
 }
 </style>
