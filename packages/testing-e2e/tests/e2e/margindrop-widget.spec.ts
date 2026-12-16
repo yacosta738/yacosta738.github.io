@@ -105,6 +105,14 @@ test("mounts feedback only on the canonical blog, as a round side launcher", asy
 	const fixedButton = await button.boundingBox();
 	if (!openPanel || !fixedButton) throw new Error("Missing feedback controls");
 	expect(openPanel.y + openPanel.height).toBeLessThan(fixedButton.y);
+	const viewport = page.viewportSize();
+	if (!viewport) throw new Error("Missing browser viewport");
+	// The production loader owns inline defaults. The blog widens the form,
+	// while reserving space for the circular launcher and viewport gutters.
+	expect(openPanel.width).toBeCloseTo(Math.min(520, viewport.width - 36), 0);
+	expect(openPanel.height).toBeCloseTo(Math.min(640, viewport.height - 92), 0);
+	expect(openPanel.x).toBeGreaterThanOrEqual(16);
+	expect(openPanel.y).toBeGreaterThanOrEqual(16);
 	await button.press("Enter");
 	await expect(panel).toBeHidden();
 
