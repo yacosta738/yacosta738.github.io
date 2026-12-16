@@ -1,4 +1,4 @@
-// Removed cloudflare:test imports for Vitest-only environment
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import app from "../index";
 import * as hcaptcha from "../utils/hcaptcha";
@@ -28,6 +28,54 @@ describe("Newsletter Endpoint", () => {
 		vi.spyOn(hcaptcha, "verifyHCaptcha").mockResolvedValue({
 			success: true,
 			message: "Captcha verified",
+		});
+	});
+
+	describe("Deployed origin configuration", () => {
+		const config = readFileSync(
+			new URL("../../wrangler.jsonc", import.meta.url),
+			"utf8",
+		);
+		const configuredOrigins = config.match(
+			/"ALLOWED_ORIGINS"\s*:\s*"([^"]+)"/,
+		)?.[1];
+		const env = { ...mockEnv, ALLOWED_ORIGINS: configuredOrigins };
+		const blog = "https://blog.yunielacosta.com";
+
+		it.each([blog, "https://yunielacosta.com"])(
+			"allows the newsletter preflight from %s",
+			async (origin) => {
+				const response = await app.request(
+					"/api/newsletter",
+					{
+						method: "OPTIONS",
+						headers: {
+							Origin: origin,
+							"Access-Control-Request-Method": "POST",
+							"Access-Control-Request-Headers": "content-type",
+						},
+					},
+					env,
+				);
+
+				expect(response.status).toBe(204);
+				expect(response.headers.get("Access-Control-Allow-Origin")).toBe(
+					origin,
+				);
+				expect(mockFetch).not.toHaveBeenCalled();
+			},
+		);
+
+		it("keeps a different origin blocked", async () => {
+			const response = await app.request(
+				"/api/newsletter",
+				{ method: "OPTIONS", headers: { Origin: "https://example.net" } },
+				env,
+			);
+
+			expect(response.status).toBe(403);
+			expect(response.headers.has("Access-Control-Allow-Origin")).toBe(false);
+			expect(mockFetch).not.toHaveBeenCalled();
 		});
 	});
 

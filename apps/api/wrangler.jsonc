@@ -49,7 +49,7 @@
 		"NEWSLETTER_WEBHOOK_URL": "https://n8n.ahome.quest/webhook/v1/portfolio/newsletter",
 		// CORS allowed origins (comma-separated list of allowed origins)
 		// Example: "https://yacosta738.github.io,https://www.yunielacosta.com"
-		"ALLOWED_ORIGINS": "https://yacosta738.github.io,https://www.yunielacosta.com,https://yunielacosta.com,https://v4.yunielacosta.com,https://www.v4.yunielacosta.com"
+		"ALLOWED_ORIGINS": "https://yacosta738.github.io,https://www.yunielacosta.com,https://yunielacosta.com,https://blog.yunielacosta.com,https://v4.yunielacosta.com,https://www.v4.yunielacosta.com"
 	}
 	/**
 	 * KV Namespace Bindings

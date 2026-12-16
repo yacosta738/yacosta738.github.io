@@ -116,6 +116,25 @@ jobs:
             echo "⚠️ API health check failed (HTTP $RESPONSE), continuing deployment workflow."
           fi
 
+      - name: Verify the production blog newsletter preflight
+        if: inputs.environment != 'staging'
+        run: |
+          set -euo pipefail
+          origin="https://blog.yunielacosta.com"
+          headers="$(mktemp)"
+          trap 'rm -f "$headers"' EXIT
+          status="$(curl --silent --show-error --max-time 15 \
+            --output /dev/null --dump-header "$headers" --write-out '%{http_code}' \
+            --request OPTIONS https://api.yunielacosta.com/api/newsletter \
+            --header "Origin: $origin" \
+            --header "Access-Control-Request-Method: POST" \
+            --header "Access-Control-Request-Headers: content-type")"
+          if [[ "$status" != "204" ]] ||
+             ! grep -iFx "access-control-allow-origin: $origin" < <(tr -d '\r' < "$headers") > /dev/null; then
+            echo "::error::Blog newsletter preflight rejected (HTTP $status or missing origin header)."
+            exit 1
+          fi
+
       - name: Test API endpoints
         continue-on-error: true
         run: |
