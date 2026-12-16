@@ -56,10 +56,20 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
           NOTION_PLATFORM_ID: ${{ secrets.NOTION_PLATFORM_ID }}
+          HCAPTCHA_SITE_KEY: ${{ secrets.HCAPTCHA_SITE_KEY }}
           # BLOG_REQUIRE_NOTION=1 hace fallar el build si no encuentra fuente de Notion
           # (token + database id, o snapshot). Evita publicar un blog sin contenido.
           BLOG_REQUIRE_NOTION: "1"
-        run: pnpm --filter=blog build
+        run: |
+          if [[ -z "${HCAPTCHA_SITE_KEY//[[:space:]]/}" ]]; then
+            echo "::error::Set HCAPTCHA_SITE_KEY to the public site key for the blog."
+            exit 1
+          fi
+          pnpm --filter=blog build
+          if ! grep -Fq "data-sitekey=\"${HCAPTCHA_SITE_KEY}\"" apps/blog/dist/index.html; then
+            echo "::error::Blog homepage is missing its configured hCaptcha site key."
+            exit 1
+          fi
 
       - name: Verify the blog's canonical origin
         working-directory: apps/blog/dist

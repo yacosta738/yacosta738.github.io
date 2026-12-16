@@ -175,6 +175,7 @@ const initNewsletterForm = async () => {
 			error: "Oops! Something went wrong. Please try again.",
 			required: "Email is required",
 			invalid: "Please enter a valid email address",
+			captcha: "Please complete the captcha verification",
 		},
 		es: {
 			subscribing: "Suscribiendo...",
@@ -182,6 +183,7 @@ const initNewsletterForm = async () => {
 			error: "¡Ups! Algo salió mal. Por favor, inténtalo de nuevo.",
 			required: "El correo electrónico es obligatorio",
 			invalid: "Por favor, introduce un correo electrónico válido",
+			captcha: "Por favor, completa la verificación captcha",
 		},
 	} as const;
 
@@ -364,7 +366,7 @@ const initNewsletterForm = async () => {
 
 		// Validate captcha
 		if (!hcaptchaToken) {
-			statusMessage.textContent = "Please complete the captcha verification";
+			statusMessage.textContent = t.captcha;
 			statusMessage.className =
 				"mt-4 text-center min-h-[1.5rem] text-red-600 font-medium";
 			return;
@@ -394,11 +396,6 @@ const initNewsletterForm = async () => {
 					"mt-4 text-center min-h-[1.5rem] text-brand-accent font-medium";
 				form.reset();
 
-				// Reset captcha
-				if ((window as any).resetCaptcha) {
-					(window as any).resetCaptcha("newsletter-captcha-placeholder");
-				}
-
 				// Hide success message after 5 seconds
 				setTimeout(() => {
 					statusMessage.textContent = "";
@@ -420,6 +417,18 @@ const initNewsletterForm = async () => {
 			// Re-enable button
 			submitButton.disabled = false;
 			submitButton.textContent = originalText;
+
+			// A request may consume the token even if the subscription fails.
+			const placeholder = document.getElementById(
+				"newsletter-captcha-placeholder",
+			);
+			if (placeholder) {
+				delete placeholder.dataset.token;
+				const widgetId = placeholder.dataset.widgetId;
+				if (widgetId) {
+					window.hcaptcha?.reset(widgetId);
+				}
+			}
 		}
 	});
 };
