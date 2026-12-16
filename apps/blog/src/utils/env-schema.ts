@@ -49,9 +49,6 @@ export default {
 	HCAPTCHA_SITE_KEY: envField.string({
 		context: "client",
 		access: "public",
-		// Public site key (not a secret). Default keeps the newsletter
-		// captcha working when the build env var is missing; without it
-		// the widget never renders and every submission is blocked.
-		default: "31fcc9c4-cdfa-4092-a552-953826c6bce6",
+		optional: true,
 	}),
 };

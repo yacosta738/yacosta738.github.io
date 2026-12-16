@@ -80,6 +80,8 @@ export default defineConfig({
 		const baseEnv: Record<string, string> = {
 			ASTRO_PREVIEW_BACKGROUND: "0",
 			PLAYWRIGHT_TEST: "true",
+			// Only the local Playwright preview uses the public hCaptcha test key.
+			HCAPTCHA_SITE_KEY: "10000000-ffff-ffff-ffff-000000000001",
 			NOTION_TOKEN: process.env.NOTION_TOKEN ?? "",
 			NOTION_DATABASE_ID: process.env.NOTION_DATABASE_ID ?? "",
 			NOTION_PLATFORM_ID: process.env.NOTION_PLATFORM_ID ?? "",
