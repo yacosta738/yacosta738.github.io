@@ -83,6 +83,7 @@ test("mounts feedback only on the canonical blog, as a round side launcher", asy
 	await expect(script).toHaveCount(1);
 	await expect(script).toHaveAttribute("data-project-id", "2");
 	await expect(script).toHaveAttribute("data-locale", "es");
+	await expect(script).toHaveAttribute("data-composer", "roomy");
 	await expect(script).toHaveAttribute("async", "");
 
 	await page.locator("html").evaluate((root) => {
