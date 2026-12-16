@@ -10,6 +10,7 @@ if (
 	loader.src = "https://margindrop.profiletailors.com/feedback-loader.js";
 	loader.dataset.projectId = "2";
 	loader.dataset.locale = "es";
+	loader.dataset.composer = "roomy";
 	loader.async = true;
 	// Astro's script runner must not execute a dynamically inserted script again.
 	loader.dataset.astroExec = "";

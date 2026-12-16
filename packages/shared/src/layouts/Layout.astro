@@ -541,7 +541,10 @@ const localeTag = LOCALES[locale].lang || locale;
 	outline-offset: 3px;
 }
 
+/* biome-ignore-start lint/complexity/noImportantStyles: The embed loader sets the iframe size inline. */
 #site-feedback #margindrop-widget-2 {
+	width: 32.5rem !important;
+	height: 40rem !important;
 	max-width: calc(
 		100vw -
 		var(--feedback-inline-end) -
@@ -554,6 +557,7 @@ const localeTag = LOCALES[locale].lang || locale;
 		3.5rem
 	);
 }
+/* biome-ignore-end lint/complexity/noImportantStyles: End of scoped iframe sizing. */
 
 @media (forced-colors: active) {
 	#site-feedback button[aria-controls="margindrop-widget-2"]::before {
