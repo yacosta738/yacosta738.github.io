@@ -1,6 +1,6 @@
 {
 	"name": "@yap/astro-notion-loader",
-	"version": "1.1.22",
+	"version": "1.1.23",
 	"description": "Astro Content Loader to use Notion as a CMS",
 	"keywords": [
 		"astro-loader",
@@ -73,10 +73,10 @@
 		"vitest": "catalog:"
 	},
 	"peerDependencies": {
-		"astro": ">=7.4.14"
+		"astro": ">=7.5.1"
 	},
 	"packageManager": "pnpm@12.26.0",
 	"engines": {
-		"node": ">=26.14.0"
+		"node": ">=26.15.0"
 	}
 }
