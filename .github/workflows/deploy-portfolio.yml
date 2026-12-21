@@ -108,8 +108,12 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy ../portfolio/dist --project-name=yap-portfolio --branch=${{ github.ref_name }}
-          workingDirectory: apps/api
+          # Se despliega desde apps/portfolio para que wrangler encuentre la carpeta
+          # functions/ (Pages Functions) junto a dist/. Con otro directorio de trabajo
+          # el middleware de CSP no se despliega y el sitio queda sin CSP.
+          command: pages deploy dist --project-name=yap-portfolio --branch=${{ github.ref_name }}
+          workingDirectory: apps/portfolio
+          packageManager: pnpm
 
       - name: Deployment summary
         run: |

@@ -17,6 +17,7 @@ export const cta: {
 		"cta.error_message": "Oops! Something went wrong. Please try again.",
 		"cta.email_required": "Email is required",
 		"cta.email_invalid": "Please enter a valid email address",
+		"cta.honeypot_label": "Leave this field empty",
 	},
 	es: {
 		"cta.title": "¡Comienza con la IA hoy!",
@@ -31,5 +32,6 @@ export const cta: {
 		"cta.error_message": "¡Ups! Algo salió mal. Por favor, inténtalo de nuevo.",
 		"cta.email_required": "El correo electrónico es obligatorio",
 		"cta.email_invalid": "Por favor, introduce un correo electrónico válido",
+		"cta.honeypot_label": "Deja este campo vacío",
 	},
 };

@@ -20,6 +20,7 @@ export const contact: { en: UIDict; es: UIDict } = {
 		"contact.sending": "Sending...",
 		"contact.image_alt": "Illustration of contact",
 		"contact.captcha_required": "Please complete the captcha verification",
+		"contact.honeypot_label": "Leave this field empty",
 	},
 	es: {
 		"contact.title": "05. Contáctame",
@@ -41,5 +42,6 @@ export const contact: { en: UIDict; es: UIDict } = {
 		"contact.image_alt": "Ilustración de contacto",
 		"contact.captcha_required":
 			"Por favor completa la verificación del captcha",
+		"contact.honeypot_label": "Deja este campo vacío",
 	},
 };
