@@ -4,12 +4,7 @@ import type { HTMLAttributes } from "astro/types";
 import { parseUrl, transformUrl } from "unpic";
 
 type Layout =
-	| "fixed"
-	| "constrained"
-	| "fullWidth"
-	| "cover"
-	| "responsive"
-	| "contained";
+	"fixed" | "constrained" | "fullWidth" | "cover" | "responsive" | "contained";
 
 type Nullable<T> = T | null | undefined;
 type ImageSource = string | ImageMetadata;

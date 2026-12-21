@@ -38,8 +38,8 @@ GET  /doc            - OpenAPI documentation
    - Consider Cloudflare Level in production
 
 2. **CORS with Allowlist**
-   - Only allowed origins via `ALLOWED_ORIGINS`
-   - No wildcards (`*`)
+   - Use an explicit `ALLOWED_ORIGINS` allowlist to limit cross-origin access; wildcard behavior is
+     covered by `apps/api/src/endpoints/newsletter.test.ts`.
 
 3. **hCaptcha**
    - Server-side token verification

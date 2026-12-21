@@ -20,8 +20,14 @@ scripts/       Node utility scripts (notion sync, CSP hashes, etc.)
 openspec/      SDD spec artifacts
 ```
 
-Package manager: **pnpm 10** only (`preinstall` guard enforces this).  
+Package manager: **pnpm 12.26.0** (`packageManager` pins the workspace version; `preinstall`
+rejects other package managers).
 Node: `>=26.14.0`
+
+### Toolchain version alignment
+
+Keep pnpm and Biome pins consistent across workspace metadata, CI, and configuration to prevent
+local/CI drift. Enforced by: Node.js · `scripts/rules/check-toolchain-versions.mjs`.
 
 ## Essential commands
 
@@ -81,8 +87,8 @@ Formatter and linter is Biome. Config in `biome.json` at root. Run `pnpm check:b
 
 ### TypeScript catalog versions
 
-All dependency versions are centrally managed via `pnpm-workspace.yaml` catalog. Add new deps using
-`catalog:` protocol, not arbitrary versions.
+Use the `pnpm-workspace.yaml` catalog to keep dependency versions consistent across packages;
+enforced by `scripts/rules/check-dependency-catalog.mjs`.
 
 ### API is a Cloudflare Worker (Hono)
 

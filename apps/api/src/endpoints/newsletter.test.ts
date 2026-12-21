@@ -36,11 +36,22 @@ describe("Newsletter Endpoint", () => {
 			new URL("../../wrangler.jsonc", import.meta.url),
 			"utf8",
 		);
-		const configuredOrigins = config.match(
-			/"ALLOWED_ORIGINS"\s*:\s*"([^"]+)"/,
-		)?.[1];
+		const configuredOriginLists = Array.from(
+			config.matchAll(/"ALLOWED_ORIGINS"\s*:\s*"([^"]+)"/g),
+			([, origins]) => origins,
+		);
+		const configuredOrigins = configuredOriginLists[0];
 		const env = { ...mockEnv, ALLOWED_ORIGINS: configuredOrigins };
 		const blog = "https://blog.yunielacosta.com";
+
+		it("does not configure wildcard origins", () => {
+			expect(configuredOriginLists.length).toBeGreaterThan(0);
+			expect(
+				configuredOriginLists.flatMap((originList) =>
+					originList.split(",").map((origin) => origin.trim()),
+				),
+			).not.toContain("*");
+		});
 
 		it.each([blog, "https://yunielacosta.com"])(
 			"allows the newsletter preflight from %s",
@@ -71,6 +82,18 @@ describe("Newsletter Endpoint", () => {
 				"/api/newsletter",
 				{ method: "OPTIONS", headers: { Origin: "https://example.net" } },
 				env,
+			);
+
+			expect(response.status).toBe(403);
+			expect(response.headers.has("Access-Control-Allow-Origin")).toBe(false);
+			expect(mockFetch).not.toHaveBeenCalled();
+		});
+
+		it("does not treat a wildcard as an allowed origin", async () => {
+			const response = await app.request(
+				"/api/newsletter",
+				{ method: "OPTIONS", headers: { Origin: "https://example.com" } },
+				{ ...env, ALLOWED_ORIGINS: "*" },
 			);
 
 			expect(response.status).toBe(403);
