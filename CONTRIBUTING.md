@@ -79,6 +79,8 @@ This project uses [Biome](https://biomejs.dev/) for linting and formatting:
 | Semicolons   | Required      |
 | Line endings | LF            |
 
+Enforced by: Biome · formatter (only for Biome-supported files).
+
 ### Pre-commit Hooks
 
 Before committing, the following checks run automatically:

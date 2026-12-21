@@ -22,7 +22,7 @@ concurrency:
 
 env:
   NODE_VERSION: "26.14.0"
-  PNPM_VERSION: "12.21.0"
+  PNPM_VERSION: "12.26.0"
 
 jobs:
   changes:
@@ -73,6 +73,10 @@ jobs:
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - 'biome.json'
+              - '.agents/AGENTS.md'
+              - 'CONTRIBUTING.md'
+              - 'docs/architecture/003-api-architecture.md'
+              - 'scripts/rules/**'
 
       - name: Compute CI flags
         id: flags
