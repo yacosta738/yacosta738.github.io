@@ -33,7 +33,8 @@ export const resolvePublicAssetPath = (
 
 	let relativePath: string;
 	try {
-		relativePath = decodeURIComponent(src).replace(/^\/+/, "");
+		const pathname = src.split(/[?#]/, 1)[0];
+		relativePath = decodeURIComponent(pathname).replace(/^\/+/, "");
 	} catch {
 		return null;
 	}

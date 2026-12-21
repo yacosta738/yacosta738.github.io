@@ -132,6 +132,20 @@ describe("getPublicImageSize", () => {
 		});
 	});
 
+	it.each([
+		["cover.png?v=100%", "cover.png"],
+		["cover.png#preview", "cover.png"],
+		["cover%3F%23.png?v=1#preview", "cover?#.png"],
+	])("measures %s using the file %s", async (src, filename) => {
+		const publicDir = await createPublicRoot();
+		await writePng(publicDir, `images/${filename}`, { width: 4, height: 2 });
+
+		expect(await getPublicImageSize(`/images/${src}`, [publicDir])).toEqual({
+			width: 4,
+			height: 2,
+		});
+	});
+
 	it("returns null for remote images", async () => {
 		const publicDir = await createPublicRoot();
 
