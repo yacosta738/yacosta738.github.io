@@ -70,6 +70,7 @@ jobs:
               - 'lighthouserc.cjs'
             global:
               - 'package.json'
+              - 'packages/*/package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - 'biome.json'
