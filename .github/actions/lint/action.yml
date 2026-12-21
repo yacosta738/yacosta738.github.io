@@ -70,6 +70,7 @@ runs:
           echo "status=failed" >> $GITHUB_OUTPUT
           echo "❌ Biome checks failed"
           exit 1
+        fi
 
     - name: Check repository conventions
       shell: bash
