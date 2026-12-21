@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from "astro/types";
 import OptimizedPicture from "@/components/atoms/OptimizedPicture.astro";
 import { type Lang, useTranslations } from "@/i18n";
+import { getPublicImageSize } from "@/lib/media/public-image-size";
 import { cn } from "@/lib/utils";
 
 interface Props extends HTMLAttributes<"article"> {
@@ -32,6 +33,7 @@ const rel = isExternal
 	: undefined;
 
 const isStringImage = typeof image === "string";
+const imageSize = isStringImage ? await getPublicImageSize(image) : null;
 ---
 
 <article
@@ -54,6 +56,8 @@ const isStringImage = typeof image === "string";
 				<img
 					src={image}
 					alt=""
+					width={imageSize?.width}
+					height={imageSize?.height}
 					loading={loading}
 					{fetchpriority}
 					decoding="async"

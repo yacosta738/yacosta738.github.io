@@ -59,9 +59,12 @@ const menuHref = (menu: (typeof navMenus)[number]) =>
 >
 	<!-- Header -->
 	<div class="flex items-center justify-between p-4 border-b border-border">
-		<h2 id="mobile-drawer-title" class="text-lg font-semibold text-foreground">
+		<!-- El titulo del cajon no es un encabezado: el dialog expone su nombre accesible
+		mediante aria-labelledby, y un h2 aqui aparecia antes del h1 de la pagina en el
+		orden del documento. -->
+		<p id="mobile-drawer-title" class="text-lg font-semibold text-foreground">
 			{t("nav.menu") || "Menu"}
-		</h2>
+		</p>
 		<button
 			type="button"
 			class="flex size-10 items-center justify-center rounded-md text-foreground hover:bg-brand-accent/10 focus-visible:outline-2 focus-visible:outline-brand-accent"
