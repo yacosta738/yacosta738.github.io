@@ -57,11 +57,7 @@ export default defineConfig({
 			},
 			{
 				protocol: "https",
-				hostname: "s3.us-west-2.amazonaws.com",
-			},
-			{
-				protocol: "https",
-				hostname: "**.amazonaws.com",
+				hostname: "prod-files-secure.s3.eu-central-1.amazonaws.com",
 			},
 			{
 				protocol: "https",

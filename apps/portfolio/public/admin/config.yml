@@ -1,6 +1,4 @@
 # biome-ignore-all format: Preserve the CMS configuration layout.
-local_backend: true
-
 logo_url: /favicon.svg
 
 backend:

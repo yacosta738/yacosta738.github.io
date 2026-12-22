@@ -104,7 +104,13 @@ export const sanitizeHtmlRehypePlugin: RehypePlugin = () => {
 
 			// Sanitize dangerous URL attributes
 			const dangerousSchemes = ["javascript:", "data:", "vbscript:"];
-			const urlAttributes = ["href", "src", "action", "xlink:href"];
+			const urlAttributes = [
+				"href",
+				"src",
+				"action",
+				"xlink:href",
+				"xLinkHref",
+			];
 			for (const attr of urlAttributes) {
 				const value = props[attr];
 				if (typeof value === "string") {

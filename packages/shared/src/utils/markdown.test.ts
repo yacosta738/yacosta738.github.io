@@ -5,6 +5,7 @@ import {
 	lazyImagesRehypePlugin,
 	readingTimeRemarkPlugin,
 	responsiveTablesRehypePlugin,
+	sanitizeHtmlRehypePlugin,
 } from "./markdown";
 
 describe("readingTimeRemarkPlugin", () => {
@@ -245,5 +246,75 @@ describe("lazyImagesRehypePlugin", () => {
 	it("should handle tree with no children", () => {
 		const tree = { type: "root", children: undefined } as unknown as HastRoot;
 		expect(() => plugin(tree)).not.toThrow();
+	});
+});
+
+describe("sanitizeHtmlRehypePlugin", () => {
+	const plugin = sanitizeHtmlRehypePlugin();
+
+	it("removes event handlers and preserves safe URL attributes", () => {
+		const anchor: Element = {
+			type: "element",
+			tagName: "a",
+			properties: {
+				onerror: "alert(1)",
+				onClick: "alert(2)",
+				href: "https://example.com/article",
+			},
+			children: [],
+		};
+		const tree: HastRoot = { type: "root", children: [anchor] };
+
+		plugin(tree);
+
+		expect(anchor.properties).not.toHaveProperty("onerror");
+		expect(anchor.properties).not.toHaveProperty("onClick");
+		expect(anchor.properties?.href).toBe("https://example.com/article");
+	});
+
+	it("handles elements without properties", () => {
+		const element: Element = {
+			type: "element",
+			tagName: "a",
+			properties: undefined as never,
+			children: [],
+		};
+		const tree: HastRoot = { type: "root", children: [element] };
+
+		expect(() => plugin(tree)).not.toThrow();
+		expect(element.properties).toBeUndefined();
+	});
+
+	it.each([
+		["href", "javascript:alert(1)"],
+		["src", "data:image/svg+xml,<svg></svg>"],
+		["action", "vbscript:alert(1)"],
+		["xLinkHref", "javascript:alert(1)"],
+	])("removes dangerous %s URLs", (attribute, value) => {
+		const element: Element = {
+			type: "element",
+			tagName: "a",
+			properties: { [attribute]: value } as Element["properties"],
+			children: [],
+		};
+		const tree: HastRoot = { type: "root", children: [element] };
+
+		plugin(tree);
+
+		expect(element.properties).not.toHaveProperty(attribute);
+	});
+
+	it("preserves safe relative image sources", () => {
+		const image: Element = {
+			type: "element",
+			tagName: "img",
+			properties: { src: "/images/post.png" },
+			children: [],
+		};
+		const tree: HastRoot = { type: "root", children: [image] };
+
+		plugin(tree);
+
+		expect(image.properties?.src).toBe("/images/post.png");
 	});
 });
