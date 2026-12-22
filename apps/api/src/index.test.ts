@@ -15,6 +15,20 @@ const mockEnv = {
 };
 
 describe("API Worker", () => {
+	describe("Health endpoint", () => {
+		it("returns a healthy response in production without service bindings", async () => {
+			const request = new Request("http://localhost/health");
+			const response = await app.fetch(
+				request,
+				{ ...mockEnv, APP_ENV: "production" },
+				undefined,
+			);
+
+			expect(response.status).toBe(200);
+			await expect(response.json()).resolves.toEqual({ status: "ok" });
+		});
+	});
+
 	describe("OpenAPI Documentation", () => {
 		it("should serve OpenAPI documentation at root", async () => {
 			const request = new Request("http://localhost/");

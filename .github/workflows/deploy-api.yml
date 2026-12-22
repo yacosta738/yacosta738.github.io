@@ -98,18 +98,23 @@ jobs:
 
       - name: Health check
         run: |
+          set -euo pipefail
           echo "🏥 Checking API health..."
 
-          # Customize this URL to your actual health endpoint
           HEALTH_URL="https://api.yacosta.dev/health"
 
-          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL" || echo "000")
-
-          if [ "$RESPONSE" == "200" ] || [ "$RESPONSE" == "404" ]; then
-            echo "✅ API is healthy (HTTP $RESPONSE)"
-          else
-            echo "⚠️ API health check failed (HTTP $RESPONSE), continuing deployment workflow."
+          if ! RESPONSE=$(curl --silent --show-error --max-time 20 \
+            --output /dev/null --write-out "%{http_code}" "$HEALTH_URL"); then
+            echo "::error::API health check request failed."
+            exit 1
           fi
+
+          if [[ "$RESPONSE" != "200" ]]; then
+            echo "::error::API health check failed (HTTP $RESPONSE)."
+            exit 1
+          fi
+
+          echo "✅ API is healthy (HTTP $RESPONSE)"
 
       - name: Verify the production blog newsletter preflight
         run: |
