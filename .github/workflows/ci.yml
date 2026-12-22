@@ -516,7 +516,6 @@ jobs:
           **Overall Status**: ${{ (needs.lint.result != 'failure' && needs.lint.result != 'cancelled' && needs.unit-tests.result != 'failure' && needs.unit-tests.result != 'cancelled' && needs.build.result != 'failure' && needs.build.result != 'cancelled' && needs.lighthouse.result != 'failure' && needs.lighthouse.result != 'cancelled' && needs.e2e-tests.result != 'failure' && needs.e2e-tests.result != 'cancelled') && '✅ CI gates satisfied' || '❌ Some critical checks failed' }}
           EOF
 
-
       - name: Enforce final status
         run: |
           critical_fail=0

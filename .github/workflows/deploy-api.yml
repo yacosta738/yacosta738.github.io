@@ -74,15 +74,17 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Deployment summary
+        env:
+          DEPLOYMENT_COMMIT: ${{ github.sha }}
+          DEPLOYMENT_BRANCH: ${{ github.ref_name }}
         run: |
-          cat <<'EOF' >> "$GITHUB_STEP_SUMMARY"
-          ## 🚀 API Deployment Complete
-
-          - **Environment**: production
-          - **URL**: https://api.yacosta.dev
-          - **Commit**: `${{ github.sha }}`
-          - **Branch**: `${{ github.ref_name }}`
-          EOF
+          {
+            printf '%s\n' '## 🚀 API Deployment Complete' ''
+            printf '%s\n' '- **Environment**: production'
+            printf '%s\n' '- **URL**: https://api.yacosta.dev'
+            printf '%s\n' "- **Commit**: \`$DEPLOYMENT_COMMIT\`"
+            printf '%s\n' "- **Branch**: \`$DEPLOYMENT_BRANCH\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   health-check:
     name: 🏥 Health Check

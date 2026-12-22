@@ -118,15 +118,18 @@ jobs:
           packageManager: pnpm
 
       - name: Deployment summary
+        env:
+          DEPLOYMENT_ENVIRONMENT: ${{ inputs.environment || 'production' }}
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
+          DEPLOYMENT_BRANCH: ${{ inputs.environment == 'preview' && 'preview' || 'main' }}
         run: |
-          cat <<'EOF' >> "$GITHUB_STEP_SUMMARY"
-          ## 🚀 Deployment Complete
-
-          - **Environment**: ${{ inputs.environment || 'production' }}
-          - **URL**: ${{ steps.deploy.outputs.url }}
-          - **Commit**: `${{ github.sha }}`
-          - **Branch**: `${{ inputs.environment == 'preview' && 'preview' || 'main' }}`
-          EOF
+          {
+            printf '%s\n' '## 🚀 Deployment Complete' ''
+            printf '%s\n' "- **Environment**: $DEPLOYMENT_ENVIRONMENT"
+            printf '%s\n' "- **URL**: $DEPLOYMENT_URL"
+            printf '%s\n' "- **Commit**: \`$GITHUB_SHA\`"
+            printf '%s\n' "- **Branch**: \`$DEPLOYMENT_BRANCH\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   post-deploy:
     name: 📊 Post-Deployment
