@@ -272,6 +272,19 @@ describe("sanitizeHtmlRehypePlugin", () => {
 		expect(anchor.properties?.href).toBe("https://example.com/article");
 	});
 
+	it("handles elements without properties", () => {
+		const element: Element = {
+			type: "element",
+			tagName: "a",
+			properties: undefined as never,
+			children: [],
+		};
+		const tree: HastRoot = { type: "root", children: [element] };
+
+		expect(() => plugin(tree)).not.toThrow();
+		expect(element.properties).toBeUndefined();
+	});
+
 	it.each([
 		["href", "javascript:alert(1)"],
 		["src", "data:image/svg+xml,<svg></svg>"],
