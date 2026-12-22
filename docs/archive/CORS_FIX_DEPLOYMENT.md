@@ -44,7 +44,7 @@ configured, not logging any warnings.
    ```
 
 2. **Verify deployment**:
-   - Check that the worker is deployed: <https://api.yunielacosta.com/>
+   - Check that the worker is deployed and healthy: <https://api.yunielacosta.com/health>
    - Test the newsletter endpoint from <https://v4.yunielacosta.com>
 
 3. **If still failing, verify Cloudflare environment variables**:
