@@ -29,6 +29,7 @@ env:
 jobs:
   build:
     name: 🏗️ Build Portfolio
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -75,13 +76,13 @@ jobs:
 
   deploy-cloudflare:
     name: 🚀 Deploy to Cloudflare Pages
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     needs: [build]
     timeout-minutes: 10
     permissions:
       contents: read
       deployments: write
-      pull-requests: write
     outputs:
       url: ${{ steps.deploy.outputs.url }}
     environment:
@@ -111,7 +112,8 @@ jobs:
           # Se despliega desde apps/portfolio para que wrangler encuentre la carpeta
           # functions/ (Pages Functions) junto a dist/. Con otro directorio de trabajo
           # el middleware de CSP no se despliega y el sitio queda sin CSP.
-          command: pages deploy dist --project-name=yap-portfolio --branch=${{ github.ref_name }}
+          # El ambiente elegido define la rama de Pages, no la ref que disparó el workflow.
+          command: pages deploy dist --project-name=yap-portfolio --branch=${{ inputs.environment == 'preview' && 'preview' || 'main' }}
           workingDirectory: apps/portfolio
           packageManager: pnpm
 
@@ -123,7 +125,7 @@ jobs:
           - **Environment**: ${{ inputs.environment || 'production' }}
           - **URL**: ${{ steps.deploy.outputs.url }}
           - **Commit**: `${{ github.sha }}`
-          - **Branch**: `${{ github.ref_name }}`
+          - **Branch**: `${{ inputs.environment == 'preview' && 'preview' || 'main' }}`
           EOF
 
   post-deploy:

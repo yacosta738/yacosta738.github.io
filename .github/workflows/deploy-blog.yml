@@ -31,6 +31,7 @@ env:
 jobs:
   build:
     name: 🏗️ Build Blog
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -51,7 +52,7 @@ jobs:
       - name: Build blog
         # Notion es la fuente de verdad del contenido del blog. Sin estos secrets el build
         # cae al modo "disabled" y publicaría un sitio sin posts, por eso se inyectan aquí.
-        # Los mismos secrets ya se usan en el job "Build Blog" de .github/workflows/ci.yml.
+        # El CI de PR valida el build sin publicar ni sincronizar contenido Notion.
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
@@ -101,13 +102,13 @@ jobs:
 
   deploy:
     name: 🚀 Deploy to Cloudflare Pages
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     needs: [build]
     timeout-minutes: 10
     permissions:
       contents: read
       deployments: write
-      pull-requests: write
     outputs:
       url: ${{ steps.deploy.outputs.deployment-url }}
     environment:
