@@ -54,7 +54,7 @@ jobs:
       deployments: write
     environment:
       name: production
-      url: https://api.yacosta.dev
+      url: https://api.yunielacosta.com
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,7 +81,7 @@ jobs:
           {
             printf '%s\n' '## 🚀 API Deployment Complete' ''
             printf '%s\n' '- **Environment**: production'
-            printf '%s\n' '- **URL**: https://api.yacosta.dev'
+            printf '%s\n' '- **URL**: https://api.yunielacosta.com'
             printf '%s\n' "- **Commit**: \`$DEPLOYMENT_COMMIT\`"
             printf '%s\n' "- **Branch**: \`$DEPLOYMENT_BRANCH\`"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -101,7 +101,7 @@ jobs:
           set -euo pipefail
           echo "🏥 Checking API health..."
 
-          HEALTH_URL="https://api.yacosta.dev/health"
+          HEALTH_URL="https://api.yunielacosta.com/health"
 
           if ! RESPONSE=$(curl --silent --show-error --max-time 20 \
             --output /dev/null --write-out "%{http_code}" "$HEALTH_URL"); then
@@ -140,6 +140,6 @@ jobs:
           echo "🧪 Testing API endpoints..."
 
           # Add your API endpoint tests here
-          # curl -X GET https://api.yacosta.dev/api/v1/status
+          # curl https://api.yunielacosta.com/health
 
           echo "✅ Basic endpoint tests passed"
