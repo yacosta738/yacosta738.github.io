@@ -2,40 +2,38 @@
 
 ## [8.0.0](https://github.com/yacosta738/yacosta738.github.io/compare/v7.0.2...v8.0.0) (2026-12-22)
 
-
 ### ⚠ BREAKING CHANGES
 
-* **deps:** Update dependency typescript to v7 ([#2093](https://github.com/yacosta738/yacosta738.github.io/issues/2093))
+- **deps:** Update dependency typescript to v7 ([#2093](https://github.com/yacosta738/yacosta738.github.io/issues/2093))
 
 ### Features
 
-* **blog:** give the feedback widget more writing room ([#2168](https://github.com/yacosta738/yacosta738.github.io/issues/2168)) ([f47c9da](https://github.com/yacosta738/yacosta738.github.io/commit/f47c9da7b5effe92dad6ac0f9c882ef7c385b433))
-* **deps:** Update dependency typescript to v7 ([#2093](https://github.com/yacosta738/yacosta738.github.io/issues/2093)) ([76690f8](https://github.com/yacosta738/yacosta738.github.io/commit/76690f896d1c38efe42485286c29d77e11f15f4a))
-* **portfolio:** show latest December posts in both languages ([#2159](https://github.com/yacosta738/yacosta738.github.io/issues/2159)) ([9d2a49b](https://github.com/yacosta738/yacosta738.github.io/commit/9d2a49ba2e08954da6c24dc784ba891e62bf4d62))
-* **web:** add the Margindrop feedback widget ([#2162](https://github.com/yacosta738/yacosta738.github.io/issues/2162)) ([5b0797e](https://github.com/yacosta738/yacosta738.github.io/commit/5b0797e1830db9b5351495481de5d634f16ca39b))
-
+- **blog:** give the feedback widget more writing room ([#2168](https://github.com/yacosta738/yacosta738.github.io/issues/2168)) ([f47c9da](https://github.com/yacosta738/yacosta738.github.io/commit/f47c9da7b5effe92dad6ac0f9c882ef7c385b433))
+- **deps:** Update dependency typescript to v7 ([#2093](https://github.com/yacosta738/yacosta738.github.io/issues/2093)) ([76690f8](https://github.com/yacosta738/yacosta738.github.io/commit/76690f896d1c38efe42485286c29d77e11f15f4a))
+- **portfolio:** show latest December posts in both languages ([#2159](https://github.com/yacosta738/yacosta738.github.io/issues/2159)) ([9d2a49b](https://github.com/yacosta738/yacosta738.github.io/commit/9d2a49ba2e08954da6c24dc784ba891e62bf4d62))
+- **web:** add the Margindrop feedback widget ([#2162](https://github.com/yacosta738/yacosta738.github.io/issues/2162)) ([5b0797e](https://github.com/yacosta738/yacosta738.github.io/commit/5b0797e1830db9b5351495481de5d634f16ca39b))
 
 ### Bug Fixes
 
-* **api:** allow newsletter submissions from the blog ([#2167](https://github.com/yacosta738/yacosta738.github.io/issues/2167)) ([87a6bcf](https://github.com/yacosta738/yacosta738.github.io/commit/87a6bcf7a0ce4a80408fcc6642dfcbd2a4102d06))
-* **api:** harden public form endpoints ([#2173](https://github.com/yacosta738/yacosta738.github.io/issues/2173)) ([7c2eae6](https://github.com/yacosta738/yacosta738.github.io/commit/7c2eae6131e7ad52543aacfc43e80f734cc46b41))
-* **api:** make production health check accurate ([#2178](https://github.com/yacosta738/yacosta738.github.io/issues/2178)) ([23906c6](https://github.com/yacosta738/yacosta738.github.io/commit/23906c636640d64f4539fbbfdd423d087e2f837d))
-* **api:** route contact webhook through private n8n service ([#2158](https://github.com/yacosta738/yacosta738.github.io/issues/2158)) ([04cea15](https://github.com/yacosta738/yacosta738.github.io/commit/04cea15713e10545d92da6e6a8b3b3a29773c910))
-* **blog:** keep feedback in the blog footer only ([#2164](https://github.com/yacosta738/yacosta738.github.io/issues/2164)) ([2a2beb5](https://github.com/yacosta738/yacosta738.github.io/commit/2a2beb5d8b4ba5570a3256141745eeebe69cfbdd))
-* **blog:** redirect legacy URLs to live Spanish pages ([#2152](https://github.com/yacosta738/yacosta738.github.io/issues/2152)) ([2fcb33b](https://github.com/yacosta738/yacosta738.github.io/commit/2fcb33bc09a227a999a3bcfe255658ae2df13780))
-* **blog:** restore newsletter captcha and allow safe retries ([#2166](https://github.com/yacosta738/yacosta738.github.io/issues/2166)) ([457a70f](https://github.com/yacosta738/yacosta738.github.io/commit/457a70fc3e4af063c17e8e16ddc7772fa817135f))
-* **blog:** show feedback in a round side launcher ([#2165](https://github.com/yacosta738/yacosta738.github.io/issues/2165)) ([d00441a](https://github.com/yacosta738/yacosta738.github.io/commit/d00441aad07b9dd387e7a25650cab982b44d9b84))
-* **blog:** use the public blog URL for canonical metadata ([#2157](https://github.com/yacosta738/yacosta738.github.io/issues/2157)) ([059aff7](https://github.com/yacosta738/yacosta738.github.io/commit/059aff77e858001d9dca7102c72f86d06ed5822c))
-* **content:** sanitize markdown and restrict remote media ([#2174](https://github.com/yacosta738/yacosta738.github.io/issues/2174)) ([b420f6f](https://github.com/yacosta738/yacosta738.github.io/commit/b420f6fd812ff3dc0aa0dc39d3e4b0a1f59c788e))
-* **deps:** Update GitHub Actions (patch) ([#2170](https://github.com/yacosta738/yacosta738.github.io/issues/2170)) ([e341963](https://github.com/yacosta738/yacosta738.github.io/commit/e34196358d64da7b91d5322012d94635fdbe921b))
-* **deps:** Update npm/pnpm dependencies (patch) ([#2161](https://github.com/yacosta738/yacosta738.github.io/issues/2161)) ([192c4de](https://github.com/yacosta738/yacosta738.github.io/commit/192c4de1e91c49eaac7c2319f74ab7ad2cdb23ed))
-* **deps:** Update npm/pnpm dependencies (patch) ([#2169](https://github.com/yacosta738/yacosta738.github.io/issues/2169)) ([ac606f1](https://github.com/yacosta738/yacosta738.github.io/commit/ac606f1ef73fa14bea89a1708a35703dcc4ce61b))
-* **links:** stabilize scheduled link checks ([#2179](https://github.com/yacosta738/yacosta738.github.io/issues/2179)) ([48fa045](https://github.com/yacosta738/yacosta738.github.io/commit/48fa045cb974cc827aa453062bb5451f9322a021))
-* **portfolio:** add Wrangler to deployment package ([#2177](https://github.com/yacosta738/yacosta738.github.io/issues/2177)) ([1362f04](https://github.com/yacosta738/yacosta738.github.io/commit/1362f04ed8c788f7803bb451d960319bc5481f33))
-* **portfolio:** keep feedback clear of the email rail ([#2163](https://github.com/yacosta738/yacosta738.github.io/issues/2163)) ([291b2ef](https://github.com/yacosta738/yacosta738.github.io/commit/291b2efdd41ed4396c825531f9e3606b0f6361b8))
-* **seo:** address verified portfolio issues ([#2171](https://github.com/yacosta738/yacosta738.github.io/issues/2171)) ([985952c](https://github.com/yacosta738/yacosta738.github.io/commit/985952cf80622b1e0ae288c01e3828c724d84f8d))
-* **shared:** remove dark logo background ([#2155](https://github.com/yacosta738/yacosta738.github.io/issues/2155)) ([4123cab](https://github.com/yacosta738/yacosta738.github.io/commit/4123cab925f0cbf7d1e437a1e005a431d179bed9))
-* **site:** restore blog portfolio links and contact captcha ([#2156](https://github.com/yacosta738/yacosta738.github.io/issues/2156)) ([5b387a5](https://github.com/yacosta738/yacosta738.github.io/commit/5b387a5dd346c5cb8b717832b07521806c025d03))
+- **api:** allow newsletter submissions from the blog ([#2167](https://github.com/yacosta738/yacosta738.github.io/issues/2167)) ([87a6bcf](https://github.com/yacosta738/yacosta738.github.io/commit/87a6bcf7a0ce4a80408fcc6642dfcbd2a4102d06))
+- **api:** harden public form endpoints ([#2173](https://github.com/yacosta738/yacosta738.github.io/issues/2173)) ([7c2eae6](https://github.com/yacosta738/yacosta738.github.io/commit/7c2eae6131e7ad52543aacfc43e80f734cc46b41))
+- **api:** make production health check accurate ([#2178](https://github.com/yacosta738/yacosta738.github.io/issues/2178)) ([23906c6](https://github.com/yacosta738/yacosta738.github.io/commit/23906c636640d64f4539fbbfdd423d087e2f837d))
+- **api:** route contact webhook through private n8n service ([#2158](https://github.com/yacosta738/yacosta738.github.io/issues/2158)) ([04cea15](https://github.com/yacosta738/yacosta738.github.io/commit/04cea15713e10545d92da6e6a8b3b3a29773c910))
+- **blog:** keep feedback in the blog footer only ([#2164](https://github.com/yacosta738/yacosta738.github.io/issues/2164)) ([2a2beb5](https://github.com/yacosta738/yacosta738.github.io/commit/2a2beb5d8b4ba5570a3256141745eeebe69cfbdd))
+- **blog:** redirect legacy URLs to live Spanish pages ([#2152](https://github.com/yacosta738/yacosta738.github.io/issues/2152)) ([2fcb33b](https://github.com/yacosta738/yacosta738.github.io/commit/2fcb33bc09a227a999a3bcfe255658ae2df13780))
+- **blog:** restore newsletter captcha and allow safe retries ([#2166](https://github.com/yacosta738/yacosta738.github.io/issues/2166)) ([457a70f](https://github.com/yacosta738/yacosta738.github.io/commit/457a70fc3e4af063c17e8e16ddc7772fa817135f))
+- **blog:** show feedback in a round side launcher ([#2165](https://github.com/yacosta738/yacosta738.github.io/issues/2165)) ([d00441a](https://github.com/yacosta738/yacosta738.github.io/commit/d00441aad07b9dd387e7a25650cab982b44d9b84))
+- **blog:** use the public blog URL for canonical metadata ([#2157](https://github.com/yacosta738/yacosta738.github.io/issues/2157)) ([059aff7](https://github.com/yacosta738/yacosta738.github.io/commit/059aff77e858001d9dca7102c72f86d06ed5822c))
+- **content:** sanitize markdown and restrict remote media ([#2174](https://github.com/yacosta738/yacosta738.github.io/issues/2174)) ([b420f6f](https://github.com/yacosta738/yacosta738.github.io/commit/b420f6fd812ff3dc0aa0dc39d3e4b0a1f59c788e))
+- **deps:** Update GitHub Actions (patch) ([#2170](https://github.com/yacosta738/yacosta738.github.io/issues/2170)) ([e341963](https://github.com/yacosta738/yacosta738.github.io/commit/e34196358d64da7b91d5322012d94635fdbe921b))
+- **deps:** Update npm/pnpm dependencies (patch) ([#2161](https://github.com/yacosta738/yacosta738.github.io/issues/2161)) ([192c4de](https://github.com/yacosta738/yacosta738.github.io/commit/192c4de1e91c49eaac7c2319f74ab7ad2cdb23ed))
+- **deps:** Update npm/pnpm dependencies (patch) ([#2169](https://github.com/yacosta738/yacosta738.github.io/issues/2169)) ([ac606f1](https://github.com/yacosta738/yacosta738.github.io/commit/ac606f1ef73fa14bea89a1708a35703dcc4ce61b))
+- **links:** stabilize scheduled link checks ([#2179](https://github.com/yacosta738/yacosta738.github.io/issues/2179)) ([48fa045](https://github.com/yacosta738/yacosta738.github.io/commit/48fa045cb974cc827aa453062bb5451f9322a021))
+- **portfolio:** add Wrangler to deployment package ([#2177](https://github.com/yacosta738/yacosta738.github.io/issues/2177)) ([1362f04](https://github.com/yacosta738/yacosta738.github.io/commit/1362f04ed8c788f7803bb451d960319bc5481f33))
+- **portfolio:** keep feedback clear of the email rail ([#2163](https://github.com/yacosta738/yacosta738.github.io/issues/2163)) ([291b2ef](https://github.com/yacosta738/yacosta738.github.io/commit/291b2efdd41ed4396c825531f9e3606b0f6361b8))
+- **seo:** address verified portfolio issues ([#2171](https://github.com/yacosta738/yacosta738.github.io/issues/2171)) ([985952c](https://github.com/yacosta738/yacosta738.github.io/commit/985952cf80622b1e0ae288c01e3828c724d84f8d))
+- **shared:** remove dark logo background ([#2155](https://github.com/yacosta738/yacosta738.github.io/issues/2155)) ([4123cab](https://github.com/yacosta738/yacosta738.github.io/commit/4123cab925f0cbf7d1e437a1e005a431d179bed9))
+- **site:** restore blog portfolio links and contact captcha ([#2156](https://github.com/yacosta738/yacosta738.github.io/issues/2156)) ([5b387a5](https://github.com/yacosta738/yacosta738.github.io/commit/5b387a5dd346c5cb8b717832b07521806c025d03))
 
 ## [7.0.2](https://github.com/yacosta738/yacosta738.github.io/compare/v7.0.1...v7.0.2) (2026-12-07)
 
