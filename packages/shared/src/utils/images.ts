@@ -422,8 +422,15 @@ const tryUnpicOptimization = async (
 				: optimizedImage.src;
 			return {
 				url: urlStr,
-				width: "width" in optimizedImage ? optimizedImage.width : undefined,
-				height: "height" in optimizedImage ? optimizedImage.height : undefined,
+				width:
+					"width" in optimizedImage && typeof optimizedImage.width === "number"
+						? optimizedImage.width
+						: undefined,
+				height:
+					"height" in optimizedImage &&
+					typeof optimizedImage.height === "number"
+						? optimizedImage.height
+						: undefined,
 			};
 		}
 	} catch {
@@ -463,8 +470,15 @@ const tryAstroOptimization = async (
 				: optimizedImage.src;
 			return {
 				url: urlStr,
-				width: "width" in optimizedImage ? optimizedImage.width : undefined,
-				height: "height" in optimizedImage ? optimizedImage.height : undefined,
+				width:
+					"width" in optimizedImage && typeof optimizedImage.width === "number"
+						? optimizedImage.width
+						: undefined,
+				height:
+					"height" in optimizedImage &&
+					typeof optimizedImage.height === "number"
+						? optimizedImage.height
+						: undefined,
 			};
 		}
 	} catch {

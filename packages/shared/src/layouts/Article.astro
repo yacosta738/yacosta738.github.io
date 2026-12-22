@@ -78,6 +78,10 @@ const authorProfileUrl =
 	publicOrigin && author?.slug
 		? new URL(`${localePrefix}/author/${author.slug}/`, `${publicOrigin}/`).href
 		: undefined;
+const authorUrl =
+	author && "url" in author && typeof author.url === "string"
+		? author.url
+		: undefined;
 
 // BlogPosting JSON-LD structured data
 const blogPostingJsonLd = {
@@ -92,7 +96,7 @@ const blogPostingJsonLd = {
 	author: {
 		"@type": "Person",
 		name: authorName,
-		...(author?.url && { url: author.url }),
+		...(authorUrl && { url: authorUrl }),
 	},
 	publisher: {
 		"@type": "Person",

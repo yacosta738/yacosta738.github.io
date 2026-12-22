@@ -156,13 +156,16 @@ body:has([data-header-scroll]:not(.hide))
 
 <script>
 (() => {
-	const CLEANUP_KEY = "__headerProgressBarCleanup";
+	interface CleanupWindow extends Window {
+		__headerProgressBarCleanup: (() => void) | undefined;
+	}
+	const cleanupWindow = window as unknown as CleanupWindow;
 
 	const cleanup = () => {
-		const currentCleanup = window[CLEANUP_KEY];
+		const currentCleanup = cleanupWindow.__headerProgressBarCleanup;
 		if (typeof currentCleanup === "function") {
 			currentCleanup();
-			window[CLEANUP_KEY] = undefined;
+			cleanupWindow.__headerProgressBarCleanup = undefined;
 		}
 	};
 
@@ -297,7 +300,7 @@ body:has([data-header-scroll]:not(.hide))
 		window.addEventListener("resize", handleResize, { passive: true });
 		handleScroll();
 
-		window[CLEANUP_KEY] = () => {
+		cleanupWindow.__headerProgressBarCleanup = () => {
 			navigationObserver?.disconnect();
 			window.removeEventListener("scroll", handleScroll);
 			window.removeEventListener("resize", handleResize);

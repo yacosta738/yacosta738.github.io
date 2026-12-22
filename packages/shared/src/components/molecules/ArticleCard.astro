@@ -52,27 +52,37 @@ const imageSize = isStringImage ? await getPublicImageSize(image) : null;
 		class="h-full w-full blog-article-card__link"
 	>
 		<div class="blog-article-card__media">
-			{image && isStringImage ? (
-				<img
-					src={image}
-					alt=""
-					width={imageSize?.width}
-					height={imageSize?.height}
-					loading={loading}
-					{fetchpriority}
-					decoding="async"
-					class="h-full w-full object-cover"
-				/>
-			) : (
+			{typeof image === "string" ? (
+				image ? (
+					<img
+						src={image}
+						alt=""
+						width={imageSize?.width}
+						height={imageSize?.height}
+						loading={loading}
+						{fetchpriority}
+						decoding="async"
+						class="h-full w-full object-cover"
+					/>
+				) : (
+					<OptimizedPicture
+						src={image}
+						alt=""
+						loading={loading}
+						{fetchpriority}
+						inferSize
+						class="h-full w-full object-cover"
+					/>
+				)
+			) : image ? (
 				<OptimizedPicture
 					src={image}
 					alt=""
 					loading={loading}
 					{fetchpriority}
-					inferSize
 					class="h-full w-full object-cover"
 				/>
-			)}
+			) : null}
 		</div>
 		<footer
 			class="flex flex-1 flex-col gap-1 @sm:gap-2 bg-background-surface p-2 @sm:p-3 @md:p-4 text-foreground blog-article-card__footer"

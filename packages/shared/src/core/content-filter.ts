@@ -31,7 +31,7 @@ const toCriteriaList = (
 		return [];
 	}
 
-	return Array.isArray(criteriaValue) ? criteriaValue : [criteriaValue];
+	return typeof criteriaValue === "string" ? [criteriaValue] : criteriaValue;
 };
 
 export const matchesEntityId = (

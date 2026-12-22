@@ -1,0 +1,5 @@
+{
+	"extends": "../../apps/blog/tsconfig.json",
+	"include": ["../../apps/blog/.astro/types.d.ts", "src/**/*"],
+	"exclude": ["dist", "coverage", "**/*.test.ts", "**/*.spec.ts"]
+}

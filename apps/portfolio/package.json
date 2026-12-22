@@ -5,11 +5,11 @@
 	"type": "module",
 	"scripts": {
 		"astro": "astro",
-		"build": "cross-env NOTION_LOADER=0 astro check && cross-env NOTION_LOADER=0 astro build",
+		"build": "cross-env NOTION_LOADER=0 astro sync && cross-env NOTION_LOADER=0 tsc --noEmit --runExternalCode && cross-env NOTION_LOADER=0 astro build",
 		"build:fast": "cross-env NOTION_LOADER=0 astro build",
 		"check": "run-p check:*",
 		"check:a11y": "biome lint --only=a11y ./src",
-		"check:astro": "cross-env NOTION_LOADER=0 astro check",
+		"check:astro": "cross-env NOTION_LOADER=0 astro sync && cross-env NOTION_LOADER=0 tsc --noEmit --runExternalCode",
 		"clean": "rimraf dist .astro coverage",
 		"csp:hashes": "node ./scripts/update-csp-script-hashes.mjs",
 		"dev": "cross-env NOTION_LOADER=0 astro dev --host 127.0.0.1 --port 4173",
@@ -32,7 +32,6 @@
 		"test:e2e:codegen": "playwright codegen http://127.0.0.1:4173"
 	},
 	"dependencies": {
-		"@astrojs/check": "catalog:",
 		"@astrojs/markdown-remark": "catalog:",
 		"@astrojs/mdx": "catalog:",
 		"@astrojs/partytown": "catalog:",
@@ -52,6 +51,7 @@
 		"zod": "catalog:"
 	},
 	"devDependencies": {
+		"@astrojs/ts-content-mapper": "catalog:",
 		"@axe-core/playwright": "catalog:",
 		"@biomejs/biome": "catalog:",
 		"@faker-js/faker": "catalog:",
