@@ -1,5 +1,5 @@
 // Removed cloudflare:test imports for Vitest-only environment
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import app from "./index";
 
 // Mock environment object for tests
@@ -11,6 +11,7 @@ const mockEnv = {
 	HCAPTCHA_SECRET_KEY: "test-hcaptcha-secret",
 	HCAPTCHA_SITE_KEY: "test-hcaptcha-site-key",
 	ALLOWED_ORIGINS: "http://localhost,https://example.com",
+	APP_ENV: "development",
 };
 
 describe("API Worker", () => {
@@ -22,6 +23,105 @@ describe("API Worker", () => {
 			expect(response.status).toBe(200);
 			const contentType = response.headers.get("content-type");
 			expect(contentType).toContain("text/html");
+		});
+
+		it.each(["/", "/doc"])(
+			"does not expose Swagger at %s in production",
+			async (path) => {
+				const productionEnv = {
+					...mockEnv,
+					APP_ENV: "production",
+					RATE_LIMIT_KV: {
+						get: vi.fn().mockResolvedValue(null),
+						put: vi.fn().mockResolvedValue(undefined),
+					},
+				};
+				const request = new Request(`http://localhost${path}`);
+				const response = await app.fetch(request, productionEnv, undefined);
+
+				expect(response.status).toBe(404);
+			},
+		);
+	});
+
+	describe("Production rate limiting", () => {
+		it("uses the KV binding for production rate limits", async () => {
+			const kv = {
+				get: vi.fn().mockResolvedValue("20"),
+				put: vi.fn().mockResolvedValue(undefined),
+			};
+			const request = new Request("http://localhost/api/contact", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					"CF-Connecting-IP": "198.51.100.214",
+				},
+				body: JSON.stringify({}),
+			});
+			const response = await app.fetch(
+				request,
+				{ ...mockEnv, APP_ENV: "production", RATE_LIMIT_KV: kv },
+				undefined,
+			);
+
+			expect(response.status).toBe(429);
+			expect(kv.get).toHaveBeenCalledOnce();
+			expect(kv.put).not.toHaveBeenCalled();
+		});
+
+		it("does not fall back to an in-memory counter when KV is missing", async () => {
+			const request = new Request("http://localhost/api/contact", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					"CF-Connecting-IP": "198.51.100.215",
+				},
+				body: JSON.stringify({}),
+			});
+			const response = await app.fetch(
+				request,
+				{ ...mockEnv, APP_ENV: "production" },
+				undefined,
+			);
+
+			expect(response.status).toBe(503);
+		});
+	});
+
+	describe("Request limits", () => {
+		it.each([
+			["name", "n".repeat(101)],
+			["email", `${"a".repeat(246)}@example.com`],
+			["subject", "s".repeat(201)],
+			["message", "m".repeat(5001)],
+			["hcaptchaToken", "t".repeat(4097)],
+		])("rejects an oversized contact %s field", async (field, value) => {
+			const request = new Request("http://localhost/api/contact", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					name: "Test User",
+					email: "test@example.com",
+					subject: "Test subject",
+					message: "Test message",
+					hcaptchaToken: "test-token",
+					[field]: value,
+				}),
+			});
+			const response = await app.fetch(request, mockEnv, undefined);
+
+			expect(response.status).toBe(400);
+		});
+
+		it("rejects request bodies larger than 32 KiB", async () => {
+			const request = new Request("http://localhost/api/contact", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ message: "m".repeat(33_000) }),
+			});
+			const response = await app.fetch(request, mockEnv, undefined);
+
+			expect(response.status).toBe(413);
 		});
 	});
 
@@ -128,6 +228,25 @@ describe("API Worker", () => {
 	});
 
 	describe("Rate Limiting", () => {
+		it("does not trust X-Forwarded-For without a Cloudflare client IP", async () => {
+			let lastStatus = 0;
+
+			for (let i = 0; i < 21; i++) {
+				const request = new Request("http://localhost/api/contact", {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						"X-Forwarded-For": `198.51.100.${i + 1}`,
+					},
+					body: JSON.stringify({}),
+				});
+				const response = await app.fetch(request, mockEnv, undefined);
+				lastStatus = response.status;
+			}
+
+			expect(lastStatus).toBe(429);
+		});
+
 		it("should throttle repeated requests to form endpoints", async () => {
 			let lastStatus = 0;
 			let retryAfter: string | null = null;

@@ -1,5 +1,6 @@
 import { swaggerUI } from "@hono/swagger-ui";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { bodyLimit } from "hono/body-limit";
 import { handleContactSubmission } from "./endpoints/contact-handler";
 import { handleNewsletterSubscription } from "./endpoints/newsletter-handler";
 
@@ -8,18 +9,37 @@ import { handleNewsletterSubscription } from "./endpoints/newsletter-handler";
 
 // --- Zod Schemas for OpenAPI ---
 const ContactSchema = z.object({
-	name: z.string().openapi({ example: "John Doe" }),
-	email: z.email().openapi({ example: "john.doe@example.com" }),
-	subject: z.string().openapi({ example: "Regarding your services" }),
-	message: z.string().openapi({ example: "I would like to inquire about..." }),
-	hcaptchaToken: z.string().openapi({ description: "hCaptcha client token" }),
-	_gotcha: z.string().optional().openapi({ description: "Honeypot field" }),
+	name: z.string().max(100).openapi({ example: "John Doe" }),
+	email: z.email().max(254).openapi({ example: "john.doe@example.com" }),
+	subject: z.string().max(200).openapi({ example: "Regarding your services" }),
+	message: z
+		.string()
+		.max(5000)
+		.openapi({ example: "I would like to inquire about..." }),
+	hcaptchaToken: z
+		.string()
+		.min(1)
+		.max(4096)
+		.openapi({ description: "hCaptcha client token" }),
+	_gotcha: z
+		.string()
+		.max(100)
+		.optional()
+		.openapi({ description: "Honeypot field" }),
 });
 
 const NewsletterSchema = z.object({
-	email: z.email().openapi({ example: "jane.doe@example.com" }),
-	hcaptchaToken: z.string().openapi({ description: "hCaptcha client token" }),
-	_gotcha: z.string().optional().openapi({ description: "Honeypot field" }),
+	email: z.email().max(254).openapi({ example: "jane.doe@example.com" }),
+	hcaptchaToken: z
+		.string()
+		.min(1)
+		.max(4096)
+		.openapi({ description: "hCaptcha client token" }),
+	_gotcha: z
+		.string()
+		.max(100)
+		.optional()
+		.openapi({ description: "Honeypot field" }),
 });
 
 const SuccessResponseSchema = z.object({
@@ -93,20 +113,19 @@ const newsletterRoute = createRoute({
 const app = new OpenAPIHono<{ Bindings: Env }>();
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
+const MAX_REQUEST_BODY_SIZE = 32 * 1024;
 
 // In-memory fallback for local development (KV not available)
 const rateLimitStore = new Map<
 	string,
 	{ count: number; windowStart: number }
 >();
+const isDevelopmentEnvironment = (environment: string): boolean =>
+	environment === "development";
 
 const resolveClientIp = (request: Request): string => {
 	const cfIp = request.headers.get("CF-Connecting-IP")?.trim();
-	if (cfIp) return cfIp;
-	const forwardedFor = request.headers.get("X-Forwarded-For");
-	if (!forwardedFor) return "unknown";
-	const firstIp = forwardedFor.split(",")[0]?.trim();
-	return firstIp || "unknown";
+	return cfIp || "unknown";
 };
 
 // --- CORS Middleware ---
@@ -187,6 +206,15 @@ app.use("/*", async (c, next) => {
 	return await next();
 });
 
+const requestBodyLimit = bodyLimit({
+	maxSize: MAX_REQUEST_BODY_SIZE,
+	onError: (c) =>
+		c.json({ success: false, message: "Request body is too large" }, 413),
+});
+
+app.use("/api/contact", requestBodyLimit);
+app.use("/api/newsletter", requestBodyLimit);
+
 /**
  * Distributed rate limiting for public form endpoints.
  * Uses Cloudflare KV in production for cross-isolate consistency.
@@ -206,7 +234,7 @@ app.use("/api/*", async (c, next) => {
 	const ip = resolveClientIp(c.req.raw);
 	const key = `rl:${path}:${ip}`;
 
-	// Use KV if available (production), otherwise fall back to in-memory Map
+	// Use KV when bound; only local development can use the in-memory fallback.
 	const kv = c.env.RATE_LIMIT_KV;
 	if (kv) {
 		const raw = await kv.get(key);
@@ -229,6 +257,16 @@ app.use("/api/*", async (c, next) => {
 			expirationTtl: RATE_LIMIT_WINDOW_MS / 1000,
 		});
 		return await next();
+	}
+
+	if (!isDevelopmentEnvironment(c.env.APP_ENV)) {
+		return c.json(
+			{
+				success: false,
+				message: "Rate limiting service is unavailable",
+			},
+			503,
+		);
 	}
 
 	// In-memory fallback for local development
@@ -259,42 +297,36 @@ app.use("/api/*", async (c, next) => {
 });
 
 // --- OpenAPI Route Registration ---
-// The handler signatures are compatible at runtime, but TypeScript's strict checking
-// for OpenAPI route handlers requires exact type matches that are difficult to satisfy
-// @ts-expect-error - Handler types are compatible at runtime
 app.openapi(contactRoute, handleContactSubmission);
-// @ts-expect-error - Handler types are compatible at runtime
 app.openapi(newsletterRoute, handleNewsletterSubscription);
 
 // --- OpenAPI Documentation Endpoints ---
-// Swagger UI is restricted to development environments to prevent exposing
-// the API surface publicly in production.
-const isDevelopment =
-	process.env.NODE_ENV === "development" ||
-	process.env.KV_RATE_LIMIT === undefined;
+// The explicit Worker environment controls documentation visibility.
+app.use("*", async (c, next) => {
+	if (
+		(c.req.path === "/" || c.req.path === "/doc") &&
+		!isDevelopmentEnvironment(c.env.APP_ENV)
+	) {
+		return c.notFound();
+	}
 
-if (isDevelopment) {
-	// The Swagger UI endpoint
-	app.get(
-		"/",
-		swaggerUI({
-			url: "/doc",
-		}),
-	);
+	return await next();
+});
 
-	// The OpenAPI specification endpoint
-	app.doc("/doc", {
-		openapi: "3.0.0",
-		info: {
-			version: "1.0.0",
-			title: "YAP API",
-			description: "API for the portfolio website of Yuniel Acosta.",
-		},
-	});
-} else {
-	// In production, return 404 for Swagger endpoints
-	app.get("/", () => (c) => c.body("Not Found", 404));
-	app.get("/doc", () => (c) => c.body("Not Found", 404));
-}
+app.get(
+	"/",
+	swaggerUI({
+		url: "/doc",
+	}),
+);
+
+app.doc("/doc", {
+	openapi: "3.0.0",
+	info: {
+		version: "1.0.0",
+		title: "YAP API",
+		description: "API for the portfolio website of Yuniel Acosta.",
+	},
+});
 
 export default app;

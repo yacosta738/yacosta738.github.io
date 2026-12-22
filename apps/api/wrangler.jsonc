@@ -36,6 +36,12 @@
 			"service_id": "01a26000-342b-7c80-9e92-776ca7c5c21c"
 		}
 	],
+	"kv_namespaces": [
+		{
+			"binding": "RATE_LIMIT_KV",
+			"id": "03a6fcbd155e4cf2a34fa31d49a6f290"
+		}
+	],
 	/**
 	 * Environment Variables
 	 * https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables
@@ -43,6 +49,7 @@
 	 * Non-sensitive plaintext variables (safe to commit)
 	 */
 	"vars": {
+		"APP_ENV": "production",
 		// Example value: Replace with the actual production URL or parameterize via environment variables
 		"CONTACT_WEBHOOK_URL": "https://n8n.ahome.quest/webhook/v1/contact",
 		// Example value: Replace with the actual production URL or parameterize via environment variables
@@ -55,17 +62,9 @@
 	 * KV Namespace Bindings
 	 * https://developers.cloudflare.com/kv/bindings/
 	 *
-	 * To enable distributed rate limiting in production:
-	 * 1. Create a KV namespace: wrangler kv:namespace create RATE_LIMIT_KV
-	 * 2. Add the binding below with the real ID:
-	 *    "kv_namespaces": [{ "binding": "RATE_LIMIT_KV", "id": "<real-id>" }]
-	 * 3. Regenerate types: pnpm cloudflare:typegen:api
-	 *
-	 * Without this binding, rate limiting falls back to in-memory (per-isolate).
+	 * The production namespace is provisioned and bound above.
+	 * Local development uses the local Wrangler KV emulator.
 	 */
-	// "kv_namespaces": [
-	//   { "binding": "RATE_LIMIT_KV", "id": "<real-kv-namespace-id>" }
-	// ]
 	/**
 	 * Secrets - Sensitive data (DO NOT add values here)
 	 * Use: wrangler secret put <KEY_NAME>

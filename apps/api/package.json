@@ -1,21 +1,4 @@
 {
-	"name": "yap-api",
-	"version": "0.0.10",
-	"private": true,
-	"packageManager": "pnpm@12.26.0",
-	"scripts": {
-		"build": "echo '🚀 Validating configuration...' && wrangler deploy --dry-run",
-		"check": "pnpm test:unit && pnpm build",
-		"clean": "rimraf dist .wrangler coverage",
-		"deploy": "wrangler deploy",
-		"dev": "wrangler dev --host 127.0.0.1 --port 8787",
-		"start": "wrangler dev --host 127.0.0.1 --port 8787",
-		"cf-typegen": "wrangler types",
-		"test": "vitest run",
-		"test:watch": "vitest",
-		"test:unit": "vitest run",
-		"test:unit:coverage": "vitest run --coverage"
-	},
 	"dependencies": {
 		"@hono/swagger-ui": "catalog:",
 		"@hono/zod-openapi": "catalog:",
@@ -32,5 +15,22 @@
 		"vite": "catalog:",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"
-	}
+	},
+	"name": "yap-api",
+	"packageManager": "pnpm@12.26.0",
+	"private": true,
+	"scripts": {
+		"build": "echo '🚀 Validating configuration...' && wrangler deploy --dry-run",
+		"cf-typegen": "wrangler types",
+		"check": "pnpm test:unit && pnpm build",
+		"clean": "rimraf dist .wrangler coverage",
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev --var APP_ENV:development --host 127.0.0.1 --port 8787",
+		"start": "wrangler dev --var APP_ENV:development --host 127.0.0.1 --port 8787",
+		"test": "vitest run",
+		"test:unit": "vitest run",
+		"test:unit:coverage": "vitest run --coverage",
+		"test:watch": "vitest"
+	},
+	"version": "0.0.10"
 }

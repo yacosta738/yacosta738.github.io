@@ -4,7 +4,6 @@
  */
 
 import type { Context } from "hono";
-import type { Env } from "../../worker-configuration";
 import { verifyHCaptcha } from "../utils/hcaptcha";
 
 const parseAllowedHostnames = (allowedOrigins?: string): string[] => {
