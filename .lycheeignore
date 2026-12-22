@@ -46,3 +46,8 @@ https://dspace.uclv.edu.cu/handle/123456789/9227
 # Sites with HTTP/2 or bot protection issues
 https://www.tabnine.com
 https://www.linkedin.com
+
+# URLs that require interactive access or rate-limit automated link checks
+^https://dash\.cloudflare\.com/?$
+^https://www\.looka\.com/?$
+^https://www\.instagram\.com/yacosta738/?$
