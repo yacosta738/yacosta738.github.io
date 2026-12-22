@@ -189,8 +189,6 @@ jobs:
         uses: ./.github/actions/lint
         with:
           check-astro: "true"
-          notion-token: ${{ secrets.NOTION_TOKEN }}
-          notion-database-id: ${{ secrets.NOTION_DATABASE_ID }}
 
       - name: Check AgentSync conventions
         run: pnpm agents:check
@@ -263,9 +261,7 @@ jobs:
       - name: Build Blog
         if: matrix.project == 'blog'
         env:
-          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
-          NOTION_PLATFORM_ID: ${{ secrets.NOTION_PLATFORM_ID }}
+          BLOG_CONTENT_SOURCE: disabled
         run: pnpm --filter=blog build
 
   # Job 4: Lighthouse CI (uses the existing portfolio build artifact)
@@ -348,15 +344,20 @@ jobs:
         continue-on-error: true
 
       - name: Run E2E tests
+        if: matrix.app != 'blog' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         env:
-          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
-          NOTION_PLATFORM_ID: ${{ secrets.NOTION_PLATFORM_ID }}
+          NOTION_TOKEN: ${{ matrix.app == 'blog' && github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.NOTION_TOKEN || '' }}
+          NOTION_DATABASE_ID: ${{ matrix.app == 'blog' && github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.NOTION_DATABASE_ID || '' }}
+          NOTION_PLATFORM_ID: ${{ matrix.app == 'blog' && github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.NOTION_PLATFORM_ID || '' }}
         uses: ./.github/actions/test-playwright
         with:
           app: ${{ matrix.app }}
           browser: ${{ matrix.browser }}
           upload-results: "true"
+
+      - name: Skip blog E2E without trusted content source
+        if: matrix.app == 'blog' && (github.event_name != 'push' || github.ref != 'refs/heads/main')
+        run: echo "Blog E2E runs only on pushes to main so pull requests and manual refs do not receive Notion credentials."
 
   # Job 6: Code Quality Analysis
   code-quality:
@@ -375,7 +376,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      pull-requests: write
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -433,6 +433,7 @@ jobs:
 
       - name: Validate Sonar token
         id: sonar-validation
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
@@ -444,26 +445,6 @@ jobs:
             echo "✅ SONAR_TOKEN is configured."
             echo "sonar_available=true" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: SonarCloud Scan (PR)
-        id: sonar-pr-scan
-        if: steps.coverage-check.outputs.coverage_found == 'true' && github.event_name == 'pull_request' && steps.sonar-validation.outputs.sonar_available == 'true'
-        continue-on-error: true
-        uses: SonarSource/sonarcloud-github-action@ffc3010689be73b8e5ae0c57ce35968afd7909e8 # v5.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          args: >
-            -Dsonar.projectKey=yacosta738_yacosta738.github.io
-            -Dsonar.organization=yacosta738
-            -Dsonar.sources=apps,packages
-            -Dsonar.tests=apps,packages
-            -Dsonar.test.inclusions=**/*.test.ts,**/*.spec.ts,**/tests/**
-            -Dsonar.javascript.lcov.reportPaths=coverage/**/lcov.info,packages/*/coverage/lcov.info
-            -Dsonar.exclusions=**/dist/**,**/coverage/**,**/node_modules/**,**/.astro/**,apps/blog/src/data/**,packages/shared/src/data/**,**/*.md,.github/**,**/functions/_middleware.ts,**/functions/_csp-hashes.generated.js
-            -Dsonar.coverage.exclusions=**/*.test.ts,**/*.spec.ts,**/__tests__/**,**/tests/**,**/playwright.config.ts,**/scripts/run-notion-sync.mjs,**/scripts/validate-notion-content.mjs
-            -Dsonar.cpd.exclusions=**/content.config.ts,**/vitest.config.ts,**/playwright.config.ts,**/astro.config.mjs,**/organize-articles.js,**/translations/*.ts,**/functions/_middleware.ts,**/functions/_csp-hashes.generated.js
 
       - name: SonarCloud Scan (Push/Main)
         id: sonar-main-scan
@@ -503,8 +484,7 @@ jobs:
       - name: SonarCloud skipped (no token)
         if: steps.sonar-validation.outputs.sonar_available != 'true'
         run: |
-          echo "⚠️ SonarCloud scan skipped because SONAR_TOKEN is not configured."
-          echo "ℹ️ This is expected for PRs from forks or when secrets are not configured."
+          echo "⚠️ SonarCloud scan is limited to pushes on main; no token is exposed to pull requests or manual dispatch."
 
   # Job 7: Final Report
   report:
@@ -514,10 +494,7 @@ jobs:
       [changes, lint, unit-tests, build, lighthouse, e2e-tests, code-quality]
     if: always()
     timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: write
-      checks: write
+    permissions: {}
     steps:
       - name: Generate pipeline summary
         run: |
@@ -538,69 +515,6 @@ jobs:
 
           **Overall Status**: ${{ (needs.lint.result != 'failure' && needs.lint.result != 'cancelled' && needs.unit-tests.result != 'failure' && needs.unit-tests.result != 'cancelled' && needs.build.result != 'failure' && needs.build.result != 'cancelled' && needs.lighthouse.result != 'failure' && needs.lighthouse.result != 'cancelled' && needs.e2e-tests.result != 'failure' && needs.e2e-tests.result != 'cancelled') && '✅ CI gates satisfied' || '❌ Some critical checks failed' }}
           EOF
-
-      - name: Comment PR
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        continue-on-error: true
-        with:
-          script: |
-            const status = {
-              changes: '${{ needs.changes.result }}',
-              lint: '${{ needs.lint.result }}',
-              unit: '${{ needs.unit-tests.result }}',
-              build: '${{ needs.build.result }}',
-              lighthouse: '${{ needs.lighthouse.result }}',
-              e2e: '${{ needs.e2e-tests.result }}',
-              quality: '${{ needs.code-quality.result }}'
-            };
-
-            const emoji = (result) => result === 'success' ? '✅' : result === 'skipped' ? '⏭️' : '❌';
-
-            const marker = '<!-- ci-pipeline-report -->';
-            const body = `${marker}
-            ## 🤖 CI Pipeline Results
-
-            | Check | Status |
-            |-------|--------|
-            | 🧭 Detect Changes | ${emoji(status.changes)} ${status.changes} |
-            | 🔍 Lint & Type Check | ${emoji(status.lint)} ${status.lint} |
-            | 🧪 Unit Tests | ${emoji(status.unit)} ${status.unit} |
-            | 🏗️ Build | ${emoji(status.build)} ${status.build} |
-            | 🔦 Lighthouse | ${emoji(status.lighthouse)} ${status.lighthouse} |
-            | 🎭 E2E Tests | ${emoji(status.e2e)} ${status.e2e} |
-            | 📊 Code Quality | ${emoji(status.quality)} ${status.quality} |
-
-            **Commit**: ${context.sha.substring(0, 7)}
-            **Workflow**: [View Details](${context.payload.repository.html_url}/actions/runs/${context.runId})
-            `;
-
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              per_page: 100,
-            });
-
-            const existing = comments.find((comment) =>
-              comment.user?.type === 'Bot' && comment.body?.includes(marker)
-            );
-
-            if (existing) {
-              await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: existing.id,
-                body,
-              });
-            } else {
-              await github.rest.issues.createComment({
-                issue_number: context.issue.number,
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                body,
-              });
-            }
 
       - name: Enforce final status
         run: |

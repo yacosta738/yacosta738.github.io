@@ -8,15 +8,6 @@ on:
       - ".github/workflows/deploy-api.yml"
       - ".github/actions/**"
   workflow_dispatch:
-    inputs:
-      environment:
-        description: "Deployment environment"
-        required: true
-        type: choice
-        options:
-          - production
-          - staging
-        default: "production"
 
 concurrency:
   group: deploy-api-${{ github.ref }}
@@ -54,6 +45,7 @@ jobs:
 
   deploy:
     name: 🚀 Deploy to Cloudflare Workers
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     needs: [validate]
     timeout-minutes: 10
@@ -61,7 +53,7 @@ jobs:
       contents: read
       deployments: write
     environment:
-      name: ${{ inputs.environment || 'production' }}
+      name: production
       url: https://api.yacosta.dev
     steps:
       - name: Checkout code
@@ -82,19 +74,22 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Deployment summary
+        env:
+          DEPLOYMENT_COMMIT: ${{ github.sha }}
+          DEPLOYMENT_BRANCH: ${{ github.ref_name }}
         run: |
-          cat <<'EOF' >> "$GITHUB_STEP_SUMMARY"
-          ## 🚀 API Deployment Complete
-
-          - **Environment**: ${{ inputs.environment || 'production' }}
-          - **URL**: https://api.yacosta.dev
-          - **Commit**: `${{ github.sha }}`
-          - **Branch**: `${{ github.ref_name }}`
-          EOF
+          {
+            printf '%s\n' '## 🚀 API Deployment Complete' ''
+            printf '%s\n' '- **Environment**: production'
+            printf '%s\n' '- **URL**: https://api.yacosta.dev'
+            printf '%s\n' "- **Commit**: \`$DEPLOYMENT_COMMIT\`"
+            printf '%s\n' "- **Branch**: \`$DEPLOYMENT_BRANCH\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   health-check:
     name: 🏥 Health Check
     runs-on: ubuntu-latest
+    permissions: {}
     needs: [deploy]
     timeout-minutes: 5
     steps:
@@ -117,7 +112,6 @@ jobs:
           fi
 
       - name: Verify the production blog newsletter preflight
-        if: inputs.environment != 'staging'
         run: |
           set -euo pipefail
           origin="https://blog.yunielacosta.com"
