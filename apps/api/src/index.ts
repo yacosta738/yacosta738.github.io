@@ -313,6 +313,8 @@ app.use("*", async (c, next) => {
 	return await next();
 });
 
+app.get("/health", (c) => c.json({ status: "ok" }));
+
 app.get(
 	"/",
 	swaggerUI({
