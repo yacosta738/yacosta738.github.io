@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import app from "../index";
 import * as hcaptcha from "../utils/hcaptcha";
@@ -19,6 +20,7 @@ const mockEnv = {
 	HCAPTCHA_SECRET_KEY: "test-hcaptcha-secret",
 	HCAPTCHA_SITE_KEY: "test-hcaptcha-site-key",
 	ALLOWED_ORIGINS: "http://localhost,https://example.com",
+	APP_ENV: "development",
 };
 
 describe("Newsletter Endpoint", () => {
@@ -33,7 +35,7 @@ describe("Newsletter Endpoint", () => {
 
 	describe("Deployed origin configuration", () => {
 		const config = readFileSync(
-			new URL("../../wrangler.jsonc", import.meta.url),
+			fileURLToPath(new URL("../../wrangler.jsonc", import.meta.url).href),
 			"utf8",
 		);
 		const configuredOriginLists = Array.from(
@@ -187,6 +189,8 @@ describe("Newsletter Endpoint", () => {
 				success: false,
 				message: "Please complete the captcha verification",
 			});
+			expect(mockFetch).not.toHaveBeenCalled();
+			expect(JSON.stringify(jsonResponse)).not.toContain("invalid-token");
 		});
 
 		it("should return 500 if webhook fails", async () => {
@@ -228,7 +232,11 @@ describe("Newsletter Endpoint", () => {
 			});
 
 			// Run with an empty env object
-			const response = await app.fetch(request, {}, undefined);
+			const response = await app.fetch(
+				request,
+				{ APP_ENV: "development" },
+				undefined,
+			);
 
 			expect(response.status).toBe(500);
 			const jsonResponse = await response.json();
@@ -254,6 +262,26 @@ describe("Newsletter Endpoint", () => {
 
 			// The zod-openapi middleware returns a 400 with validation errors
 			expect(response.status).toBe(400);
+		});
+
+		it.each([
+			["email", `${"a".repeat(246)}@example.com`],
+			["hcaptchaToken", "t".repeat(4097)],
+		])("rejects an oversized %s field", async (field, value) => {
+			const request = new Request("http://localhost/api/newsletter", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					email: "test@example.com",
+					hcaptchaToken: "test-token",
+					[field]: value,
+				}),
+			});
+
+			const response = await app.fetch(request, mockEnv, undefined);
+
+			expect(response.status).toBe(400);
+			expect(mockFetch).not.toHaveBeenCalled();
 		});
 
 		it("should not include honeypot field in webhook payload", async () => {

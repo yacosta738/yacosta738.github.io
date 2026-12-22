@@ -8,11 +8,13 @@ import type { Context } from "hono";
  *
  * Bindings (from wrangler.jsonc):
  * - N8N_CONTACT: Private Workers VPC service for contact webhook requests
+ * - RATE_LIMIT_KV: Shared rate-limit storage for form endpoints
  *
  * Plaintext Variables (from wrangler.jsonc vars):
  * - CONTACT_WEBHOOK_URL: Webhook URL for contact form submissions
  * - NEWSLETTER_WEBHOOK_URL: Webhook URL for newsletter subscriptions
  * - ALLOWED_ORIGINS: Comma-separated list of allowed CORS origins
+ * - APP_ENV: Runtime environment; only `development` enables local fallbacks and API docs
  *
  * Secrets (from .dev.vars locally or wrangler secret in production):
  * - HCAPTCHA_SECRET_KEY: hCaptcha secret key for server-side validation

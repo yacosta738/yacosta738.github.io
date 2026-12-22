@@ -21,6 +21,7 @@ const mockEnv = {
 	HCAPTCHA_SECRET_KEY: "test-hcaptcha-secret",
 	HCAPTCHA_SITE_KEY: "test-hcaptcha-site-key",
 	ALLOWED_ORIGINS: "http://localhost,https://example.com",
+	APP_ENV: "development",
 };
 
 describe("Contact Endpoint", () => {
@@ -139,6 +140,8 @@ describe("Contact Endpoint", () => {
 				success: false,
 				message: "Please complete the captcha verification",
 			});
+			expect(mockFetch).not.toHaveBeenCalled();
+			expect(JSON.stringify(jsonResponse)).not.toContain("invalid-token");
 		});
 
 		it.each([302, 500])(
