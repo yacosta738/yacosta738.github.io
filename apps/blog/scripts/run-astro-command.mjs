@@ -175,9 +175,15 @@ if (isDirectInvocation) {
 		PLAYWRIGHT_TEST: process.env.PLAYWRIGHT_TEST ?? "false",
 	};
 
-	if (!skipValidation && astroCommand === "build") {
-		await run(["exec", "astro", "check"], astroEnv);
+	if (
+		astroCommand === "check" ||
+		(!skipValidation && astroCommand === "build")
+	) {
+		await run(["exec", "astro", "sync"], astroEnv);
+		await run(["exec", "tsc", "--noEmit", "--runExternalCode"], astroEnv);
 	}
 
-	await run(["exec", "astro", ...astroArgs], astroEnv);
+	if (astroCommand !== "check") {
+		await run(["exec", "astro", ...astroArgs], astroEnv);
+	}
 }

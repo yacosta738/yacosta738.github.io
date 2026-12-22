@@ -1,6 +1,5 @@
 {
 	"compilerOptions": {
-		"baseUrl": ".",
 		"paths": {
 			"@blog/*": ["./src/*"],
 			"@/*": ["../../packages/shared/src/*"],
@@ -17,6 +16,12 @@
 			"@atoms/*": ["../../packages/shared/src/components/atoms/*"]
 		}
 	},
+	"contentMappers": [
+		{
+			"package": "@astrojs/ts-content-mapper",
+			"extensions": [".astro"]
+		}
+	],
 	"extends": "astro/tsconfigs/strict",
 	"include": [".astro/types.d.ts", "**/*"],
 	"exclude": [

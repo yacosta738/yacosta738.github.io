@@ -8,11 +8,13 @@
  * @prop {string} issuer - The organization that issued the certificate.
  * @prop {string} [url] - An optional URL to the certificate.
  */
+import type { Lang } from "@/i18n";
+
 interface Props {
 	name: string;
 	issuer?: string;
 	source?: string;
-	locale: "en" | "es";
+	locale: Lang;
 	url?: string;
 }
 

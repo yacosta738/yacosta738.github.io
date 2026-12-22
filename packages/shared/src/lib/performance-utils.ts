@@ -86,7 +86,7 @@ export class DimensionCache {
  * Debounce resize events to avoid excessive recalculations
  */
 export function debounceResize(callback: () => void, delay = 100): () => void {
-	let timeoutId: number | null = null;
+	let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
 	return () => {
 		if (timeoutId !== null) {
@@ -170,7 +170,7 @@ export function isElementVisible(element: Element): boolean {
  */
 export function createThrottledScrollHandler(
 	handler: (event: Event) => void,
-	element: Element | Window = globalThis,
+	element: EventTarget = globalThis,
 ): () => void {
 	let rafId: number | null = null;
 

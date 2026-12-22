@@ -118,6 +118,11 @@ obfuscate-email button {
 </style>
 
 <script>
+interface PopoverControls {
+	showPopover?: () => void;
+	hidePopover?: () => void;
+}
+
 class ObfuscateEmail extends HTMLElement {
 	private hideTimeoutId: number | null = null;
 
@@ -126,6 +131,7 @@ class ObfuscateEmail extends HTMLElement {
 		const tooltip = this.querySelector("[popover]") as HTMLElement;
 
 		if (!button || !tooltip) return;
+		const popoverTooltip = tooltip as unknown as PopoverControls;
 
 		const decodeBase64 = (base64String: string): string => {
 			try {
@@ -156,10 +162,13 @@ class ObfuscateEmail extends HTMLElement {
 				}
 
 				// Show popover tooltip
-				if ("showPopover" in tooltip) {
-					tooltip.showPopover();
+				if (
+					typeof popoverTooltip.showPopover === "function" &&
+					typeof popoverTooltip.hidePopover === "function"
+				) {
+					popoverTooltip.showPopover();
 					this.hideTimeoutId = window.setTimeout(() => {
-						tooltip.hidePopover();
+						popoverTooltip.hidePopover?.();
 						this.hideTimeoutId = null;
 					}, 2000);
 				} else {

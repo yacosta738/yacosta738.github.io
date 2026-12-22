@@ -103,13 +103,16 @@ const categoryList = Array.from(categories.values());
 <script>
 // Only run in the browser
 if (typeof window !== "undefined") {
-	const CLEANUP_KEY = "__widgetWrapperCleanup";
+	interface CleanupWindow extends Window {
+		__widgetWrapperCleanup: (() => void) | undefined;
+	}
+	const cleanupWindow = window as unknown as CleanupWindow;
 
 	const cleanup = () => {
-		const currentCleanup = window[CLEANUP_KEY];
+		const currentCleanup = cleanupWindow.__widgetWrapperCleanup;
 		if (typeof currentCleanup === "function") {
 			currentCleanup();
-			window[CLEANUP_KEY] = undefined;
+			cleanupWindow.__widgetWrapperCleanup = undefined;
 		}
 	};
 
@@ -152,7 +155,7 @@ if (typeof window !== "undefined") {
 		adjustTopOnNavbar();
 		window.addEventListener("scroll", adjustTopOnNavbar);
 
-		window[CLEANUP_KEY] = () => {
+		cleanupWindow.__widgetWrapperCleanup = () => {
 			window.removeEventListener("scroll", adjustTopOnNavbar);
 		};
 	};

@@ -98,7 +98,7 @@ const deduplicateArticles = (articles: Article[]): Article[] => {
 const shouldLoadNotion = (): boolean => import.meta.env.NOTION_LOADER !== "0";
 
 const getNotionArticlesCollection = async (
-	filter: Parameters<typeof getCollection>[1],
+	filter: ReturnType<typeof createArticleFilter>,
 ) => {
 	if (!shouldLoadNotion()) {
 		return [];

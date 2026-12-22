@@ -1,6 +1,5 @@
 {
 	"dependencies": {
-		"@astrojs/check": "catalog:",
 		"@astrojs/markdown-remark": "catalog:",
 		"@astrojs/mdx": "catalog:",
 		"@astrojs/partytown": "catalog:",
@@ -28,6 +27,7 @@
 		"zod": "catalog:"
 	},
 	"devDependencies": {
+		"@astrojs/ts-content-mapper": "catalog:",
 		"@axe-core/playwright": "catalog:",
 		"@biomejs/biome": "catalog:",
 		"@faker-js/faker": "catalog:",

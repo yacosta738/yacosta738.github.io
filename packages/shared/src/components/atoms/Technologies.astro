@@ -42,18 +42,12 @@ const iconPool = Array.from(
 		saveData?: boolean;
 		effectiveType?: string;
 	};
-	type IdleWindow = Window & {
-		requestIdleCallback?: (
-			callback: (deadline: {
-				didTimeout: boolean;
-				timeRemaining: () => number;
-			}) => void,
-			options?: { timeout: number },
-		) => number;
-		cancelIdleCallback?: (handle: number) => void;
-	};
+	interface IdleWindow {
+		requestIdleCallback?: Window["requestIdleCallback"];
+		cancelIdleCallback?: Window["cancelIdleCallback"];
+	}
 
-	const idleWindow = window as IdleWindow;
+	const idleWindow = window as unknown as IdleWindow;
 	let iconContainer: HTMLElement | null = null;
 	let iconTemplate: HTMLTemplateElement | null = null;
 	let desktopQuery: MediaQueryList | null = null;
@@ -145,8 +139,10 @@ const iconPool = Array.from(
 			animateIcon();
 		};
 
-		if (idleWindow.requestIdleCallback && idleWindow.cancelIdleCallback) {
-			idleCallbackId = idleWindow.requestIdleCallback(runAnimation, {
+		const requestIdleCallback = idleWindow.requestIdleCallback;
+		const cancelIdleCallback = idleWindow.cancelIdleCallback;
+		if (requestIdleCallback && cancelIdleCallback) {
+			idleCallbackId = requestIdleCallback.call(window, runAnimation, {
 				timeout: 500,
 			});
 		} else {

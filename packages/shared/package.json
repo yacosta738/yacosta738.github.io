@@ -5,11 +5,11 @@
 	"type": "module",
 	"scripts": {
 		"astro": "astro",
-		"build": "astro check && astro build",
+		"build": "pnpm --filter=blog run check:astro && tsc --noEmit --runExternalCode && astro build",
 		"build:fast": "astro build",
 		"check": "run-p check:*",
 		"check:a11y": "biome lint --only=a11y ./src",
-		"check:astro": "astro check",
+		"check:astro": "pnpm --filter=blog run check:astro && tsc --noEmit --runExternalCode",
 		"clean": "rimraf dist .astro coverage",
 		"csp:hashes": "node ./scripts/update-csp-script-hashes.mjs",
 		"dev": "astro dev",
@@ -22,7 +22,6 @@
 		"test:unit:coverage": "vitest run --coverage"
 	},
 	"dependencies": {
-		"@astrojs/check": "catalog:",
 		"@astrojs/mdx": "catalog:",
 		"@astrojs/partytown": "catalog:",
 		"@astrojs/rss": "catalog:",
@@ -40,6 +39,7 @@
 		"unpic": "catalog:"
 	},
 	"devDependencies": {
+		"@astrojs/ts-content-mapper": "catalog:",
 		"@biomejs/biome": "catalog:",
 		"@faker-js/faker": "catalog:",
 		"@iconify-json/lucide": "catalog:",

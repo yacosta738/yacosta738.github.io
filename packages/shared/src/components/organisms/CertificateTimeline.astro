@@ -17,7 +17,7 @@ interface Props {
 	locale: Lang;
 }
 
-const { certificates, locale } = Astro.props;
+const { certificates, locale } = Astro.props as Props;
 ---
 
 <div class="certificate-timeline">

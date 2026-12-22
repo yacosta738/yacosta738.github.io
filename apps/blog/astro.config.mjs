@@ -175,6 +175,9 @@ export default defineConfig({
 				"@blog": fileURLToPath(new URL("./src", import.meta.url)),
 				"@": "/../../packages/shared/src",
 				"@assets": "/../../packages/shared/src/assets",
+				"src/assets/images": fileURLToPath(
+					new URL("../../packages/shared/src/assets/images", import.meta.url),
+				),
 				"@components": "/../../packages/shared/src/components",
 				"@configs": "/../../packages/shared/src/configs",
 				"@core": "/../../packages/shared/src/core",

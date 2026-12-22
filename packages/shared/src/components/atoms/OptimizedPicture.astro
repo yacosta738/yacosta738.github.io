@@ -12,9 +12,18 @@ type Props = (LocalImageProps | RemoteImageProps) & {
 	fallbackFormat?: ImageOutputFormat;
 	pictureAttributes?: HTMLAttributes<"picture">;
 	class?: string | null;
+	inferSize?: true;
 	widths?: number[];
 	sizes?: string;
 };
+
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+	? Omit<T, K>
+	: never;
+type LocalPictureProps = DistributiveOmit<
+	LocalImageProps,
+	"widths" | "densities" | "layout"
+>;
 
 const {
 	formats = ["avif", "webp"],
@@ -23,12 +32,26 @@ const {
 	fetchpriority,
 	class: className = "mx-auto w-full max-w-full rounded-lg",
 	decoding = "async",
+	inferSize = true,
 	widths,
 	sizes,
 	...props
 } = Astro.props;
 
 const { src, alt, width, height } = props;
+const resolvedSrc = await src;
+const testSrc =
+	typeof resolvedSrc === "string"
+		? resolvedSrc
+		: "src" in resolvedSrc
+			? resolvedSrc.src
+			: resolvedSrc.default.src;
+const localImage =
+	typeof resolvedSrc === "string"
+		? null
+		: "src" in resolvedSrc
+			? resolvedSrc
+			: resolvedSrc.default;
 const isTest = import.meta.env.MODE === "test";
 const priorityProps =
 	fetchpriority && fetchpriority !== "auto" ? { fetchpriority } : {};
@@ -36,7 +59,7 @@ const priorityProps =
 
 {isTest ? (
 	<img
-		src={src}
+		src={testSrc}
 		alt={alt ?? ""}
 		width={width}
 		height={height}
@@ -45,17 +68,48 @@ const priorityProps =
 		decoding={decoding}
 		class={className}
 	/>
-) : (
+) : typeof src === "string" ? (
 	<Picture
-		{...props}
+		{...(props as RemoteImageProps)}
+		src={src}
+		inferSize={inferSize}
 		{...priorityProps}
 		formats={formats}
 		fallbackFormat={fallbackFormat}
-		widths={widths}
 		sizes={sizes}
 		loading={loading}
 		class={className}
 		decoding={decoding}
-		inferSize
 	/>
-)}
+) : localImage ? (
+	widths === undefined ? (
+		<Picture
+			{...(props as LocalPictureProps)}
+			src={src}
+			width={width ?? localImage.width}
+			height={height ?? localImage.height}
+			{...priorityProps}
+			formats={formats}
+			fallbackFormat={fallbackFormat}
+			sizes={sizes}
+			loading={loading}
+			class={className}
+			decoding={decoding}
+		/>
+	) : (
+		<Picture
+			{...(props as LocalPictureProps)}
+			src={src}
+			width={width ?? localImage.width}
+			height={height ?? localImage.height}
+			widths={widths}
+			{...priorityProps}
+			formats={formats}
+			fallbackFormat={fallbackFormat}
+			sizes={sizes}
+			loading={loading}
+			class={className}
+			decoding={decoding}
+		/>
+	)
+) : null}
