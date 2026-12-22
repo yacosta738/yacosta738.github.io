@@ -25,7 +25,7 @@ pre-commit:
   commands:
     biome-format:
       glob: "*.{astro,css,cjs,html,js,json,jsonc,mjs,scss,ts,tsx,jsx}"
-      run: pnpm exec biome format --write {staged_files}
+      run: pnpm exec biome check {staged_files} --write
       stage_fixed: true
     git-update:
       run: git update-index --again

@@ -141,7 +141,7 @@ jobs:
     env:
       LHCI_PROFILE: ${{ matrix.profile }}
       LHCI_BASE_URL: ${{ needs.deploy-cloudflare.outputs.url }}
-      PNPM_VERSION: "12.21.0"
+      PNPM_VERSION: "12.26.0"
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

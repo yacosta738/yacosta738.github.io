@@ -73,7 +73,7 @@
 		"vitest": "catalog:"
 	},
 	"peerDependencies": {
-		"astro": ">=7.4.14"
+		"astro": "catalog:peer"
 	},
 	"packageManager": "pnpm@12.26.0",
 	"engines": {

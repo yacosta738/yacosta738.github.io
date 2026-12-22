@@ -166,9 +166,7 @@ const applyPlugin = (
 };
 
 type RehypePluginConfig =
-	| RehypePlugin
-	| string
-	| readonly [RehypePlugin, unknown];
+	RehypePlugin | string | readonly [RehypePlugin, unknown];
 
 const isRehypePluginTupleConfig = (
 	config: RehypePluginConfig,

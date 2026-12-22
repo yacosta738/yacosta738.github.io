@@ -10,7 +10,7 @@ inputs:
   pnpm-version:
     description: "pnpm version to prepare via corepack (or fallback to npm install)"
     required: false
-    default: "10"
+    default: "12.26.0"
 
 outputs:
   cache-hit:
@@ -29,7 +29,7 @@ runs:
       shell: bash
       run: |
         corepack enable
-        corepack prepare "pnpm@${PNPM_VERSION:-10}" --activate
+        corepack prepare "pnpm@${PNPM_VERSION:-12.26.0}" --activate
 
     - name: Verify pnpm installation
       shell: bash
