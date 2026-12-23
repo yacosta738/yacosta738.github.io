@@ -3,7 +3,7 @@
 	"skills": [
 		{
 			"description": "Guidance for agents that answer questions about Yuniel Acosta's engineering background, portfolio, projects, certifications, and safe contact options.",
-			"digest": "sha256:3045e6638252df328a7c1584f4969c7769ad8d3b700f76681745731dc5089b39",
+			"digest": "sha256:de7d4022b6b0318f428923929bcc07dbdbb099c67d0da4bbfaa40fd06f3a03ce",
 			"name": "yuniel-acosta-portfolio",
 			"type": "skill-md",
 			"url": "/.well-known/agent-skills/portfolio/SKILL.md"
