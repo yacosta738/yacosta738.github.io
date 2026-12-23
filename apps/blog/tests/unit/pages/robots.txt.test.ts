@@ -41,6 +41,19 @@ describe("GET /robots.txt", () => {
 		expect(body).toContain("Allow: /");
 	});
 
+	it("declares the content policy without removing existing crawler rules", async () => {
+		const res = await GET(makeContext(new URL("https://example.com/")));
+		const body = await res.text();
+		expect(body).toContain(
+			"Content-Signal: ai-train=no, search=yes, ai-input=no",
+		);
+		for (const bot of ["GPTBot", "ChatGPT-User", "CCBot", "ClaudeBot"]) {
+			expect(body).toMatch(
+				new RegExp(`User-agent: ${bot}[\\s\\S]*?Disallow: \\/`),
+			);
+		}
+	});
+
 	it("disallows category and tag pages at canonical root routes", async () => {
 		const res = await GET(makeContext(new URL("https://example.com/")));
 		const body = await res.text();
