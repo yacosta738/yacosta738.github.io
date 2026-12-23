@@ -1,6 +1,4 @@
 {
-	"version": 1,
-	"include": ["/*"],
 	"exclude": [
 		"/assets/*",
 		"/fonts/*",
@@ -25,7 +23,8 @@
 		"/site.webmanifest",
 		"/browserconfig.xml",
 		"/humans.txt",
-		"/robots.txt",
 		"/.nojekyll"
-	]
+	],
+	"include": ["/*"],
+	"version": 1
 }

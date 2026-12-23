@@ -168,6 +168,10 @@ export async function onRequest(
 					markdown: isHomepage && prefersMarkdown,
 				});
 
+	if (requestUrl.pathname === "/robots.txt") {
+		response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+	}
+
 	if (requestUrl.pathname.startsWith("/.well-known/")) {
 		response.headers.set("Access-Control-Allow-Origin", "*");
 		response.headers.set("Cache-Control", "public, max-age=3600");

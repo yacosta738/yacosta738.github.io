@@ -43,6 +43,17 @@ function varyValues(response: Response): string[] {
 }
 
 describe("Cloudflare Pages Markdown negotiation", () => {
+	it("requires immediate revalidation for robots.txt", async () => {
+		const { context } = createContext("text/plain");
+		context.request = new Request("https://yunielacosta.com/robots.txt");
+
+		const response = await onRequest(context);
+
+		expect(response.headers.get("Cache-Control")).toBe(
+			"public, max-age=0, must-revalidate",
+		);
+	});
+
 	it("serves the Markdown alternate at the homepage URL", async () => {
 		const { context, next } = createContext("text/markdown");
 

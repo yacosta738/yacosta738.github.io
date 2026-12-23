@@ -25,7 +25,6 @@
 		"/site.webmanifest",
 		"/browserconfig.xml",
 		"/humans.txt",
-		"/robots.txt",
 		"/.nojekyll"
 	]
 }

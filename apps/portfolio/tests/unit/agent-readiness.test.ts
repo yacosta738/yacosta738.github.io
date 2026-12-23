@@ -176,4 +176,12 @@ describe("agent readiness resources", () => {
 			"Content-Signal: ai-train=no, search=yes, ai-input=no",
 		);
 	});
+
+	it("routes robots.txt through Pages Functions for cache policy headers", () => {
+		const routes = JSON.parse(readPortfolioFile("public/_routes.json")) as {
+			exclude: string[];
+		};
+
+		expect(routes.exclude).not.toContain("/robots.txt");
+	});
 });
