@@ -66,9 +66,20 @@ function run() {
 			execFileSync("git", ["merge-base", "--is-ancestor", baseline, head], {
 				stdio: "ignore",
 			});
+			// Reconcile every main transition, even when later commits undo a
+			// partially published change. Merge diffs compare against prior main.
 			paths = execFileSync(
 				"git",
-				["diff", "--no-renames", "--name-only", "-z", baseline, head],
+				[
+					"log",
+					"--first-parent",
+					"--diff-merges=first-parent",
+					"--format=",
+					"--no-renames",
+					"--name-only",
+					"-z",
+					`${baseline}..${head}`,
+				],
 				{
 					encoding: "utf8",
 					maxBuffer: 32 * 1024 * 1024,
