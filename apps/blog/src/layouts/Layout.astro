@@ -4,5 +4,6 @@ import SharedLayout from "../../../../packages/shared/src/layouts/Layout.astro";
 ---
 
 <SharedLayout {...Astro.props} showSearch={true} spanishOnly={true}>
+	<slot name="head" slot="head" />
 	<slot />
 </SharedLayout>
