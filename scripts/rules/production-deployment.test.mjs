@@ -114,15 +114,37 @@ describe("production deployment selection", () => {
 			expect(select(baseline, latest)).toBe("targets=portfolio,blog");
 			expect(select(intermediate, latest)).toBe("targets=blog");
 			expect(select("", latest)).toBe("targets=portfolio,blog,api");
+			const partial = commit("apps/api/index", "api");
+			git("revert", "--no-edit", partial);
+			const reverted = git("rev-parse", "HEAD");
+			expect(select(latest, reverted)).toBe("targets=api");
 			git("rm", "apps/portfolio/index");
 			git("commit", "-qm", "deleted portfolio file");
-			expect(select(latest, git("rev-parse", "HEAD"))).toBe(
+			expect(select(reverted, git("rev-parse", "HEAD"))).toBe(
 				"targets=portfolio",
 			);
 		} finally {
 			rmSync(fixture, { recursive: true, force: true });
 		}
 	});
+	it.each(["portfolio", "blog"])(
+		"rechecks main immediately before the %s publication",
+		(component) => {
+			const steps = read(".github/workflows/deploy-production.yml").split(
+				"\n      - name: ",
+			);
+			const index = steps.findIndex((step) =>
+				step.includes(`id: deploy_${component}`),
+			);
+			expect(index).toBeGreaterThan(0);
+			expect(steps[index - 1]).toContain(
+				`if: needs.plan.outputs.${component} == 'true'`,
+			);
+			expect(steps[index - 1]).toContain("git/ref/heads/main");
+			expect(steps[index - 1]).toContain('"$GITHUB_SHA" != "$latest"');
+			expect(steps[index - 1]).toContain("exit 1");
+		},
+	);
 	it("has exactly one production environment job, with no secrets in planning or verification", () => {
 		const workflow = read(".github/workflows/deploy-production.yml");
 		expect([...workflow.matchAll(/^ {4}environment:/gm)]).toHaveLength(1);
