@@ -151,6 +151,9 @@ overrides:
   rehype-katex>katex: 0.19.1
   satori>fflate: 0.8.3
   svgo: "catalog:"
+  # Temporary: SVGO 4.1.0 declares older ranges; remove once upstream accepts patched dependencies.
+  svgo@4.1.0>css-select: 7.0.0
+  svgo@4.1.0>css-what: 8.1.0
   vite: "catalog:"
   sharp: ">=0.35.6"
   ws: ">=8.23.3"
