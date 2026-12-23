@@ -35,6 +35,7 @@ if (!resume) {
 
 const t = useTranslations(currentLocale);
 const title = t("homeTitle");
+const description = t("homeDescription");
 const NUMBER_OF_POSTS = 4;
 const allArticles = await getArticles({
 	lang: currentLocale,
@@ -53,7 +54,7 @@ const personJsonLd = buildPersonJsonLd(
 );
 ---
 
-<Layout title={title}>
+<Layout title={title} description={description}>
 	<script
 		is:inline
 		slot="head"
