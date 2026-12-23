@@ -258,6 +258,19 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
+      - name: Recheck approved revision before portfolio publish
+        if: needs.plan.outputs.portfolio == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$GITHUB_SHA" != "$latest" ]]; then
+            echo "::error::This revision is no longer main; approve the latest production run instead."
+            exit 1
+          fi
+
       - name: Deploy portfolio to Cloudflare Pages
         if: needs.plan.outputs.portfolio == 'true'
         id: deploy_portfolio
@@ -272,6 +285,19 @@ jobs:
           command: pages deploy dist --project-name=yap-portfolio --branch=main
           workingDirectory: apps/portfolio
           packageManager: pnpm
+
+      - name: Recheck approved revision before blog publish
+        if: needs.plan.outputs.blog == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$GITHUB_SHA" != "$latest" ]]; then
+            echo "::error::This revision is no longer main; approve the latest production run instead."
+            exit 1
+          fi
 
       - name: Deploy blog to Cloudflare Pages
         if: needs.plan.outputs.blog == 'true'
