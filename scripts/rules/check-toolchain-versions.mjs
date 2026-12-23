@@ -86,11 +86,11 @@ export function checkToolchainVersions(root = rootDirectory) {
 			),
 		},
 		{
-			source: ".github/workflows/deploy-portfolio.yml",
+			source: ".github/workflows/deploy-production.yml",
 			version: captureVersion(
-				readText(root, ".github/workflows/deploy-portfolio.yml"),
+				readText(root, ".github/workflows/deploy-production.yml"),
 				/^\s*PNPM_VERSION:\s*"([^"]+)"/m,
-				".github/workflows/deploy-portfolio.yml",
+				".github/workflows/deploy-production.yml",
 			),
 		},
 		{

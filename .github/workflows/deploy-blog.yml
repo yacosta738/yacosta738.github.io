@@ -1,28 +1,10 @@
-name: Deploy Blog
+name: Deploy Blog Preview
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "apps/blog/**"
-      - "packages/shared/**"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".github/workflows/deploy-blog.yml"
-      - ".github/actions/**"
   workflow_dispatch:
-    inputs:
-      environment:
-        description: "Deployment environment"
-        required: true
-        type: choice
-        options:
-          - production
-          - preview
-        default: "production"
 
 concurrency:
-  group: deploy-blog-${{ github.ref }}
+  group: deploy-blog-preview-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -39,7 +21,7 @@ jobs:
     permissions:
       contents: read
     environment:
-      name: ${{ inputs.environment || 'production' }}
+      name: preview
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -112,7 +94,7 @@ jobs:
     outputs:
       url: ${{ steps.deploy.outputs.deployment-url }}
     environment:
-      name: ${{ inputs.environment || 'production' }}
+      name: preview
       url: ${{ steps.deploy.outputs.deployment-url }}
     steps:
       - name: Checkout code
@@ -140,7 +122,7 @@ jobs:
           # la branch "preview", que genera una URL de preview y no toca producción.
           # El flag --branch es obligatorio: sin él wrangler autodetecta el branch desde
           # git y, en un checkout detached de Actions, resolvería "HEAD" (deployment preview).
-          command: pages deploy dist --project-name=yap-blog --branch=${{ inputs.environment == 'preview' && 'preview' || 'main' }}
+          command: pages deploy dist --project-name=yap-blog --branch=preview
           # Se despliega desde apps/blog para que wrangler encuentre la carpeta functions/
           # (Pages Functions) en el directorio donde corre el comando, junto a dist/.
           workingDirectory: apps/blog
@@ -148,15 +130,15 @@ jobs:
 
       - name: Deployment summary
         env:
-          DEPLOY_ENV: ${{ inputs.environment == 'preview' && 'preview' || 'production' }}
+          DEPLOY_ENV: preview
           DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url }}
           COMMIT_SHA: ${{ github.sha }}
-          DEPLOY_BRANCH: ${{ inputs.environment == 'preview' && 'preview' || 'main' }}
+          DEPLOY_BRANCH: preview
         run: |
           {
             printf '%s\n\n' '## 🚀 Blog Deployment Complete'
             printf -- '- **Environment**: %s\n' "$DEPLOY_ENV"
             printf -- '- **URL**: %s\n' "$DEPLOY_URL"
-            printf -- '- **Commit**: `%s`\n' "$COMMIT_SHA"
-            printf -- '- **Branch**: `%s`\n' "$DEPLOY_BRANCH"
+            printf -- '- **Commit**: %s\n' "$COMMIT_SHA"
+            printf -- '- **Branch**: %s\n' "$DEPLOY_BRANCH"
           } >> "$GITHUB_STEP_SUMMARY"

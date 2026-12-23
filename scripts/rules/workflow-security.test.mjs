@@ -32,36 +32,42 @@ describe("workflow security rules", () => {
 		},
 	);
 
-	it("does not expose API production deployment from a non-main ref", () => {
-		const workflow = readRepositoryFile(".github/workflows/deploy-api.yml");
+	it("has one protected production deployment with main-only triggers", () => {
+		const workflow = readRepositoryFile(
+			".github/workflows/deploy-production.yml",
+		);
 		const deployJob = getJob(workflow, "deploy");
-
-		expect(deployJob).toContain(workflowDispatchMainGuard);
+		expect(deployJob).toContain("github.ref == 'refs/heads/main'");
 		expect(deployJob).toContain("name: production");
-		expect(workflow).not.toContain("staging");
+		expect(deployJob).toContain("--project-name=yap-blog --branch=main");
+		expect(deployJob).toContain("--project-name=yap-portfolio --branch=main");
+		expect(deployJob).toContain("pnpm run deploy");
 		expect(workflow).not.toContain("inputs.environment");
+		expect(workflow).not.toContain("pull-requests: write");
+		expect(workflow).not.toContain("pull_request_target");
+		expect(workflow.match(/^ {4}environment:/gm)).toHaveLength(1);
+		expect(workflow.replace(deployJob, "")).not.toMatch(
+			/secrets\.(CLOUDFLARE|NOTION|HCAPTCHA)/,
+		);
+		expect(getJob(workflow, "plan")).toContain("actions: read");
+		expect(getJob(workflow, "plan")).toContain("event=push&status=success");
+		expect(getJob(workflow, "plan")).toContain(
+			"Require legacy production runs to finish",
+		);
+		expect(deployJob).toContain("Recheck approved revision before publishing");
 	});
 
 	it.each(["deploy-blog.yml", "deploy-portfolio.yml"])(
-		"routes preview deployments in %s away from the production Pages branch",
+		"keeps %s manual preview-only and away from production",
 		(fileName) => {
 			const workflow = readRepositoryFile(`.github/workflows/${fileName}`);
-			const previewBranchExpression =
-				"$" + "{{ inputs.environment == 'preview' && 'preview' || 'main' }}";
-			expect(workflow).toContain(`--branch=${previewBranchExpression}`);
+			expect(workflow).toContain("--branch=preview");
+			expect(workflow).not.toContain("--branch=main");
+			expect(workflow).not.toMatch(/^ {6}name: production$/m);
+			expect(workflow).not.toMatch(/^ {2}push:/m);
+			expect(workflow).not.toContain("pull-requests: write");
 		},
 	);
-
-	it("does not grant pull-request write access to deployment jobs", () => {
-		for (const [fileName, jobName] of [
-			["deploy-api.yml", "deploy"],
-			["deploy-blog.yml", "deploy"],
-			["deploy-portfolio.yml", "deploy-cloudflare"],
-		]) {
-			const workflow = readRepositoryFile(`.github/workflows/${fileName}`);
-			expect(getJob(workflow, jobName)).not.toContain("pull-requests: write");
-		}
-	});
 
 	it("limits CI secrets to trusted main-push steps and keeps PR permissions read-only", () => {
 		const ci = readRepositoryFile(".github/workflows/ci.yml");
@@ -121,7 +127,7 @@ describe("workflow security rules", () => {
 	it("pins every third-party workflow action to a full commit SHA", () => {
 		const files = [
 			".github/workflows/ci.yml",
-			".github/workflows/deploy-api.yml",
+			".github/workflows/deploy-production.yml",
 			".github/workflows/deploy-blog.yml",
 			".github/workflows/deploy-portfolio.yml",
 			".github/actions/build-api/action.yml",
