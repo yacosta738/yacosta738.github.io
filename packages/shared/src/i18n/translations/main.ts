@@ -7,6 +7,8 @@ export const main: {
 	en: {
 		title: "Portfolio of {name} - {label}",
 		homeTitle: "Yuniel Acosta | Software Engineer & Architect",
+		homeDescription:
+			"Meet Yuniel Acosta, a software engineer and architect building reliable backend systems, with experience in fintech, cloud platforms, and open-source projects.",
 		titleAltText: "Don't go! Come back! {emoji}",
 		welcome: "Welcome to my portfolio",
 		about: "About me",
@@ -86,7 +88,8 @@ export const main: {
 		"table.builtWith": "Built with",
 		"table.link": "Link",
 		viewArchive: "View the Archive",
-		allProjectsDescription: "A big list of things I've worked on",
+		allProjectsDescription:
+			"Explore software projects I've built, including backend systems, open-source tools, and experiments across web, cloud, and fintech.",
 		"progress.aria.label": "Reading progress",
 		// Reading time for posts
 		"post.reading.time": "Reading time: {time}",
@@ -102,6 +105,8 @@ export const main: {
 	es: {
 		title: "Portafolio de {name} - {label}",
 		homeTitle: "Yuniel Acosta | Ingeniero de Software y Arquitecto",
+		homeDescription:
+			"Conoce a Yuniel Acosta, ingeniero de software y arquitecto especializado en sistemas backend confiables, banca, fintech y plataformas en la nube.",
 		titleAltText: "¡No te vayas! ¡Regresa! {emoji}",
 		welcome: "Bienvenido a mi portafolio",
 		about: "Sobre mí",
@@ -181,7 +186,8 @@ export const main: {
 		"table.builtWith": "Hecho con",
 		"table.link": "Enlace",
 		viewArchive: "Ver el Archivo",
-		allProjectsDescription: "Una gran lista de cosas en las que he trabajado",
+		allProjectsDescription:
+			"Explora los proyectos de software que he creado: sistemas backend, herramientas de código abierto y soluciones para la web, la nube y fintech.",
 		"progress.aria.label": "Progreso de lectura",
 		// Reading time for posts
 		"post.reading.time": "Tiempo de lectura: {time}",

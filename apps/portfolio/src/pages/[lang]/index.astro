@@ -40,6 +40,7 @@ if (!resume) {
 
 const t = useTranslations(currentLocale);
 const title = t("homeTitle");
+const description = t("homeDescription");
 const NUMBER_OF_POSTS = 4;
 // Get last $NUMBER_OF_POSTS articles
 const allArticles = await getArticles({
@@ -59,7 +60,7 @@ const personJsonLd = buildPersonJsonLd(
 );
 ---
 
-<Layout title={title}>
+<Layout title={title} description={description}>
 	<script
 		is:inline
 		slot="head"
