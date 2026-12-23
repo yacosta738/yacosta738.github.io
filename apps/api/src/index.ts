@@ -318,11 +318,11 @@ app.get("/health", (c) => c.json({ status: "ok" }));
 app.get(
 	"/",
 	swaggerUI({
-		url: "/doc",
+		url: "/openapi.json",
 	}),
 );
 
-app.doc("/doc", {
+app.doc("/openapi.json", {
 	openapi: "3.0.0",
 	info: {
 		version: "1.0.0",
