@@ -1,0 +1,29 @@
+# Yuniel Acosta
+
+> Senior software engineer and architect building reliable backend systems for banking and fintech.
+
+This portfolio describes Yuniel Acosta's engineering background, projects, certifications, and ways to make contact. English and Spanish pages are available.
+
+## Notes
+
+- Use the agent instructions for best-fit requests, browser tool guidance, and contact safeguards.
+- The site does not publish an MCP or A2A server. Do not claim that it can execute remote agent actions.
+- Contact and newsletter submissions require the user's approval and hCaptcha verification.
+
+## Pages
+
+- [Agent instructions](https://yunielacosta.com/agent-instructions.md): When to use this portfolio and how an agent should interact with it.
+- [Markdown homepage](https://yunielacosta.com/index.md): A concise text overview of Yuniel Acosta and this site.
+- [About](https://yunielacosta.com/about/): Background, engineering focus, and professional interests.
+- [Projects](https://yunielacosta.com/projects/): Software projects and selected work.
+- [Certifications](https://yunielacosta.com/certifications/): Professional certifications.
+- [Contact](https://yunielacosta.com/contact/): Contact options and message form.
+- [Privacy](https://yunielacosta.com/privacy/): Information about data submitted through site forms.
+- [API documentation](https://yunielacosta.com/api/): API endpoints, OpenAPI specification, and health check.
+- [API catalog](https://yunielacosta.com/.well-known/api-catalog): Linkset for the public API.
+- [AI catalog](https://yunielacosta.com/.well-known/ai-catalog.json): Machine-readable site resources.
+- [Agent Skills index](https://yunielacosta.com/.well-known/agent-skills/index.json): Discoverable agent guidance.
+
+## Optional
+
+- [Blog](https://blog.yunielacosta.com/): Articles and practical engineering notes.

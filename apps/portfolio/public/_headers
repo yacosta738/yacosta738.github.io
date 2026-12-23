@@ -45,6 +45,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 # Manifests and configs
+/.well-known/*
+  Cache-Control: public, max-age=3600
+
 /site.webmanifest
   Cache-Control: public, max-age=604800
 
