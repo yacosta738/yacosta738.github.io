@@ -22,8 +22,7 @@ Primary shipped surfaces:
 - **API:** public Worker endpoints `POST /api/contact` and `POST /api/newsletter`
   (`apps/api/src/index.ts`).
 - **Publishing path:** GitHub Actions builds and deploys sites and Worker to Cloudflare using
-  environment secrets (`.github/workflows/deploy-portfolio.yml`,
-  `.github/workflows/deploy-blog.yml`, `.github/workflows/deploy-api.yml`).
+  a protected production job with credentials passed only to the relevant steps (`.github/workflows/deploy-production.yml`).
 
 There is no repository evidence of end-user accounts, tenant data, or a product database. Test and
 fixture code, documentation, generated type declarations, and local-only developer utilities are
@@ -83,8 +82,7 @@ in scope when they affect shipped output or handle deployment credentials.
   part by external GitHub and Sveltia services and must be verified in their deployment settings.
 - `source_to_release: GitHub refs and Actions → Cloudflare deployment` — workflow code, dependency
   inputs, build outputs, and privileged deployment credentials determine what is published
-  (`.github/workflows/deploy-portfolio.yml`, `.github/workflows/deploy-blog.yml`,
-  `.github/workflows/deploy-api.yml`).
+  (`.github/workflows/deploy-production.yml`).
 - `operator_to_runtime: maintainer configuration → build and deployed bindings` — Notion,
   hCaptcha, webhook, CORS, rate-limit, and Cloudflare settings are trusted operator inputs; they
   must not be derived from visitor-controlled values.
@@ -126,12 +124,11 @@ in scope when they affect shipped output or handle deployment credentials.
 - **Source changes and deployment selections:** pull-request code, dependency versions, workflow
   changes, Git refs, and `workflow_dispatch` environment choices influence build/deploy behavior.
   The current local guards and hosted GitHub settings are recorded in Section 8
-  (`.github/workflows/deploy-portfolio.yml`, `.github/workflows/deploy-blog.yml`,
-  `.github/workflows/deploy-api.yml`).
+  (`.github/workflows/deploy-production.yml`).
 - **Operator-managed configuration:** Worker destination URLs, allowed origins, secrets, Notion
   database IDs, CMS auth-service URL, and Cloudflare bindings are privileged inputs. They require
   controlled access outside the request path (`apps/api/wrangler.jsonc`,
-  `apps/portfolio/public/admin/config.yml:6-12`, `.github/workflows/deploy-blog.yml:51-68`).
+  `apps/portfolio/public/admin/config.yml:6-12`, `.github/workflows/deploy-production.yml` (Build blog)).
 
 ## 5. Security Invariants
 

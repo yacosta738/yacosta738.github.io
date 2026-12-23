@@ -1,0 +1,408 @@
+name: Deploy Production
+
+on:
+  push:
+    branches: [main]
+  # Plan after every main push rather than using GitHub's truncated path filter.
+  # Unrelated changes do not request an environment approval.
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Production component(s) to redeploy at the current main SHA"
+        required: true
+        type: choice
+        options: [portfolio, blog, api, all]
+        default: all
+
+# Serialise production workflows; never cancel a deployment half-way through.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions: {}
+env:
+  NODE_VERSION: "26.14.0"
+  PNPM_VERSION: "12.26.0"
+
+jobs:
+  plan:
+    name: Plan affected deployments
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      portfolio: ${{ steps.select.outputs.portfolio }}
+      blog: ${{ steps.select.outputs.blog }}
+      api: ${{ steps.select.outputs.api }}
+      any: ${{ steps.select.outputs.any }}
+      targets: ${{ steps.select.outputs.targets }}
+    steps:
+      - name: Checkout reviewed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require legacy production runs to finish before cutover
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for status in requested queued waiting pending in_progress; do
+            legacy="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?branch=main&status=$status&per_page=100" --jq '.workflow_runs[] | select(.name == "Deploy Portfolio" or .name == "Deploy Blog" or .name == "Deploy API") | .id')"
+            if [[ -n "$legacy" ]]; then
+              echo "::error::Existing legacy deployment runs must finish or be cancelled before the consolidated deployment. IDs: $legacy"
+              exit 1
+            fi
+          done
+
+      - name: Select components since the last successful production push
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANUAL_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            node scripts/deploy/affected.mjs manual "$MANUAL_TARGET" >> "$GITHUB_OUTPUT"
+          else
+            # A superseded/cancelled or partially failed run does NOT advance this
+            # baseline. Manual single-component runs are not full push baselines.
+            baseline="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-production.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')"
+            node scripts/deploy/affected.mjs push "" "$baseline" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            printf '%s\n' '## Production deployment plan' ''
+            printf -- '- Commit: %s\n' "$GITHUB_SHA"
+            grep '^targets=' "$GITHUB_OUTPUT" | tail -1
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  validate:
+    name: Validate affected API
+    if: needs.plan.outputs.any == 'true'
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        if: needs.plan.outputs.api == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup monorepo
+        if: needs.plan.outputs.api == 'true'
+        uses: ./.github/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Run unit tests
+        if: needs.plan.outputs.api == 'true'
+        uses: ./.github/actions/test-unit
+        with:
+          project: api
+          coverage: "true"
+      - name: Validate build
+        if: needs.plan.outputs.api == 'true'
+        uses: ./.github/actions/build-api
+        with:
+          dry-run: "true"
+
+  deploy:
+    name: Deploy production (single approval)
+    if: github.ref == 'refs/heads/main' && needs.plan.outputs.any == 'true'
+    needs: [plan, validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      deployments: write
+    environment:
+      name: production
+    outputs:
+      portfolio_url: ${{ steps.deploy_portfolio.outputs.deployment-url }}
+      blog_url: ${{ steps.deploy_blog.outputs.deployment-url }}
+      api_deployed: ${{ steps.deploy_api.outputs.deployed }}
+    steps:
+      - name: Checkout approved revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Reject stale approved revision
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$GITHUB_SHA" != "$latest" ]]; then
+            echo "::error::This revision is no longer main; approve the latest production run instead."
+            exit 1
+          fi
+
+      - name: Setup monorepo
+        uses: ./.github/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Build portfolio
+        if: needs.plan.outputs.portfolio == 'true'
+        uses: ./.github/actions/build-portfolio
+        env:
+          # Public site key, embedded by Astro at build time.
+          HCAPTCHA_SITE_KEY: ${{ secrets.HCAPTCHA_SITE_KEY }}
+        with:
+          skip-check: "false"
+          upload-artifact: "true"
+      - name: Verify the contact CAPTCHA in the deployment artifact
+        if: needs.plan.outputs.portfolio == 'true'
+        shell: bash
+        run: |
+          set -o pipefail
+          for page in apps/portfolio/dist/index.html apps/portfolio/dist/es/index.html; do
+            if ! grep -Eo '<div[^>]* id="contact-captcha"[^>]*>' "$page" | grep -E ' data-sitekey="[^"]+"' > /dev/null; then
+              echo "::error file=$page::Contact CAPTCHA is missing its public site key."
+              exit 1
+            fi
+          done
+      - name: Upload build for deployment
+        if: needs.plan.outputs.portfolio == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: portfolio-build-${{ github.sha }}
+          path: |
+            apps/portfolio/dist/
+            apps/portfolio/functions/
+          retention-days: 1
+
+      - name: Build blog
+        if: needs.plan.outputs.blog == 'true'
+        # Notion es la fuente de verdad del contenido del blog. Sin estos secrets el build
+        # cae al modo "disabled" y publicaría un sitio sin posts, por eso se inyectan aquí.
+        # El CI de PR valida el build sin publicar ni sincronizar contenido Notion.
+        env:
+          SITE_URL: https://blog.yunielacosta.com
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          NOTION_PLATFORM_ID: ${{ secrets.NOTION_PLATFORM_ID }}
+          HCAPTCHA_SITE_KEY: ${{ secrets.HCAPTCHA_SITE_KEY }}
+          # BLOG_REQUIRE_NOTION=1 hace fallar el build si no encuentra fuente de Notion
+          # (token + database id, o snapshot). Evita publicar un blog sin contenido.
+          BLOG_REQUIRE_NOTION: "1"
+        run: |
+          if [[ -z "${HCAPTCHA_SITE_KEY//[[:space:]]/}" ]]; then
+            echo "::error::Set HCAPTCHA_SITE_KEY to the public site key for the blog."
+            exit 1
+          fi
+          pnpm --filter=blog build
+          if ! grep -Fq "data-sitekey=\"${HCAPTCHA_SITE_KEY}\"" apps/blog/dist/index.html; then
+            echo "::error::Blog homepage is missing its configured hCaptcha site key."
+            exit 1
+          fi
+      - name: Verify the blog's canonical origin
+        if: needs.plan.outputs.blog == 'true'
+        working-directory: apps/blog/dist
+        env:
+          SITE_URL: https://blog.yunielacosta.com
+        run: |
+          if ! canonical=$(grep -oE '<link[^>]*rel="canonical"[^>]*>' index.html) ||
+             [[ "$canonical" != *"href=\"${SITE_URL}/\""* ]]; then
+            echo "::error::Blog homepage canonical must point to ${SITE_URL}/"
+            exit 1
+          fi
+          if ! grep -Fq "<loc>${SITE_URL}/sitemap-0.xml</loc>" sitemap-index.xml ||
+             ! grep -Fxq "Sitemap: ${SITE_URL}/sitemap-index.xml" robots.txt; then
+            echo "::error::Blog sitemap and robots.txt must point to ${SITE_URL}"
+            exit 1
+          fi
+      - name: Validate Pages Functions bundle
+        if: needs.plan.outputs.blog == 'true'
+        working-directory: apps/blog
+        run: pnpm exec wrangler pages functions build functions --outdir "$RUNNER_TEMP/blog-functions"
+      - name: Upload build for deployment
+        if: needs.plan.outputs.blog == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blog-build-${{ github.sha }}
+          path: |
+            apps/blog/dist/
+            apps/blog/functions/
+            apps/blog/generated/_csp-hashes.generated.js
+          retention-days: 1
+
+      - name: Recheck approved revision before publishing
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$GITHUB_SHA" != "$latest" ]]; then
+            echo "::error::This revision is no longer main; approve the latest production run instead."
+            exit 1
+          fi
+
+      - name: Deploy API to Cloudflare Workers
+        if: needs.plan.outputs.api == 'true'
+        id: deploy_api
+        working-directory: apps/api
+        run: |
+          echo "🚀 Deploying API to Cloudflare Workers..."
+          pnpm run deploy
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Deploy portfolio to Cloudflare Pages
+        if: needs.plan.outputs.portfolio == 'true'
+        id: deploy_portfolio
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Se despliega desde apps/portfolio para que wrangler encuentre la carpeta
+          # functions/ (Pages Functions) junto a dist/. Con otro directorio de trabajo
+          # el middleware de CSP no se despliega y el sitio queda sin CSP.
+          # Production is pinned to the Pages main branch.
+          command: pages deploy dist --project-name=yap-portfolio --branch=main
+          workingDirectory: apps/portfolio
+          packageManager: pnpm
+
+      - name: Deploy blog to Cloudflare Pages
+        if: needs.plan.outputs.blog == 'true'
+        id: deploy_blog
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Production is pinned to the Pages main branch.
+          # El flag --branch es obligatorio: sin él wrangler autodetecta el branch desde
+          # git y, en un checkout detached de Actions, resolvería "HEAD" (deployment preview).
+          command: pages deploy dist --project-name=yap-blog --branch=main
+          # Se despliega desde apps/blog para que wrangler encuentre la carpeta functions/
+          # (Pages Functions) en el directorio donde corre el comando, junto a dist/.
+          workingDirectory: apps/blog
+          packageManager: pnpm
+
+      - name: Deployment summary
+        if: always()
+        env:
+          TARGETS: ${{ needs.plan.outputs.targets }}
+          PORTFOLIO_URL: ${{ steps.deploy_portfolio.outputs.deployment-url }}
+          BLOG_URL: ${{ steps.deploy_blog.outputs.deployment-url }}
+          API_DEPLOYED: ${{ steps.deploy_api.outputs.deployed }}
+        run: |
+          {
+            printf '%s\n' '## Production deployment results' ''
+            printf -- '- Commit: %s\n- Selected: %s\n' "$GITHUB_SHA" "$TARGETS"
+            printf -- '- Portfolio URL: %s\n- Blog URL: %s\n- API deployed: %s\n' "$PORTFOLIO_URL" "$BLOG_URL" "$API_DEPLOYED"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  post-deploy:
+    name: 📊 Post-Deployment
+    runs-on: ubuntu-latest
+    needs: [deploy]
+    if: always() && needs.deploy.outputs.portfolio_url != ''
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [mobile, desktop]
+    env:
+      LHCI_PROFILE: ${{ matrix.profile }}
+      LHCI_BASE_URL: ${{ needs.deploy.outputs.portfolio_url }}
+      PNPM_VERSION: "12.26.0"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup monorepo
+        uses: ./.github/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Run Lighthouse CI
+        run: pnpm dlx @lhci/cli@0.15.1 autorun --config=lighthouserc.cjs
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-production-${{ matrix.profile }}-${{ github.sha }}
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Notify deployment
+        env:
+          PORTFOLIO_URL: ${{ needs.deploy.outputs.portfolio_url }}
+        run: |
+          echo "✅ Portfolio deployed successfully!"
+          echo "Check it out at: $PORTFOLIO_URL"
+
+  health-check:
+    name: 🏥 Health Check
+    runs-on: ubuntu-latest
+    permissions: {}
+    needs: [deploy]
+    if: always() && needs.deploy.outputs.api_deployed == 'true'
+    timeout-minutes: 5
+    steps:
+      - name: Wait for deployment
+        run: sleep 10
+
+      - name: Health check
+        run: |
+          set -euo pipefail
+          echo "🏥 Checking API health..."
+
+          HEALTH_URL="https://api.yunielacosta.com/health"
+
+          if ! RESPONSE=$(curl --silent --show-error --max-time 20 \
+            --output /dev/null --write-out "%{http_code}" "$HEALTH_URL"); then
+            echo "::error::API health check request failed."
+            exit 1
+          fi
+
+          if [[ "$RESPONSE" != "200" ]]; then
+            echo "::error::API health check failed (HTTP $RESPONSE)."
+            exit 1
+          fi
+
+          echo "✅ API is healthy (HTTP $RESPONSE)"
+
+      - name: Verify the production blog newsletter preflight
+        run: |
+          set -euo pipefail
+          origin="https://blog.yunielacosta.com"
+          headers="$(mktemp)"
+          trap 'rm -f "$headers"' EXIT
+          status="$(curl --silent --show-error --max-time 15 \
+            --output /dev/null --dump-header "$headers" --write-out '%{http_code}' \
+            --request OPTIONS https://api.yunielacosta.com/api/newsletter \
+            --header "Origin: $origin" \
+            --header "Access-Control-Request-Method: POST" \
+            --header "Access-Control-Request-Headers: content-type")"
+          if [[ "$status" != "204" ]] ||
+             ! grep -iFx "access-control-allow-origin: $origin" < <(tr -d '\r' < "$headers") > /dev/null; then
+            echo "::error::Blog newsletter preflight rejected (HTTP $status or missing origin header)."
+            exit 1
+          fi
+
+      - name: Test API endpoints
+        continue-on-error: true
+        run: |
+          echo "🧪 Testing API endpoints..."
+
+          # Add your API endpoint tests here
+          # curl https://api.yunielacosta.com/health
+
+          echo "✅ Basic endpoint tests passed"

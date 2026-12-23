@@ -1,26 +1,10 @@
-name: Deploy Portfolio
+name: Deploy Portfolio Preview
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "apps/portfolio/**"
-      - "packages/shared/**"
-      - ".github/workflows/deploy-portfolio.yml"
-      - ".github/actions/**"
   workflow_dispatch:
-    inputs:
-      environment:
-        description: "Deployment environment"
-        required: true
-        type: choice
-        options:
-          - production
-          - preview
-        default: "production"
 
 concurrency:
-  group: deploy-portfolio-${{ github.ref }}
+  group: deploy-portfolio-preview-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -35,7 +19,7 @@ jobs:
     permissions:
       contents: read
     environment:
-      name: ${{ inputs.environment || 'production' }}
+      name: preview
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -84,10 +68,10 @@ jobs:
       contents: read
       deployments: write
     outputs:
-      url: ${{ steps.deploy.outputs.url }}
+      url: ${{ steps.deploy.outputs.deployment-url }}
     environment:
-      name: ${{ inputs.environment || 'production' }}
-      url: ${{ steps.deploy.outputs.url }}
+      name: preview
+      url: ${{ steps.deploy.outputs.deployment-url }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,15 +97,15 @@ jobs:
           # functions/ (Pages Functions) junto a dist/. Con otro directorio de trabajo
           # el middleware de CSP no se despliega y el sitio queda sin CSP.
           # El ambiente elegido define la rama de Pages, no la ref que disparó el workflow.
-          command: pages deploy dist --project-name=yap-portfolio --branch=${{ inputs.environment == 'preview' && 'preview' || 'main' }}
+          command: pages deploy dist --project-name=yap-portfolio --branch=preview
           workingDirectory: apps/portfolio
           packageManager: pnpm
 
       - name: Deployment summary
         env:
-          DEPLOYMENT_ENVIRONMENT: ${{ inputs.environment || 'production' }}
-          DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
-          DEPLOYMENT_BRANCH: ${{ inputs.environment == 'preview' && 'preview' || 'main' }}
+          DEPLOYMENT_ENVIRONMENT: preview
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+          DEPLOYMENT_BRANCH: preview
         run: |
           {
             printf '%s\n' '## 🚀 Deployment Complete' ''
@@ -163,13 +147,15 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: lighthouse-${{ inputs.environment || 'production' }}-${{ matrix.profile }}-${{ github.sha }}
+          name: lighthouse-preview-${{ matrix.profile }}-${{ github.sha }}
           path: .lighthouseci/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
 
       - name: Notify deployment
+        env:
+          DEPLOYMENT_URL: ${{ needs.deploy-cloudflare.outputs.url }}
         run: |
           echo "✅ Portfolio deployed successfully!"
-          echo "Check it out at: ${{ needs.deploy-cloudflare.outputs.url }}"
+          echo "Check it out at: $DEPLOYMENT_URL"

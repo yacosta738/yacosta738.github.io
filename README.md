@@ -1,10 +1,13 @@
 # Welcome to my personal monorepo portfolio made with [Astro](https://astro.build)
 
-[![Portfolio deployment](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/deploy-portfolio.yml?label=portfolio%20deploy&style=flat-square)](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/deploy-portfolio.yml)
-[![API deployment](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/deploy-api.yml?label=api%20deploy&style=flat-square)](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/deploy-api.yml)
+[![Production deployment](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/deploy-production.yml?label=production%20deploy&style=flat-square)](https://github.com/yacosta738/yacosta738.github.io/actions)
 [![CI pipeline](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/ci.yml?label=CI&style=flat-square)](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/ci.yml)
 [![Playwright E2E tests (manual)](https://img.shields.io/github/actions/workflow/status/yacosta738/yacosta738.github.io/playwright.yml?label=E2E%20manual&style=flat-square)](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/playwright.yml)
 ![Website status](https://img.shields.io/website?url=https%3A%2F%2Fwww.yunielacosta.com%2F&style=flat-square)
+
+## Production deployments
+
+The [Deploy Production workflow](.github/workflows/deploy-production.yml) selects affected applications after a push to main (unrelated changes never reach the protected job), then requests one approval for their production build and deployment. Manual runs can select portfolio, blog, API, or all, only from main. Preview-only portfolio and blog workflows remain separate. The first consolidated production run conservatively selects all three applications, and refuses to deploy while an older production workflow is waiting or running. Finish or cancel superseded runs first; approve only the current main SHA. Subsequent push runs compare with the last successful consolidated push, so cancelled pending runs do not lose changes. A partial failure does not advance that baseline.
 
 ## Technologies
 
