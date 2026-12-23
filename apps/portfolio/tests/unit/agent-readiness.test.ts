@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 import { GET as getRobotsTxt } from "../../src/pages/robots.txt";
 
@@ -12,12 +13,13 @@ const readSharedFile = (path: string) =>
 		"utf8",
 	);
 
-const readMdxContent = (path: string) =>
-	readPortfolioFile(path)
+const readMdxContent = (path: string) => {
+	const content = readPortfolioFile(path)
 		.replace(/^---[\s\S]*?---\s*/u, "")
-		.replace(/^import .*;?\s*$/gmu, "")
-		.replace(/<[^>]+>/gu, "")
-		.trim();
+		.replace(/^import .*;?\s*$/gmu, "");
+
+	return JSDOM.fragment(content).textContent?.trim() ?? "";
+};
 
 describe("agent readiness resources", () => {
 	it("publishes a structured llms.txt with useful page links", () => {
