@@ -145,6 +145,23 @@ describe("production deployment selection", () => {
 			expect(steps[index - 1]).toContain("exit 1");
 		},
 	);
+	it("audits the public canonical portfolio after publication without changing preview audits", () => {
+		const production = read(".github/workflows/deploy-production.yml");
+		const postDeploy = production
+			.split("\n  post-deploy:\n")[1]
+			.split("\n  health-check:")[0];
+		expect(postDeploy).toContain("needs: [deploy]");
+		expect(postDeploy).toContain("needs.deploy.outputs.portfolio_url != ''");
+		expect(postDeploy).toContain("profile: [mobile, desktop]");
+		expect(postDeploy).toMatch(
+			/^ {6}LHCI_BASE_URL: https:\/\/yunielacosta\.com$/m,
+		);
+
+		const preview = read(".github/workflows/deploy-portfolio.yml");
+		expect(preview).toMatch(
+			/^ {6}LHCI_BASE_URL: \$\{\{ needs\.deploy-cloudflare\.outputs\.url \}\}$/m,
+		);
+	});
 	it("has exactly one production environment job, with no secrets in planning or verification", () => {
 		const workflow = read(".github/workflows/deploy-production.yml");
 		expect([...workflow.matchAll(/^ {4}environment:/gm)]).toHaveLength(1);

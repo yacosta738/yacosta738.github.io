@@ -343,7 +343,8 @@ jobs:
         profile: [mobile, desktop]
     env:
       LHCI_PROFILE: ${{ matrix.profile }}
-      LHCI_BASE_URL: ${{ needs.deploy.outputs.portfolio_url }}
+      # The per-deployment Pages URL may be protected by Cloudflare Access.
+      LHCI_BASE_URL: https://yunielacosta.com
       PNPM_VERSION: "12.26.0"
     steps:
       - name: Checkout code
