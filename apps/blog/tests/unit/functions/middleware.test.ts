@@ -23,6 +23,14 @@ function createContext(pathname: string, method = "GET", assetStatus = 200) {
 }
 
 describe("blog middleware", () => {
+	it("requires immediate revalidation for robots.txt", async () => {
+		const response = await onRequest(createContext("/robots.txt"));
+
+		expect(response.headers.get("Cache-Control")).toBe(
+			"public, max-age=0, must-revalidate",
+		);
+	});
+
 	it.each([
 		["/es", "/"],
 		["/es/blog/", "/"],

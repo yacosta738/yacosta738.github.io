@@ -9,6 +9,7 @@
  *   - GET handler error path (missing `site` throws)
  *   - Content assertions: default-locale rules, non-default locale prefixes, AI bot blocks
  */
+import { readFileSync } from "node:fs";
 import { GET } from "@blog/pages/robots.txt";
 import type { APIContext } from "astro";
 import { describe, expect, it } from "vitest";
@@ -112,5 +113,16 @@ describe("GET /robots.txt", () => {
 		expect(() => GET(makeContext(undefined))).toThrow(
 			"Missing `site` in Astro context",
 		);
+	});
+
+	it("routes robots.txt through Pages Functions for cache policy headers", () => {
+		const routes = JSON.parse(
+			readFileSync(
+				new URL("../../../public/_routes.json", import.meta.url),
+				"utf8",
+			),
+		) as { exclude: string[] };
+
+		expect(routes.exclude).not.toContain("/robots.txt");
 	});
 });

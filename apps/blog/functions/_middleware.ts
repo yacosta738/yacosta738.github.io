@@ -200,6 +200,9 @@ export async function onRequest(
 					homepage: isHomepage,
 					markdown: isHomepage && prefersMarkdown,
 				});
+	if (url.pathname === "/robots.txt") {
+		response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+	}
 	response.headers.set("Content-Security-Policy", CSP_HEADER_VALUE);
 	return response;
 }
