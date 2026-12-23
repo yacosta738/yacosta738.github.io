@@ -39,6 +39,31 @@ describe("API Worker", () => {
 			expect(contentType).toContain("text/html");
 		});
 
+		it("serves the OpenAPI document at a dedicated production endpoint", async () => {
+			const request = new Request("http://localhost/openapi.json");
+			const productionEnv = {
+				...mockEnv,
+				APP_ENV: "production",
+				RATE_LIMIT_KV: {
+					get: vi.fn().mockResolvedValue(null),
+					put: vi.fn().mockResolvedValue(undefined),
+				},
+			};
+
+			const response = await app.fetch(request, productionEnv, undefined);
+
+			expect(response.status).toBe(200);
+			const document = await response.json();
+			expect(document).toMatchObject({
+				openapi: "3.0.0",
+				info: { title: "YAP API" },
+				paths: {
+					"/api/contact": expect.any(Object),
+					"/api/newsletter": expect.any(Object),
+				},
+			});
+		});
+
 		it.each(["/", "/doc"])(
 			"does not expose Swagger at %s in production",
 			async (path) => {

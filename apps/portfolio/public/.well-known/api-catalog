@@ -1,0 +1,25 @@
+{
+	"linkset": [
+		{
+			"anchor": "https://api.yunielacosta.com/",
+			"service-desc": [
+				{
+				"href": "https://api.yunielacosta.com/openapi.json",
+				"type": "application/json"
+			}
+			],
+			"service-doc": [
+				{
+				"href": "https://yunielacosta.com/api/",
+				"type": "text/html"
+				}
+			],
+			"status": [
+				{
+					"href": "https://api.yunielacosta.com/health",
+					"type": "application/json"
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,62 @@
+{
+	"specVersion": "1.0",
+	"entries": [
+		{
+			"identifier": "urn:air:yunielacosta.com:portfolio-homepage:markdown",
+			"type": "text/markdown",
+			"displayName": "Yuniel Acosta portfolio overview",
+			"description": "A Markdown overview of Yuniel Acosta's engineering background and portfolio pages.",
+			"url": "https://yunielacosta.com/index.md",
+			"representativeQueries": [
+				"What backend engineering experience does Yuniel Acosta have?",
+				"Which technologies does Yuniel work with?",
+				"Where can I find Yuniel Acosta's portfolio projects?"
+			]
+		},
+		{
+			"identifier": "urn:air:yunielacosta.com:agent-instructions:markdown",
+			"type": "text/markdown",
+			"displayName": "Agent instructions",
+			"description": "Use cases, browser tool guidance, and safe contact instructions for agents.",
+			"url": "https://yunielacosta.com/agent-instructions.md",
+			"representativeQueries": [
+				"When should an agent use Yuniel Acosta's portfolio?",
+				"How can an agent contact Yuniel safely?"
+			]
+		},
+		{
+			"identifier": "urn:air:yunielacosta.com:api-catalog:linkset",
+			"type": "application/linkset+json",
+			"displayName": "Yuniel Acosta API catalog",
+			"description": "A linkset that identifies the API's OpenAPI document, human-readable documentation, and health check.",
+			"url": "https://yunielacosta.com/.well-known/api-catalog",
+			"representativeQueries": [
+				"Where is the OpenAPI specification for Yuniel Acosta's API?",
+				"How can I check the API service status?"
+			]
+		},
+		{
+			"identifier": "urn:air:yunielacosta.com:api:openapi",
+			"type": "application/json",
+			"displayName": "YAP API OpenAPI document",
+			"description": "OpenAPI specification for the production contact and newsletter endpoints.",
+			"url": "https://api.yunielacosta.com/openapi.json",
+			"representativeQueries": [
+				"Which endpoints does the YAP API expose?",
+				"What request schema does the contact API accept?",
+				"How does the newsletter API work?"
+			]
+		},
+		{
+			"identifier": "urn:air:yunielacosta.com:agent-skills:index",
+			"type": "application/json",
+			"displayName": "Agent Skills discovery index",
+			"description": "An index of the site's published instructions for agents.",
+			"url": "https://yunielacosta.com/.well-known/agent-skills/index.json",
+			"representativeQueries": [
+				"Which agent skills does Yuniel Acosta publish?",
+				"Where are the instructions for using this portfolio?"
+			]
+		}
+	]
+}

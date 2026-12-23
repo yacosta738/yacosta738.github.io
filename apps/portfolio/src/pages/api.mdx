@@ -1,0 +1,22 @@
+---
+layout: "@/layouts/Page.astro"
+title: "API Documentation"
+description: "Public documentation and discovery links for Yuniel Acosta's portfolio API."
+prerender: true
+---
+
+import PageHeadline from "@/components/atoms/PageHeadline.astro";
+
+<PageHeadline title={frontmatter.title} />
+
+The portfolio API is hosted at [api.yunielacosta.com](https://api.yunielacosta.com/). It provides endpoints for the site's contact and newsletter forms, plus a health check. The machine-readable [OpenAPI document](https://api.yunielacosta.com/openapi.json) describes the production API routes and request schemas. The interactive Swagger UI is available only in development.
+
+## Available endpoints
+
+- `GET https://api.yunielacosta.com/health` returns a JSON health status.
+- `POST https://api.yunielacosta.com/api/contact` accepts a contact form submission.
+- `POST https://api.yunielacosta.com/api/newsletter` accepts a newsletter subscription request.
+
+The submission endpoints validate their input, apply request limits, and require the site's configured verification and processing workflow. Use the OpenAPI document as the source of truth for request and response schemas. A successful health response confirms that the API worker is responding; it does not guarantee that an external notification or newsletter provider is available.
+
+The [API catalog](https://yunielacosta.com/.well-known/api-catalog) links the OpenAPI description, this page, and the health endpoint. The API does not provide an MCP or A2A interface. Do not treat the public website or these form endpoints as a general-purpose tool service, and do not submit user data without explicit approval.

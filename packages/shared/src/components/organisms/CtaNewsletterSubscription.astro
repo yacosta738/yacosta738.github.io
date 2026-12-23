@@ -14,6 +14,19 @@ interface Props extends HTMLAttributes<"section"> {
 const { title, description, formId, ...attrs } = Astro.props as Props;
 const currentLocale = Astro.currentLocale as Lang;
 const t = useTranslations(currentLocale);
+const webMcpFormAttributes = {
+	toolname: "subscribe_to_newsletter",
+	tooldescription: t({
+		en: "Subscribe to Yuniel Acosta's newsletter after the user confirms the subscription.",
+		es: "Suscribe a la persona al boletín de Yuniel Acosta después de que confirme la suscripción.",
+	}),
+};
+const webMcpEmailAttributes = {
+	toolparamdescription: t({
+		en: "Where to send the newsletter issues you choose to receive.",
+		es: "Dónde enviar los números del boletín que elijas recibir.",
+	}),
+};
 
 import { HCAPTCHA_SITE_KEY } from "astro:env/client";
 ---
@@ -50,6 +63,7 @@ import { HCAPTCHA_SITE_KEY } from "astro:env/client";
 				<form
 					id="newsletter-form"
 					class="flex flex-row gap-4 mt-6 w-full max-w-md"
+					{...webMcpFormAttributes}
 					novalidate
 				>
 					<!-- Honeypot to reduce spam (should remain empty) -->
@@ -72,6 +86,7 @@ import { HCAPTCHA_SITE_KEY } from "astro:env/client";
 							type="email"
 							id="newsletter-email"
 							name="email"
+							{...webMcpEmailAttributes}
 							autocomplete="email"
 							placeholder={t("cta.email_placeholder")}
 							required

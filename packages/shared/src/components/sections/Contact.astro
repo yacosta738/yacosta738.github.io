@@ -8,6 +8,39 @@ import { type Lang, useTranslations } from "@/i18n";
 import OptimizedPicture from "../atoms/OptimizedPicture.astro";
 
 const t = useTranslations(Astro.currentLocale as Lang);
+const webMcpFormAttributes = {
+	toolname: "send_contact_message",
+	tooldescription: t({
+		en: "Send a message to Yuniel Acosta after the user approves the final message.",
+		es: "Envía un mensaje a Yuniel Acosta después de que la persona apruebe el mensaje final.",
+	}),
+};
+const webMcpFieldAttributes = {
+	name: {
+		toolparamdescription: t({
+			en: "Your name so Yuniel can address the reply to you.",
+			es: "Tu nombre para que Yuniel pueda dirigirse a ti en la respuesta.",
+		}),
+	},
+	email: {
+		toolparamdescription: t({
+			en: "Where Yuniel can send a reply to this message.",
+			es: "Dónde puede enviarte Yuniel la respuesta a este mensaje.",
+		}),
+	},
+	subject: {
+		toolparamdescription: t({
+			en: "The topic of your message.",
+			es: "El tema de tu mensaje.",
+		}),
+	},
+	message: {
+		toolparamdescription: t({
+			en: "The message you want Yuniel to receive.",
+			es: "El mensaje que quieres enviarle a Yuniel.",
+		}),
+	},
+};
 ---
 
 <Section title={t("contact.title")} id="contact">
@@ -34,6 +67,7 @@ const t = useTranslations(Astro.currentLocale as Lang);
 			<form
 				id="contact-form"
 				class="space-y-6"
+				{...webMcpFormAttributes}
 				data-module-load-error={t("contact.form.load.error")}
 				novalidate
 			>
@@ -62,6 +96,7 @@ const t = useTranslations(Astro.currentLocale as Lang);
 							type="text"
 							id="name"
 							name="name"
+							{...webMcpFieldAttributes.name}
 							autocomplete="name"
 							placeholder={t("contact.name_placeholder")}
 							required
@@ -85,6 +120,7 @@ const t = useTranslations(Astro.currentLocale as Lang);
 							type="email"
 							id="email"
 							name="email"
+							{...webMcpFieldAttributes.email}
 							autocomplete="email"
 							placeholder={t("contact.email_placeholder")}
 							required
@@ -108,6 +144,7 @@ const t = useTranslations(Astro.currentLocale as Lang);
 							type="text"
 							id="subject"
 							name="subject"
+							{...webMcpFieldAttributes.subject}
 							autocomplete="off"
 							placeholder={t("contact.subject_placeholder")}
 							required
@@ -130,6 +167,7 @@ const t = useTranslations(Astro.currentLocale as Lang);
 							data-test="contact-message"
 							id="message"
 							name="message"
+							{...webMcpFieldAttributes.message}
 							rows="4"
 							autocomplete="off"
 							placeholder={t("contact.message_placeholder")}
