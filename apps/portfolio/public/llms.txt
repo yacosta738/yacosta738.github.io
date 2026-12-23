@@ -1,0 +1,17 @@
+# Yuniel Acosta — Software Engineer & Architect
+
+> Bilingual professional portfolio covering software engineering, architecture, projects and certifications.
+
+## English
+
+- [Portfolio](https://yunielacosta.com/): Professional overview and experience.
+- [About](https://yunielacosta.com/about/): Background and engineering experience.
+- [Projects](https://yunielacosta.com/projects/): Selected software projects.
+- [Certifications](https://yunielacosta.com/certifications/): Professional certifications.
+
+## Español
+
+- [Portafolio](https://yunielacosta.com/es/): Trayectoria y experiencia profesional.
+- [Sobre mí](https://yunielacosta.com/es/about/): Perfil y experiencia en ingeniería.
+- [Proyectos](https://yunielacosta.com/es/projects/): Proyectos de software destacados.
+- [Certificaciones](https://yunielacosta.com/es/certificaciones/): Certificaciones profesionales.
