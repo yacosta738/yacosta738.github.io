@@ -11,6 +11,7 @@ const getRobotsTxt = (sitemapURL: URL) => {
 
 	return `# robots.txt - dynamically generated
 # ${sitemapURL.origin}
+Content-Signal: ai-train=no, search=yes, ai-input=no
 
 # Default: allow all
 User-agent: *

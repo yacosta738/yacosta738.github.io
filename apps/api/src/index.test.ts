@@ -165,6 +165,27 @@ describe("API Worker", () => {
 	});
 
 	describe("API Routes", () => {
+		it.each(["/api/contact", "/api/newsletter"])(
+			"returns validation errors matching the documented schema for %s",
+			async (path) => {
+				const request = new Request(`http://localhost${path}`, {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({}),
+				});
+				const response = await app.fetch(request, mockEnv, undefined);
+
+				expect(response.status).toBe(400);
+				expect(response.headers.get("content-type")).toContain(
+					"application/json",
+				);
+				expect(await response.json()).toMatchObject({
+					success: false,
+					message: expect.any(String),
+				});
+			},
+		);
+
 		it("should have contact endpoint", async () => {
 			const request = new Request("http://localhost/api/contact", {
 				method: "POST",

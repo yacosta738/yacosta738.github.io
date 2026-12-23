@@ -55,7 +55,7 @@
   Cache-Control: public, max-age=604800
 
 /robots.txt
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=0, must-revalidate
 
 /sitemap*.xml
   Cache-Control: public, max-age=86400

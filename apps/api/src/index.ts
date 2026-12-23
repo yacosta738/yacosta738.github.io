@@ -110,7 +110,13 @@ const newsletterRoute = createRoute({
 });
 
 // --- Hono App Initialization ---
-const app = new OpenAPIHono<{ Bindings: Env }>();
+const app = new OpenAPIHono<{ Bindings: Env }>({
+	defaultHook: (result, c) => {
+		if (!result.success) {
+			return c.json({ success: false, message: "Invalid request" }, 400);
+		}
+	},
+});
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
 const MAX_REQUEST_BODY_SIZE = 32 * 1024;
