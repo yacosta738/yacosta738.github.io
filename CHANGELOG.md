@@ -1,5 +1,25 @@
 # Changelog
 
+## [8.1.0](https://github.com/yacosta738/yacosta738.github.io/compare/v8.0.0...v8.1.0) (2026-12-24)
+
+
+### Features
+
+* **agent-readiness:** align discovery and API contracts ([#2185](https://github.com/yacosta738/yacosta738.github.io/issues/2185)) ([9dcd0be](https://github.com/yacosta738/yacosta738.github.io/commit/9dcd0be1b099c06580e525437d9f1458a859029a))
+* **portfolio:** improve agent readiness ([#2182](https://github.com/yacosta738/yacosta738.github.io/issues/2182)) ([9d69a88](https://github.com/yacosta738/yacosta738.github.io/commit/9d69a88b26f7dedfe8091f8ccdd21b9164e287cc))
+* **seo:** add published blog llms.txt discovery ([#2183](https://github.com/yacosta738/yacosta738.github.io/issues/2183)) ([715f5ee](https://github.com/yacosta738/yacosta738.github.io/commit/715f5ee9f6737bfbf67d55c9e11d4922cb403f81))
+
+
+### Bug Fixes
+
+* **agent-readiness:** revalidate robots.txt at edge ([#2187](https://github.com/yacosta738/yacosta738.github.io/issues/2187)) ([8de487d](https://github.com/yacosta738/yacosta738.github.io/commit/8de487d31952a482455e59f70f55cc19f832fea0))
+* **ci:** audit the canonical portfolio after production deploy ([#2188](https://github.com/yacosta738/yacosta738.github.io/issues/2188)) ([84982f8](https://github.com/yacosta738/yacosta738.github.io/commit/84982f8b67fc43fee4723fc955a2b14709b6b91d))
+* **ci:** reconcile reverted deployments and recheck main ([#2186](https://github.com/yacosta738/yacosta738.github.io/issues/2186)) ([24326b5](https://github.com/yacosta738/yacosta738.github.io/commit/24326b5b6c23e541f31d7d84c7e5e1b82b1a66b0))
+* **deps:** Lock file maintenance ([#2142](https://github.com/yacosta738/yacosta738.github.io/issues/2142)) ([3484d3a](https://github.com/yacosta738/yacosta738.github.io/commit/3484d3a4735c6aa947db516f49cff97048bb08b8))
+* **deps:** remediate SVG selector security advisories ([#2189](https://github.com/yacosta738/yacosta738.github.io/issues/2189)) ([571fc9a](https://github.com/yacosta738/yacosta738.github.io/commit/571fc9a7b4d43f84cf50bba342be6999b19eac93))
+* **docs:** repair portfolio discovery links ([#2191](https://github.com/yacosta738/yacosta738.github.io/issues/2191)) ([23fd2b4](https://github.com/yacosta738/yacosta738.github.io/commit/23fd2b420f8d7d0241cc558b21379bc180e71837))
+* **portfolio:** improve SEO metadata and remove invalid en routes ([#2180](https://github.com/yacosta738/yacosta738.github.io/issues/2180)) ([acf059e](https://github.com/yacosta738/yacosta738.github.io/commit/acf059e7f1d67b1e24ed6d7e3e9556ad8e9f9077))
+
 ## [8.0.0](https://github.com/yacosta738/yacosta738.github.io/compare/v7.0.2...v8.0.0) (2026-12-22)
 
 ### ⚠ BREAKING CHANGES
