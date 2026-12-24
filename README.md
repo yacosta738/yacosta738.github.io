@@ -7,7 +7,7 @@
 
 ## Production deployments
 
-The [Deploy Production workflow](.github/workflows/deploy-production.yml) selects affected applications after a push to main (unrelated changes never reach the protected job), then requests one approval for their production build and deployment. Manual runs can select portfolio, blog, API, or all, only from main. Preview-only portfolio and blog workflows remain separate. The first consolidated production run conservatively selects all three applications, and refuses to deploy while an older production workflow is waiting or running. Finish or cancel superseded runs first; approve only the current main SHA. Subsequent push runs compare with the last successful consolidated push, so cancelled pending runs do not lose changes. A partial failure does not advance that baseline.
+The [Deploy Production workflow](https://github.com/yacosta738/yacosta738.github.io/actions/workflows/deploy-production.yml) selects affected applications after a push to main (unrelated changes never reach the protected job), then requests one approval for their production build and deployment. Manual runs can select portfolio, blog, API, or all, only from main. Preview-only portfolio and blog workflows remain separate. The first consolidated production run conservatively selects all three applications, and refuses to deploy while an older production workflow is waiting or running. Finish or cancel superseded runs first; approve only the current main SHA. Subsequent push runs compare with the last successful consolidated push, so cancelled pending runs do not lose changes. A partial failure does not advance that baseline.
 
 ## Technologies
 
