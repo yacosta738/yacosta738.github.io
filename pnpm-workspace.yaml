@@ -20,7 +20,7 @@ catalog:
   # API and Cloudflare
   "@cloudflare/workers-types": ^5.20261203.1
   "@faker-js/faker": ^10.6.0
-  "@hono/swagger-ui": 0.6.3
+  "@hono/swagger-ui": 0.6.5
   "@hono/zod-openapi": 1.6.4
   "@iconify-json/lucide": ^1.2.167
   "@iconify-json/mdi": ^1.2.3
@@ -149,7 +149,7 @@ overrides:
   miniflare>undici: 8.14.1
   picomatch: "catalog:"
   rehype-katex>katex: 0.19.1
-  satori>fflate: 0.8.3
+  satori>fflate: 0.8.4
   svgo: "catalog:"
   # Temporary: SVGO 4.1.0 declares older ranges; remove once upstream accepts patched dependencies.
   svgo@4.1.0>css-select: 7.0.0

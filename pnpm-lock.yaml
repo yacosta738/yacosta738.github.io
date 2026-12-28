@@ -214,8 +214,8 @@ catalogs:
       specifier: ^10.6.0
       version: 10.6.0
     '@hono/swagger-ui':
-      specifier: 0.6.3
-      version: 0.6.3
+      specifier: 0.6.5
+      version: 0.6.5
     '@hono/zod-openapi':
       specifier: 1.6.4
       version: 1.6.4
@@ -401,7 +401,7 @@ overrides:
   miniflare>undici: 8.14.1
   picomatch: ^4.0.7
   rehype-katex>katex: 0.19.1
-  satori>fflate: 0.8.3
+  satori>fflate: 0.8.4
   svgo: ^4.1.0
   svgo@4.1.0>css-select: 7.0.0
   svgo@4.1.0>css-what: 8.1.0
@@ -439,7 +439,7 @@ importers:
     dependencies:
       '@hono/swagger-ui':
         specifier: 'catalog:'
-        version: 0.6.3(hono@4.13.28)
+        version: 0.6.5(hono@4.13.28)
       '@hono/zod-openapi':
         specifier: 'catalog:'
         version: 1.6.4(hono@4.13.28)(zod@4.6.7)
@@ -1566,8 +1566,8 @@ packages:
     resolution: {integrity: sha512-3RQHgEtvL1Frl/d1cSreo7qhJ3Gk1OdNUai/CtZ8G+wYeRQnJih3s9xJ9/kgYekPQRdwgh0HXRPqMlzWGwivIQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || ^23.5.0 || >=24.0.0, npm: '>=10'}
 
-  '@hono/swagger-ui@0.6.3':
-    resolution: {integrity: sha512-shRXUV9E71kIdjF8+1xK/ocPrHNngy+mLA7ZlKmZ0wJxPeA2Lv60z1iIlV8fjJgz4qVtZty/Dzh5DolhmG//JA==}
+  '@hono/swagger-ui@0.6.5':
+    resolution: {integrity: sha512-2zTQSYn68kMs4kHRe6JgjwOIQ5aw2LEp8ceomQIM20CMb9vcgqh3mbz2Y3B9bu7qRoYGXN3pJ0SZTJNaWfacbw==}
     peerDependencies:
       hono: '>=4.0.0'
 
@@ -2939,9 +2939,6 @@ packages:
 
   fflate@0.7.5:
     resolution: {integrity: sha512-QieYf//cis6ywHNi5qW1+PXPQ4bC+XVJAtS4AXIML8P76GroEiOxm/oQtn1f02UkJY1+KsXMJcC+R2v/Eg4G3g==}
-
-  fflate@0.8.3:
-    resolution: {integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==}
 
   fflate@0.8.4:
     resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
@@ -4898,7 +4895,7 @@ snapshots:
 
   '@faker-js/faker@10.6.0': {}
 
-  '@hono/swagger-ui@0.6.3(hono@4.13.28)':
+  '@hono/swagger-ui@0.6.5(hono@4.13.28)':
     dependencies:
       hono: 4.13.28
 
@@ -6236,8 +6233,6 @@ snapshots:
       picomatch: 4.0.7
 
   fflate@0.7.5: {}
-
-  fflate@0.8.3: {}
 
   fflate@0.8.4: {}
 
@@ -7589,7 +7584,7 @@ snapshots:
       css-to-react-native: 3.2.0
       emoji-regex-xs: 2.0.1
       escape-html: 1.0.3
-      fflate: 0.8.3
+      fflate: 0.8.4
       harfbuzzjs: 0.10.0
       linebreak: 1.1.0
       parse-css-color: 0.2.1
