@@ -17,8 +17,6 @@ remotes:
       - hooks/markdown-lint/.lefthook.yaml
       # A linter for YAML files.
       - hooks/yamllint/.lefthook.yaml
-      # validate the JSON files
-      - hooks/jsonlint/.lefthook.yaml
 
 pre-commit:
   parallel: false
@@ -27,6 +25,13 @@ pre-commit:
       glob: "*.{astro,css,cjs,html,js,json,jsonc,mjs,scss,ts,tsx,jsx}"
       run: pnpm exec biome check {staged_files} --write
       stage_fixed: true
+    # Validate JSON without rewriting files already formatted by Biome.
+    jsonlint:
+      glob: "*.json"
+      run: |
+        docker run --rm -v "$(pwd):/code:ro" \
+          pipelinecomponents/jsonlint:0.19.1 \
+          jsonlint {staged_files} -q
     git-update:
       run: git update-index --again
     agentsync-apply:
