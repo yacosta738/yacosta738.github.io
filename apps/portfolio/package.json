@@ -53,7 +53,7 @@
 		"wrangler": "catalog:"
 	},
 	"name": "portfolio",
-	"packageManager": "pnpm@12.26.0",
+	"packageManager": "pnpm@12.31.0",
 	"scripts": {
 		"astro": "astro",
 		"build": "cross-env NOTION_LOADER=0 astro sync && cross-env NOTION_LOADER=0 tsc --noEmit --runExternalCode && cross-env NOTION_LOADER=0 astro build",
@@ -83,5 +83,5 @@
 		"test:unit:coverage": "vitest run --coverage"
 	},
 	"type": "module",
-	"version": "0.0.20"
+	"version": "0.0.21"
 }

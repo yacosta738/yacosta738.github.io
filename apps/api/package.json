@@ -17,7 +17,7 @@
 		"wrangler": "catalog:"
 	},
 	"name": "yap-api",
-	"packageManager": "pnpm@12.26.0",
+	"packageManager": "pnpm@12.31.0",
 	"private": true,
 	"scripts": {
 		"build": "echo '🚀 Validating configuration...' && wrangler deploy --dry-run",
@@ -32,5 +32,5 @@
 		"test:unit:coverage": "vitest run --coverage",
 		"test:watch": "vitest"
 	},
-	"version": "0.0.10"
+	"version": "0.0.11"
 }
