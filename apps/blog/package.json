@@ -60,7 +60,7 @@
 		"wrangler": "catalog:"
 	},
 	"name": "blog",
-	"packageManager": "pnpm@12.26.0",
+	"packageManager": "pnpm@12.31.0",
 	"scripts": {
 		"astro": "astro",
 		"build": "node ./scripts/run-astro-command.mjs build",
@@ -97,5 +97,5 @@
 		"test:unit:coverage": "vitest run --coverage"
 	},
 	"type": "module",
-	"version": "0.0.23"
+	"version": "0.0.24"
 }
