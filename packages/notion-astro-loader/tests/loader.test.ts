@@ -9,8 +9,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { notionLoader } from "../src/loader.js";
 import { NotionPageRenderer } from "../src/render.js";
 
-const SAMPLE_BYTES = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
-
 interface StoredEntry {
 	id: string;
 	digest?: string;
@@ -141,12 +139,15 @@ function createNotionFetch(
 	failingPageIds = new Set<string>(),
 ) {
 	return async (input: string | URL | Request): Promise<Response> => {
-		const url = typeof input === "string" ? input : input.toString();
+		const url =
+			typeof input === "string"
+				? input
+				: input instanceof Request
+					? input.url
+					: input.toString();
+		const { pathname } = new URL(url);
 
-		if (url.includes("amazonaws.com")) {
-			return new Response(SAMPLE_BYTES, { status: 200 });
-		}
-		if (url.includes("/databases/")) {
+		if (pathname.includes("/databases/")) {
 			return new Response(
 				JSON.stringify({
 					object: "database",
@@ -157,7 +158,7 @@ function createNotionFetch(
 				{ status: 200, headers: { "content-type": "application/json" } },
 			);
 		}
-		if (url.includes("/data_sources/ds-1/query")) {
+		if (pathname.includes("/data_sources/ds-1/query")) {
 			return new Response(
 				JSON.stringify({
 					object: "list",
@@ -168,7 +169,7 @@ function createNotionFetch(
 				{ status: 200, headers: { "content-type": "application/json" } },
 			);
 		}
-		if (url.includes("/data_sources/ds-1")) {
+		if (pathname.includes("/data_sources/ds-1")) {
 			return new Response(
 				JSON.stringify({
 					object: "data_source",
@@ -180,7 +181,7 @@ function createNotionFetch(
 			);
 		}
 
-		const match = url.match(/\/blocks\/([^/]+)\/children/);
+		const match = pathname.match(/\/blocks\/([^/]+)\/children/);
 		if (match?.[1]) {
 			const pageId = match[1];
 			if (blockDelayMs > 0) {
