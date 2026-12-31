@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from "astro/types";
 import SocialMediaShare from "@/components/molecules/SocialMediaShare.astro";
 import { type Lang, useTranslations } from "@/i18n";
+import { resolveLocaleFromUrl } from "@/i18n/utils/resolveLocaleFromUrl";
 import { cn } from "@/lib/utils";
 import ReadingTime from "../atoms/ReadingTime.astro";
 
@@ -13,8 +14,10 @@ interface Props extends HTMLAttributes<"div"> {
 	minutesRead: string;
 }
 
-const currentLocale = Astro.currentLocale as Lang;
+const currentLocale = (Astro.currentLocale ??
+	resolveLocaleFromUrl(Astro.url, Astro.params.lang)) as Lang;
 const t = useTranslations(currentLocale);
+const progressLabel = t("progress.aria.label");
 const {
 	title,
 	description,
@@ -28,11 +31,12 @@ const {
 <div
 	id="progress-bar"
 	class={cn(
-		"fixed -top-[80px] left-0 w-full h-22 px-4 lg:px-12 z-40 opacity-0 flex items-center justify-between gap-8 border-b border-transparent transition-[top,opacity,transform] duration-300 ease-in-out",
+		"fixed -top-[80px] left-0 w-full h-22 px-4 lg:px-12 z-40 opacity-0 invisible flex items-center justify-between gap-8 border-b border-transparent transition-[top,opacity,transform,visibility] duration-300 ease-in-out",
 		"bg-background/75 backdrop-blur-md supports-[backdrop-filter]:bg-background-secondary/75",
 		attr.class,
 	)}
 	data-progress-bar
+	inert
 >
 	<div
 		class="container mx-auto flex items-center justify-between h-full"
@@ -40,11 +44,15 @@ const {
 	>
 		<div class="flex items-center gap-2.5">
 			<span
-				class="font-inter text-sm md:text-xl font-semibold leading-[130%] tracking-tighter text-foreground"
+				class="font-inter text-sm md:text-xl font-semibold leading-[130%] tracking-tighter text-[#f8fafc]"
 			>
 				{title}
 			</span>
-			<ReadingTime readingTime={minutesRead} currentLocale={currentLocale} />
+			<ReadingTime
+				readingTime={minutesRead}
+				currentLocale={currentLocale}
+				class="text-[#e2e8f0] dark:text-[#e2e8f0]"
+			/>
 		</div>
 		<div class="hidden md:flex items-center justify-center">
 			<SocialMediaShare
@@ -60,7 +68,8 @@ const {
 		<progress
 			id="progress-indicator"
 			class="reading-progress-indicator"
-			aria-label={`${t("progress.aria.label")}: 0%`}
+			aria-label={`${progressLabel}: 0%`}
+			data-progress-label={progressLabel}
 			max="100"
 			value="0"
 		></progress>
@@ -242,11 +251,13 @@ body:has([data-header-scroll]:not(.hide))
 				Math.min(100, ((scrollY - scrollStart) / scrollDistance) * 100),
 			);
 			const roundedProgress = Math.round(progress);
+			const progressLabel =
+				progressIndicator.dataset.progressLabel || "Reading progress";
 
 			progressIndicator.value = progress;
 			progressIndicator.setAttribute(
 				"aria-label",
-				`Reading progress: ${roundedProgress}%`,
+				`${progressLabel}: ${roundedProgress}%`,
 			);
 		};
 
@@ -260,16 +271,19 @@ body:has([data-header-scroll]:not(.hide))
 				scrollY < articleRect.top + articleRect.height - window.innerHeight / 4;
 
 			progressBar.toggleAttribute("data-reading-active", shouldShow);
+			progressBar.inert = !shouldShow;
 
 			if (shouldShow && !isVisible) {
 				progressBar.style.top = "0";
 				progressBar.style.opacity = "1";
 				progressBar.style.transform = "translateY(0)";
+				progressBar.style.visibility = "visible";
 				isVisible = true;
 			} else if (!shouldShow && isVisible) {
 				progressBar.style.top = "-80px";
 				progressBar.style.opacity = "0";
 				progressBar.style.transform = "translateY(-100%)";
+				progressBar.style.visibility = "hidden";
 				isVisible = false;
 			}
 		};
@@ -293,6 +307,8 @@ body:has([data-header-scroll]:not(.hide))
 		progressBar.style.position = "fixed";
 		progressBar.style.top = "-80px";
 		progressBar.style.opacity = "0";
+		progressBar.style.visibility = "hidden";
+		progressBar.inert = true;
 		updateNavigationHeight();
 		progressBar.style.zIndex = "40";
 

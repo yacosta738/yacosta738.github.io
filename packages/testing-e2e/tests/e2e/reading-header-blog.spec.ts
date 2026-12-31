@@ -21,18 +21,19 @@ for (const colorScheme of ["light", "dark"] as const) {
 					(y) => window.scrollTo({ top: y, behavior: "instant" }),
 					top,
 				);
-			expect(await indicator.evaluate((element) => element.tagName)).toBe(
-				"PROGRESS",
-			);
-
+			await expect(readingToolbar).toHaveAttribute("inert", "");
 			await expect(siteHeader).not.toHaveClass(/\bhide\b/);
 			await expect(siteHeader).toHaveCSS("animation-name", "none");
 			await expect(siteHeader).toHaveCSS("transition-duration", "0s");
 			await scrollTo(780);
 			await expect(siteHeader).toHaveClass(/\bhide\b/);
 			await expect(siteHeader).toHaveCSS("display", "none");
+			await expect(readingToolbar).not.toHaveAttribute("inert", "");
 			await expect(readingToolbar).toHaveCSS("opacity", "1");
 			await expect(readingTools).toBeVisible();
+			expect(await indicator.evaluate((element) => element.tagName)).toBe(
+				"PROGRESS",
+			);
 
 			await scrollTo(550);
 			await expect(siteHeader).not.toHaveClass(/\bhide\b/);
