@@ -141,6 +141,11 @@ header.hide {
 	-webkit-transform: translateY(-100%);
 }
 
+header.hide:focus-within {
+	transform: translateY(0);
+	-webkit-transform: translateY(0);
+}
+
 /* Search container integration */
 .search-container {
 	flex: 1;
@@ -215,7 +220,7 @@ header button:focus-visible {
 	}
 
 	header.hide {
-		display: none;
+		visibility: hidden;
 	}
 
 	.w-10.h-10 {

@@ -483,7 +483,21 @@ html.light {
 }
 
 /* Base styles for the portfolio */
+:root {
+	/* Responsive fixed header height (64px mobile nav, 81px desktop nav + 1px border) */
+	--header-height: 64px;
+}
+
+@media (min-width: 1024px) {
+	:root {
+		--header-height: 81px;
+	}
+}
+
 html {
+	/* Keep focused elements and anchor targets below the fixed header (WCAG C43) */
+	scroll-padding-top: calc(var(--header-height) + 1rem);
+
 	/* Primary typography and theme integration */
 	font-family: var(--font-sans);
 	background: var(--bg-primary);

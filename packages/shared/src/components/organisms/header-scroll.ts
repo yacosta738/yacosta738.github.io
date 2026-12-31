@@ -9,16 +9,17 @@ const ANIMATION_CLASSES = [
 	"animate-fill-forwards",
 ];
 
+type HeaderState = "" | "top" | "visible" | "hidden";
 type HeaderWindow = Window & { [CLEANUP_KEY]?: () => void };
 
-const cleanup = () => {
+export const cleanupHeaderScroll = () => {
 	const target = window as HeaderWindow;
 	target[CLEANUP_KEY]?.();
 	target[CLEANUP_KEY] = undefined;
 };
 
-const initialize = () => {
-	cleanup();
+export const initializeHeaderScroll = () => {
+	cleanupHeaderScroll();
 	const header = document.querySelector<HTMLElement>("[data-header-scroll]");
 	if (!header) return;
 
@@ -30,48 +31,88 @@ const initialize = () => {
 	let lastScrollY = window.scrollY;
 	let ticking = false;
 	let animationCleaned = false;
-	let currentState = "";
+	let currentState: HeaderState = "";
+	let scrollRafId: number | null = null;
+	let batchRafId: number | null = null;
+	let animationRafId: number | null = null;
 
-	const batchUpdate = (newState: string, shouldHideButton: boolean) => {
+	const hasFocusInside = (): boolean => {
+		const activeElement = document.activeElement;
+		if (!activeElement) return false;
+		return (
+			header.contains(activeElement) ||
+			Boolean(mobileMenuButtonBox?.contains(activeElement))
+		);
+	};
+
+	const applyState = (state: HeaderState, shouldHideButton: boolean) => {
+		const { classList } = header;
+		switch (state) {
+			case "top":
+				classList.remove(HIDE_CLASS, SCROLLED_CLASS);
+				break;
+			case "visible":
+				classList.remove(HIDE_CLASS);
+				classList.add(SCROLLED_CLASS);
+				break;
+			case "hidden":
+				classList.add(HIDE_CLASS, SCROLLED_CLASS);
+				break;
+		}
+		mobileMenuButtonBox?.classList.toggle(HIDDEN_CLASS, shouldHideButton);
+	};
+
+	const batchUpdate = (newState: HeaderState, shouldHideButton: boolean) => {
 		if (currentState === newState) return;
 		currentState = newState;
-		requestAnimationFrame(() => {
-			const { classList } = header;
-			switch (newState) {
-				case "top":
-					classList.remove(HIDE_CLASS, SCROLLED_CLASS);
-					break;
-				case "visible":
-					classList.remove(HIDE_CLASS);
-					classList.add(SCROLLED_CLASS);
-					break;
-				case "hidden":
-					classList.add(HIDE_CLASS, SCROLLED_CLASS);
-					break;
-			}
-			mobileMenuButtonBox?.classList.toggle(HIDDEN_CLASS, shouldHideButton);
+		if (batchRafId !== null) {
+			cancelAnimationFrame(batchRafId);
+		}
+		batchRafId = requestAnimationFrame(() => {
+			batchRafId = null;
+			applyState(newState, shouldHideButton);
 		});
 	};
 
 	const cleanupAnimation = () => {
 		if (animationCleaned) return;
 		animationCleaned = true;
-		requestAnimationFrame(() => {
+		animationRafId = requestAnimationFrame(() => {
+			animationRafId = null;
 			ANIMATION_CLASSES.forEach((className) => {
 				header.classList.remove(className);
 			});
 		});
 	};
 
+	const revealHeaderOnFocus = () => {
+		const y = window.scrollY;
+		const nextState: HeaderState = y <= scrollThreshold ? "top" : "visible";
+		if (!animationCleaned && y > scrollThreshold) {
+			cleanupAnimation();
+		}
+		if (batchRafId !== null) {
+			cancelAnimationFrame(batchRafId);
+			batchRafId = null;
+		}
+		currentState = nextState;
+		applyState(nextState, false);
+		lastScrollY = y;
+	};
+
 	const updateHeader = () => {
+		scrollRafId = null;
 		const y = window.scrollY;
 		const delta = y - lastScrollY;
 		if (!animationCleaned) cleanupAnimation();
 
-		let newState: string;
+		let newState: HeaderState;
 		let shouldHideButton: boolean;
 		if (y <= scrollThreshold) {
 			newState = "top";
+			shouldHideButton = false;
+		} else if (hasFocusInside()) {
+			newState = "visible";
 			shouldHideButton = false;
 		} else if (delta < 0) {
 			newState = "visible";
@@ -92,16 +133,34 @@ const initialize = () => {
 	const handleScroll = () => {
 		if (!ticking) {
 			ticking = true;
-			requestAnimationFrame(updateHeader);
+			scrollRafId = requestAnimationFrame(updateHeader);
 		}
 	};
 
 	window.addEventListener("scroll", handleScroll, { passive: true });
+	header.addEventListener("focusin", revealHeaderOnFocus);
+	mobileMenuButtonBox?.addEventListener("focusin", revealHeaderOnFocus);
 	updateHeader();
 	(window as HeaderWindow)[CLEANUP_KEY] = () => {
 		window.removeEventListener("scroll", handleScroll);
+		header.removeEventListener("focusin", revealHeaderOnFocus);
+		mobileMenuButtonBox?.removeEventListener("focusin", revealHeaderOnFocus);
+		if (scrollRafId !== null) {
+			cancelAnimationFrame(scrollRafId);
+			scrollRafId = null;
+		}
+		if (batchRafId !== null) {
+			cancelAnimationFrame(batchRafId);
+			batchRafId = null;
+		}
+		if (animationRafId !== null) {
+			cancelAnimationFrame(animationRafId);
+			animationRafId = null;
+		}
 	};
 };
 
-document.addEventListener("astro:page-load", initialize);
-document.addEventListener("astro:before-preparation", cleanup);
+if (typeof document !== "undefined") {
+	document.addEventListener("astro:page-load", initializeHeaderScroll);
+	document.addEventListener("astro:before-preparation", cleanupHeaderScroll);
+}

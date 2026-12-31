@@ -30,7 +30,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 			await expect(siteHeader).toHaveCSS("transition-duration", "0s");
 			await scrollTo(780);
 			await expect(siteHeader).toHaveClass(/\bhide\b/);
-			await expect(siteHeader).toHaveCSS("display", "none");
+			await expect(siteHeader).toHaveCSS("visibility", "hidden");
 			await expect(readingToolbar).toHaveCSS("opacity", "1");
 			await expect(readingTools).toBeVisible();
 
