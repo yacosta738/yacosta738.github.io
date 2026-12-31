@@ -30,6 +30,7 @@
 	--blog-surface: #ffffff;
 	--blog-surface-elevated: #f2f4f8;
 	--blog-border: #d8dde6;
+	--blog-border-control: #64748b;
 	--blog-accent: #0c6b6b;
 	--blog-accent-strong: #0b4d55;
 	--blog-accent-soft: rgba(12, 107, 107, 0.18);
@@ -81,6 +82,7 @@ html body {
 	--color-foreground-muted: var(--blog-ink-muted);
 	--color-foreground-subtle: var(--blog-ink-subtle);
 	--color-border: var(--blog-border);
+	--color-border-control: var(--blog-border-control);
 	--color-border-hover: #a6b1c1;
 	--color-brand-navy: var(--blog-bg);
 	--color-brand-navy-light: var(--blog-surface-elevated);
@@ -100,6 +102,7 @@ html.dark body {
 	--blog-surface: #101b24;
 	--blog-surface-elevated: #152432;
 	--blog-border: #223141;
+	--blog-border-control: #7888a5;
 	--blog-accent: #5de6d8;
 	--blog-accent-strong: #39c7b9;
 	--blog-accent-soft: rgba(93, 230, 216, 0.2);
@@ -110,6 +113,7 @@ html.dark body {
 	--blog-grid-line: rgba(230, 237, 245, 0.08);
 	--blog-shadow: 0 18px 40px rgba(3, 9, 14, 0.48);
 	--blog-shadow-soft: 0 10px 30px rgba(3, 9, 14, 0.4);
+	--color-border-control: var(--blog-border-control);
 	--color-primary-foreground: #0b1217;
 }
 

@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { auditRoute } from "../fixtures/a11y";
+import {
+	auditRoute,
+	expectControlBorderContrast,
+	setTheme,
+} from "../fixtures/a11y";
 
 /**
  * Blog-specific a11y audit routes.
@@ -26,6 +30,25 @@ test.describe("Accessibility audit (blog)", () => {
 
 		test(`search page has no ${theme} theme violations`, async ({ page }) => {
 			await auditRoute(page, "/search", theme);
+		});
+
+		test(`search input meets WCAG 2.2 SC 1.4.11 border contrast in ${theme} theme`, async ({
+			page,
+		}) => {
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await page.goto("/search");
+			await setTheme(page, theme);
+
+			const searchInput = page.locator(
+				"#search .pagefind-ui .pagefind-ui__search-input",
+			);
+			await expect(searchInput).toBeVisible();
+			// Blur the autofocused input so we verify its resting border contrast
+			await searchInput.blur();
+			await expectControlBorderContrast(
+				page,
+				"#search .pagefind-ui .pagefind-ui__search-input",
+			);
 		});
 
 		test(`Spanish blog homepage has no ${theme} theme violations`, async ({

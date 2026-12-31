@@ -39,7 +39,7 @@
 
 #search .pagefind-ui .pagefind-ui__search-input {
 	background-color: var(--color-background-secondary, #f8fafc) !important;
-	border: 2px solid var(--color-border, #cbd5e0) !important;
+	border: 2px solid var(--color-border-control, #64748b) !important;
 	color: var(--color-foreground, #0f172a) !important;
 	padding: 14px 20px 14px 50px !important;
 	font-size: 16px !important;
@@ -54,7 +54,7 @@
 
 .dark #search .pagefind-ui .pagefind-ui__search-input {
 	background-color: var(--color-background-secondary, #112240) !important;
-	border-color: var(--color-border, #334155) !important;
+	border-color: var(--color-border-control, #7888a5) !important;
 	color: var(--color-foreground, #e2e8f0) !important;
 }
 

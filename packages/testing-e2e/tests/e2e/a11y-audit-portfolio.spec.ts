@@ -1,5 +1,9 @@
 import { test } from "@playwright/test";
-import { auditRoute } from "../fixtures/a11y";
+import {
+	auditRoute,
+	expectControlBorderContrast,
+	setTheme,
+} from "../fixtures/a11y";
 
 /**
  * Portfolio-specific a11y audit routes.
@@ -11,6 +15,19 @@ test.describe("Accessibility audit (portfolio)", () => {
 			page,
 		}) => {
 			await auditRoute(page, "/es", theme);
+		});
+
+		test(`contact form inputs meet WCAG 2.2 SC 1.4.11 border contrast in ${theme} theme`, async ({
+			page,
+		}) => {
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await page.goto("/");
+			await setTheme(page, theme);
+			await page.locator("#contact-form").scrollIntoViewIfNeeded();
+
+			for (const selector of ["#name", "#email", "#subject", "#message"]) {
+				await expectControlBorderContrast(page, selector);
+			}
 		});
 	}
 });

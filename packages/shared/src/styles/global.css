@@ -39,6 +39,7 @@
 
 	/* Border colors - Maximum definition */
 	--color-border: #cbd5e0;
+	--color-border-control: #64748b;
 	--color-border-hover: #9ca3af;
 
 	/* Brand colors for portfolio - Maximum contrast */
@@ -77,6 +78,7 @@
 
 	/* Border colors for dark mode */
 	--color-border: #233554;
+	--color-border-control: #7888a5;
 	--color-border-hover: #a8b2d1;
 
 	/* Brand colors for dark mode */
@@ -105,6 +107,7 @@
 		--color-background-tertiary: #1e3951;
 		--color-muted: #9ca3af;
 		--color-border: #233554;
+		--color-border-control: #7888a5;
 		--color-border-hover: #a8b2d1;
 		--color-brand-navy: #0a192f;
 		--color-brand-navy-light: #112240;
@@ -157,6 +160,7 @@
 		--color-background-secondary: #ffffff;
 		--color-background-tertiary: #f9fafb;
 		--color-border: #4b5563;
+		--color-border-control: #374151;
 		--color-border-hover: #374151;
 		/* Even darker green for high contrast mode (AAA compliant) */
 		--color-brand-accent: #064e3b;
@@ -234,6 +238,10 @@ html.light {
 	/* Border utilities */
 	.border-border {
 		border-color: var(--color-border);
+	}
+
+	.border-border-control {
+		border-color: var(--color-border-control);
 	}
 
 	.border-border-hover {
