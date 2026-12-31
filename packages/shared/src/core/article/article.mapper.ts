@@ -10,6 +10,18 @@ import {
 import { toTag } from "../tag";
 import type Article from "./article.model";
 
+export type NotionCoverResolver = (
+	cover: string | undefined,
+) => ImageMetadata | string | undefined;
+
+let notionCoverResolver: NotionCoverResolver | undefined;
+
+export function registerNotionCoverResolver(
+	resolver: NotionCoverResolver | undefined,
+): void {
+	notionCoverResolver = resolver;
+}
+
 type EntryWithId = { id?: string };
 
 const mapEntriesSafe = async <T extends EntryWithId, U>(
@@ -160,7 +172,9 @@ const buildNotionArticle = (
 	title: articleData.data.title,
 	description: articleData.data.description,
 	author: toAuthor(author),
-	cover: articleData.data.cover,
+	cover: notionCoverResolver
+		? notionCoverResolver(articleData.data.cover)
+		: articleData.data.cover,
 	tags: tagEntries.map(toTag),
 	category: toCategory(category),
 	featured: articleData.data.featured ?? false,

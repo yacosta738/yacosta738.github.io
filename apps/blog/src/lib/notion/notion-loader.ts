@@ -7,8 +7,10 @@ import { type FileObject, fileToUrl } from "./notion-file";
 import {
 	containsS3Url,
 	downloadImagesInHtml,
-	downloadNotionImage,
+	downloadNotionCover,
 	isNotionS3Url,
+	type NotionCoverDirs,
+	resolveCoverAssetDir,
 	resolveImageDir,
 } from "./notion-image";
 import {
@@ -807,7 +809,7 @@ const findImageBlockBySrc = (
 
 const resolvePersistedCover = async (
 	entry: CachedEntry,
-	imageDir: string,
+	imageDirs: NotionCoverDirs,
 	logger: LoaderContext["logger"],
 ): Promise<Pick<CachedEntry, "data" | "rendered">> => {
 	let { cover } = entry.data;
@@ -818,7 +820,7 @@ const resolvePersistedCover = async (
 	}
 
 	try {
-		cover = await downloadNotionImage(cover, imageDir, logger);
+		cover = await downloadNotionCover(cover, imageDirs, logger);
 	} catch (error) {
 		logger.debug(
 			`Failed to download cover for ${entry.id}: ${error instanceof Error ? error.message : String(error)}`,
@@ -961,7 +963,7 @@ const mapEntries = async (
 
 const processNotionImages = async (
 	entries: CachedEntry[],
-	imageDir: string,
+	imageDirs: NotionCoverDirs,
 	context: LoaderContext,
 ): Promise<CachedEntry[]> => {
 	const logger = context.logger;
@@ -970,12 +972,12 @@ const processNotionImages = async (
 	for (const entry of entries) {
 		const withPersistedCover = await resolvePersistedCover(
 			entry,
-			imageDir,
+			imageDirs,
 			logger,
 		);
 		const rendered = await persistInlineRenderedImages(
 			{ ...entry, ...withPersistedCover },
-			imageDir,
+			imageDirs.publicDir,
 			logger,
 		);
 
@@ -1049,10 +1051,13 @@ const applyCache = async (
 
 	// Download any S3 images that haven't been persisted yet
 	// (e.g. from caches created before image downloading was added).
-	const imageDir = resolveImageDir(cacheUrl);
+	const imageDirs: NotionCoverDirs = {
+		assetDir: resolveCoverAssetDir(cacheUrl),
+		publicDir: resolveImageDir(cacheUrl),
+	};
 	const persistedEntries = await processNotionImages(
 		parsedEntries,
-		imageDir,
+		imageDirs,
 		context,
 	);
 
@@ -1171,12 +1176,15 @@ export const createCachedNotionLoader = (
 					return;
 				}
 
-				// Download Notion S3 images to local public directory
-				// so they persist beyond the ~1h S3 signed URL expiry.
-				const imageDir = resolveImageDir(cacheUrl);
+				// Download Notion S3 covers to Astro source assets and inline
+				// HTML images to public/ so they persist beyond the ~1h S3 signed URL expiry.
+				const imageDirs: NotionCoverDirs = {
+					assetDir: resolveCoverAssetDir(cacheUrl),
+					publicDir: resolveImageDir(cacheUrl),
+				};
 				const persistedEntries = await processNotionImages(
 					mappedEntries,
-					imageDir,
+					imageDirs,
 					context,
 				);
 				if (requireLiveNotion && persistedEntries.length === 0) {
