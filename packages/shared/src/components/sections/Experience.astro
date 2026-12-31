@@ -241,7 +241,11 @@ const sortedCompanies: GroupedCompany[] = Object.values(groupedWork)
 .tab-button:focus {
 	background-color: var(--light-navy);
 	color: var(--green);
-	outline: none;
+}
+
+.tab-button:focus-visible {
+	outline: 2px solid var(--color-brand-accent);
+	outline-offset: -2px;
 }
 
 .animate-experience-tab {
@@ -277,7 +281,6 @@ const sortedCompanies: GroupedCompany[] = Object.values(groupedWork)
 :global(html:not(.dark)) .tab-button:focus {
 	background-color: rgba(4, 120, 87, 0.08); /* subtle emerald tint on hover */
 	color: #047857; /* emerald-700 - 5.5:1 contrast ratio */
-	outline: none;
 }
 
 :global(html:not(.dark)) .tab-button[aria-selected="true"] {

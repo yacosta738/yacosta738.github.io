@@ -76,8 +76,9 @@ const localesData = JSON.stringify(LOCALES);
 			aria-label={t("select.language")}
 			data-test="lang-toggle"
 			class={cn(
-				"appearance-none bg-transparent border-0 cursor-pointer outline-none",
-				"focus:ring-0 py-2 pr-8 w-(--select-width) truncate",
+				"appearance-none bg-transparent border-0 cursor-pointer rounded",
+				"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent",
+				"py-2 pr-8 w-(--select-width) truncate",
 				"text-gray-800 dark:text-gray-200 hover:text-black dark:hover:text-white",
 				isTextVariant ? "pl-8" : "pl-7",
 			)}
