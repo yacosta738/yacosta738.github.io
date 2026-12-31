@@ -447,7 +447,6 @@ const localeTag = LOCALES[locale].lang || locale;
 		<slot name="head" />
 	</head>
 	<body>
-		{!isSpanishBlog && <LocaleSuggest />}
 		<slot name="header">
 			<Header
 				id={HEADER_ID}
@@ -455,6 +454,7 @@ const localeTag = LOCALES[locale].lang || locale;
 				spanishOnly={isSpanishBlog}
 			/>
 		</slot>
+		{!isSpanishBlog && <LocaleSuggest />}
 		<slot name="subheader" />
 		{hasOwnMain ? (
 			<slot />
