@@ -4,7 +4,7 @@ import ByAuthor from "@/components/atoms/ByAuthor.astro";
 import FormattedDate from "@/components/atoms/FormattedDate.astro";
 import ReadingTime from "@/components/atoms/ReadingTime.astro";
 import type Article from "@/core/article/article.model";
-import { type Lang, useTranslations } from "@/i18n";
+import type { Lang } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 interface Props extends HTMLAttributes<"div"> {
@@ -14,7 +14,6 @@ interface Props extends HTMLAttributes<"div"> {
 const { post, readingTime, ...attrs } = Astro.props;
 
 const currentLocale = Astro.currentLocale as Lang;
-const t = useTranslations(currentLocale);
 ---
 
 <div
@@ -26,7 +25,6 @@ const t = useTranslations(currentLocale);
 >
 	<h1
 		class="inline text-4xl md:text-6xl font-inter font-semibold tracking-tighter leading-[112%] max-w-4xl blog-post-title"
-		aria-label={t("post.aria.title")}
 	>
 		{post.title}
 	</h1>
