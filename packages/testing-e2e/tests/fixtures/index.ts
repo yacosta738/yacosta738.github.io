@@ -345,7 +345,7 @@ export const selectors = {
 	},
 
 	navigation: {
-		mainNav: "header > nav",
+		mainNav: "header nav",
 		blogDrawerNav: "#mobile-drawer nav",
 		logo: 'a[href*="/"]',
 		menuButton: "button[data-drawer-target]",
