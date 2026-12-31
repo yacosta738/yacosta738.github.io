@@ -5,7 +5,7 @@ import { dim } from "kleur/colors";
 
 import { resolveDataSourceForDatabase } from "./data-source.js";
 import { propertiesSchemaForDatabase } from "./database-properties.js";
-import { VIRTUAL_CONTENT_ROOT } from "./image.js";
+import { ensureDirOnce, VIRTUAL_CONTENT_ROOT } from "./image.js";
 import {
 	buildProcessor,
 	NotionPageRenderer,
@@ -58,9 +58,37 @@ export interface NotionLoaderOptions
 	 * Defaults to `src`.
 	 */
 	experimentalRootSourceAlias?: string;
+	/**
+	 * Maximum number of Notion pages to render concurrently.
+	 * Defaults to `4`.
+	 */
+	concurrency?: number;
 }
 
 const DEFAULT_IMAGE_SAVE_PATH = "assets/images/notion";
+const DEFAULT_CONCURRENCY = 4;
+
+async function runWithConcurrency(
+	tasks: ReadonlyArray<() => Promise<void>>,
+	concurrency: number,
+): Promise<void> {
+	if (tasks.length === 0) {
+		return;
+	}
+
+	let nextIndex = 0;
+	const workerCount = Math.min(concurrency, tasks.length);
+	const workers = Array.from({ length: workerCount }, async () => {
+		while (nextIndex < tasks.length) {
+			const task = tasks[nextIndex++];
+			if (task) {
+				await task();
+			}
+		}
+	});
+
+	await Promise.all(workers);
+}
 
 type RehypePluginConfig = NonNullable<
 	NotionLoaderOptions["rehypePlugins"]
@@ -107,8 +135,13 @@ export function notionLoader({
 	rehypePlugins = [],
 	experimentalCacheImageInData = false,
 	experimentalRootSourceAlias = "src",
+	concurrency = DEFAULT_CONCURRENCY,
 	...clientOptions
 }: NotionLoaderOptions): Loader {
+	const maxConcurrency =
+		Number.isFinite(concurrency) && concurrency >= 1
+			? Math.floor(concurrency)
+			: DEFAULT_CONCURRENCY;
 	const notionClient = new Client(clientOptions);
 	let dataSourcePromise:
 		| Promise<Awaited<ReturnType<typeof resolveDataSourceForDatabase>>>
@@ -160,7 +193,9 @@ export function notionLoader({
 			const dataSource = await resolveDataSource();
 
 			const existingPageIds = new Set<string>(store.keys());
-			const renderPromises: Promise<void>[] = [];
+			const renderTasks: Array<() => Promise<void>> = [];
+			const ensuredDirs = new Map<string, Promise<void>>();
+			const realSavePath = path.resolve(process.cwd(), "src", imageSavePath);
 
 			const storeInfo = dim(`found ${existingPageIds.size} pages in store`);
 			log_db.info(`Loading database ${storeInfo}`);
@@ -205,17 +240,14 @@ export function notionLoader({
 				if (existingPage?.digest === page.last_edited_time) {
 					log_pg.debug(`Skipped page ${dim(pageMetadata)}`);
 				} else {
-					const realSavePath = path.resolve(
-						process.cwd(),
-						"src",
-						imageSavePath,
-					);
+					await ensureDirOnce(realSavePath, ensuredDirs);
 
 					const renderer = new NotionPageRenderer(
 						notionClient,
 						page,
 						realSavePath,
 						log_pg,
+						ensuredDirs,
 					);
 
 					const data = await parseData(
@@ -225,9 +257,9 @@ export function notionLoader({
 						),
 					);
 
-					const renderPromise = renderer
-						.render(processor)
-						.then((rendered) => {
+					renderTasks.push(async () => {
+						try {
+							const rendered = await renderer.render(processor);
 							store.set({
 								id: page.id,
 								digest: page.last_edited_time,
@@ -236,14 +268,12 @@ export function notionLoader({
 								filePath: `${VIRTUAL_CONTENT_ROOT}/${page.id}.md`, // Not important — just needs to exist.
 								assetImports: rendered?.metadata.imagePaths,
 							});
-						})
-						.catch((error) => {
+						} catch (error) {
 							log_pg.error(
 								`Render failed for page ${page.id}: ${error instanceof Error ? error.message : String(error)}`,
 							);
-						});
-
-					renderPromises.push(renderPromise);
+						}
+					});
 
 					log_pg.info(
 						`${isCached ? "Updated" : "Created"} page ${dim(pageMetadata)}`,
@@ -264,14 +294,14 @@ export function notionLoader({
 			const fetchInfo = dim(`fetched ${pageCount} pages from API`);
 			log_db.info(`Loaded database ${fetchInfo}`);
 
-			if (renderPromises.length === 0) {
+			if (renderTasks.length === 0) {
 				return;
 			}
 
-			// Wait for rendering to complete
-			log_db.info(`Rendering ${renderPromises.length} updated pages`);
-			await Promise.all(renderPromises);
-			log_db.info(`Rendered ${renderPromises.length} pages`);
+			// Wait for rendering to complete within the concurrency limit
+			log_db.info(`Rendering ${renderTasks.length} updated pages`);
+			await runWithConcurrency(renderTasks, maxConcurrency);
+			log_db.info(`Rendered ${renderTasks.length} pages`);
 		},
 	};
 }

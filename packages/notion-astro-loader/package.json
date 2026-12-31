@@ -46,7 +46,7 @@
 		"build:watch": "tsc --watch",
 		"clean": "crossrm dist tsconfig.tsbuildinfo",
 		"prepublishOnly": "pnpm run build",
-		"test": "echo 'No tests available'"
+		"test": "vitest run"
 	},
 	"dependencies": {
 		"@jsdevtools/rehype-toc": "catalog:",
