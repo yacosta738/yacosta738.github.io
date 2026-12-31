@@ -34,13 +34,7 @@ export type RichTextItemResponse = Extract<
 
 export type NotionPageData = Pick<
 	import("@notionhq/client").PageObjectResponse,
-	| "icon"
-	| "cover"
-	| "archived"
-	| "in_trash"
-	| "url"
-	| "public_url"
-	| "properties"
+	"icon" | "cover" | "in_trash" | "url" | "public_url" | "properties"
 >;
 
 export type FileObject =
