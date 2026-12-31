@@ -22,7 +22,7 @@
 /* Theme variables using Tailwind CSS 4 @theme directive */
 @theme {
 	/* Semantic color system */
-	--color-primary: #059669;
+	--color-primary: #047857;
 	--color-primary-foreground: #ffffff;
 
 	/* Text colors - semantic naming - Maximum contrast for light mode */
