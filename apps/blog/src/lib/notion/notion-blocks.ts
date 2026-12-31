@@ -116,6 +116,15 @@ const normalizeEmbed = (node: ElementNode) => {
 	}
 };
 
+const normalizePre = (node: ElementNode) => {
+	if (
+		node.properties?.tabIndex === undefined &&
+		node.properties?.tabindex === undefined
+	) {
+		node.properties = { ...node.properties, tabIndex: 0 };
+	}
+};
+
 export const notionBlockFallbacks: Plugin = () => (tree) => {
 	visit(tree as unknown as ElementNode, "element", (node: ElementNode) => {
 		const classList = getClassList(node);
@@ -131,6 +140,11 @@ export const notionBlockFallbacks: Plugin = () => (tree) => {
 
 		if (node.tagName === "iframe" || node.tagName === "embed") {
 			normalizeEmbed(node);
+			return;
+		}
+
+		if (node.tagName === "pre") {
+			normalizePre(node);
 		}
 	});
 };

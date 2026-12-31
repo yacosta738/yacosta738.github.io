@@ -143,3 +143,27 @@ describe("notionBlockFallbacks — embed", () => {
 		expect(link?.properties?.href).toBe("https://evil.example.com/embed");
 	});
 });
+
+// ---------------------------------------------------------------------------
+// pre keyboard-focusability normalization
+// ---------------------------------------------------------------------------
+describe("notionBlockFallbacks — pre", () => {
+	it("sets tabIndex to 0 on a <pre> element when tabIndex is missing", () => {
+		const node = makeElement("pre");
+		run(node);
+		expect(node.properties?.tabIndex).toBe(0);
+	});
+
+	it("preserves existing properties when setting tabIndex on a <pre> element", () => {
+		const node = makeElement("pre", { className: ["language-ts"] });
+		run(node);
+		expect(node.properties?.tabIndex).toBe(0);
+		expect(node.properties?.className).toEqual(["language-ts"]);
+	});
+
+	it("preserves an existing tabIndex value on a <pre> element", () => {
+		const node = makeElement("pre", { tabIndex: -1 });
+		run(node);
+		expect(node.properties?.tabIndex).toBe(-1);
+	});
+});
