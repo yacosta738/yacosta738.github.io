@@ -98,6 +98,8 @@ export const main: {
 		// ObfuscateEmail component translations
 		"copy.email.address": "Copy email address",
 		"email.copied": "Email copied!",
+		"side.social": "Social links",
+		"side.email": "Email contact",
 		"load.more": "Load more",
 		"menu.open": "Open menu",
 		"menu.openOrClose": "Open or close menu",
@@ -196,6 +198,8 @@ export const main: {
 		// ObfuscateEmail component translations
 		"copy.email.address": "Copiar dirección de correo electrónico",
 		"email.copied": "¡Correo electrónico copiado!",
+		"side.social": "Enlaces sociales",
+		"side.email": "Contacto por correo electrónico",
 		"load.more": "Cargar más",
 		"menu.open": "Abrir menú",
 		"menu.openOrClose": "Abrir o cerrar menú",

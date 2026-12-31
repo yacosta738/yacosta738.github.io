@@ -7,14 +7,16 @@
  *
  * @prop {boolean} [show=true] - Whether to render the component.
  * @prop {"left" | "right"} [orientation="left"] - The side of the viewport to position the component on.
+ * @prop {string} [label] - Accessible label for the complementary aside landmark.
  * @prop {string} [class] - Additional CSS classes to apply to the component.
  */
 import type { HTMLAttributes } from "astro/types";
 import { cn } from "@/lib/utils";
 
-export interface Props extends HTMLAttributes<"div"> {
+export interface Props extends HTMLAttributes<"aside"> {
 	show?: boolean;
 	orientation?: "left" | "right" | string;
+	label?: string;
 	class?: string;
 }
 
@@ -22,6 +24,7 @@ export interface Props extends HTMLAttributes<"div"> {
 const {
 	orientation = "left",
 	show = true,
+	label,
 	class: className = "",
 	...attrs
 } = Astro.props as Props;
@@ -29,7 +32,8 @@ const {
 
 {show && (
 	<aside
-		{...(attrs as HTMLAttributes<"div">)}
+		{...attrs}
+		aria-label={label ?? attrs["aria-label"]}
 		class={cn(
 			"fixed bottom-0 z-10 w-10 text-foreground-muted",
 			orientation === "left"

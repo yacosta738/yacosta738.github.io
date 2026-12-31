@@ -70,9 +70,8 @@ const t = useTranslations(currentLocale);
 	data-drawer-menu-button-box-id={DRAWER_MENU_BUTTON_BOX_ID}
 	{...attrs}
 >
-	<nav
+	<div
 		class="container mx-auto px-4 lg:px-12 pr-16 min-[1100px]:pr-4 flex items-center justify-between h-16 lg:h-20 safari-header-nav"
-		aria-label={t("nav.main") || "Main navigation"}
 	>
 		<Logo currentLocale={currentLocale} spanishOnly={isSpanishBlog} />
 
@@ -82,7 +81,7 @@ const t = useTranslations(currentLocale);
 			{showSearch && <SearchButton />}
 			<Menu spanishOnly={isSpanishBlog} />
 		</div>
-	</nav>
+	</div>
 </header>
 
 <MobileMenuButton drawerTarget="mobile-drawer" class="header-mobile-menu" />
@@ -110,7 +109,7 @@ header.scrolled {
 }
 
 header.scrolled #site-title,
-header.scrolled nav a,
+header.scrolled .safari-header-nav a,
 header.scrolled button:not([class*="bg-"]) {
 	color: var(--color-foreground);
 }
@@ -121,7 +120,7 @@ header.scrolled button:not([class*="bg-"]) {
 }
 
 .dark header.scrolled #site-title,
-.dark header.scrolled nav a,
+.dark header.scrolled .safari-header-nav a,
 .dark header.scrolled button:not([class*="bg-"]) {
 	color: var(--color-foreground);
 }
@@ -132,7 +131,7 @@ header.scrolled:hover {
 	-webkit-backdrop-filter: blur(20px);
 }
 
-header.scrolled nav a:hover {
+header.scrolled .safari-header-nav a:hover {
 	color: var(--color-brand-accent);
 }
 
@@ -149,12 +148,13 @@ header.hide {
 }
 
 /* Compact layout for header */
-nav {
+.safari-header-nav,
+header nav {
 	gap: 1rem;
 }
 
 /* Safari-specific header navigation fixes */
-nav.safari-header-nav {
+.safari-header-nav {
 	display: -webkit-box; /* biome-ignore lint/suspicious/noDuplicateProperties: Safari display fallback chain */
 	display: -webkit-flex;
 	display: flex;
@@ -188,7 +188,8 @@ nav.safari-header-nav {
 }
 
 @media (min-width: 1024px) {
-	nav {
+	.safari-header-nav,
+	header nav {
 		gap: 2rem;
 	}
 
