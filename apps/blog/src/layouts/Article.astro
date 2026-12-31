@@ -1,7 +1,9 @@
 ---
 import "../styles/blog.css";
+import "@/styles/typography.css";
 import type Article from "@/core/article/article.model";
 import SharedArticle from "../../../../packages/shared/src/layouts/Article.astro";
+import SiteFeedback from "../components/SiteFeedback.astro";
 
 interface Props extends Article {
 	url: string;
@@ -15,4 +17,5 @@ const props = Astro.props as Props;
 
 <SharedArticle {...props}>
 	<slot />
+	<SiteFeedback slot="feedback" />
 </SharedArticle>

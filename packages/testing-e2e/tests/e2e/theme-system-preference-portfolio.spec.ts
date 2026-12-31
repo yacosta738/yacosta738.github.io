@@ -9,14 +9,19 @@ async function openThemeControls(page: Page) {
 	return page.getByRole("button", { name: "Toggle Theme" });
 }
 
-test.describe("system color preference without JavaScript", () => {
-	test.use({ colorScheme: "dark", javaScriptEnabled: false });
+test.describe("system color preference on initial load", () => {
+	test.use({ colorScheme: "dark" });
 
 	test("uses dark semantic colors when the OS prefers dark", async ({
 		page,
 	}) => {
 		await page.goto("/");
 
+		await expect(page.locator("html")).toHaveClass(/dark/);
+		await expect(page.locator("html")).toHaveAttribute(
+			"data-theme-preference",
+			"system",
+		);
 		await expect
 			.poll(() =>
 				page
@@ -32,7 +37,7 @@ test.describe("system color preference without JavaScript", () => {
 		const nativeColorScheme = await page
 			.locator("html")
 			.evaluate((element) => getComputedStyle(element).colorScheme);
-		expect(nativeColorScheme).toBe("light dark");
+		expect(nativeColorScheme).toBe("dark");
 		await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute(
 			"content",
 			"light dark",

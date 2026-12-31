@@ -1,6 +1,7 @@
 {
 	"compilerOptions": {
 		"paths": {
+			"@app-styles/*": ["./src/styles/*"],
 			"@blog/*": ["./src/*"],
 			"@/*": ["../../packages/shared/src/*"],
 			"@assets/*": ["../../packages/shared/src/assets/*"],

@@ -1,9 +1,11 @@
 ---
 import "../styles/blog.css";
 import SharedLayout from "../../../../packages/shared/src/layouts/Layout.astro";
+import SiteFeedback from "../components/SiteFeedback.astro";
 ---
 
 <SharedLayout {...Astro.props} showSearch={true} spanishOnly={true}>
 	<slot name="head" slot="head" />
 	<slot />
+	<SiteFeedback slot="feedback" />
 </SharedLayout>
