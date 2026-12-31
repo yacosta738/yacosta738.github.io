@@ -23,6 +23,8 @@ const { effect, class: className = "", tag, delay = 0 } = Astro.props;
 
 const Tag = tag && tag !== "span" ? "span" : "span";
 const warnedForInvalidTag = tag && tag !== "span";
+const wrapperDisplay =
+	effect === "micro-scale-fade" ? "inline-block" : "inline";
 ---
 
 {warnedForInvalidTag && (
@@ -35,7 +37,7 @@ const warnedForInvalidTag = tag && tag !== "span";
 	class:list={["text-animation", `text-animation--${effect}`, className]}
 	data-text-animation={effect}
 	data-animation-delay={delay}
-	style="display: inline-block; transform-style: preserve-3d;"
+	style={`display: ${wrapperDisplay}; transform-style: preserve-3d;`}
 >
 	<slot />
 </Tag>

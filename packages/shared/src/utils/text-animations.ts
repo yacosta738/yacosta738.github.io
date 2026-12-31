@@ -74,36 +74,134 @@ function shouldAnimate(unit: string, target: string): boolean {
 	return true;
 }
 
+const SHOW_TEXT_NODE_FILTER =
+	typeof NodeFilter !== "undefined" ? NodeFilter.SHOW_TEXT : 4;
+
+const IGNORED_TAG_NAMES = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "SVG"]);
+
 /**
- * Wraps text in animation-ready spans
+ * Checks whether a text node is inside an element whose contents should not be
+ * split (e.g. already hidden from assistive tech, sr-only, or non-visual tags).
+ */
+function isInsideIgnoredElement(node: Node, root: HTMLElement): boolean {
+	let current: Node | null = node.parentNode;
+	while (current && current !== root) {
+		if (current.nodeType === 1) {
+			const el = current as HTMLElement;
+			if (
+				el.getAttribute("aria-hidden") === "true" ||
+				el.classList.contains("sr-only") ||
+				el.classList.contains("text-animation-unit") ||
+				IGNORED_TAG_NAMES.has(el.tagName.toUpperCase())
+			) {
+				return true;
+			}
+		}
+		current = current.parentNode;
+	}
+	return false;
+}
+
+/**
+ * Normalizes template indentation whitespace in a text node while preserving
+ * meaningful inline spacing between sibling nodes.
+ */
+function normalizeTextNodeValue(
+	textNode: Text,
+	target: "per-character" | "per-word" | "per-line",
+): string {
+	const rawText = textNode.nodeValue ?? "";
+	if (target === "per-line") {
+		return rawText
+			.split("\n")
+			.map((line) => line.trim())
+			.filter((line) => line.length > 0)
+			.join("\n");
+	}
+
+	let normalized = rawText.replace(/\s+/g, " ");
+	if (!textNode.previousSibling) {
+		normalized = normalized.trimStart();
+	}
+	if (!textNode.nextSibling) {
+		normalized = normalized.trimEnd();
+	}
+	return normalized;
+}
+
+/**
+ * Wraps text in animation-ready spans while preserving existing DOM elements
+ * and exposing unbroken accessible text via sr-only spans.
  */
 function wrapTextUnits(
 	element: HTMLElement,
 	target: "whole" | "per-character" | "per-word" | "per-line",
 ): HTMLElement[] {
-	const text = element.textContent || "";
-	const units = splitText(text, target);
+	if (target === "whole") {
+		element.style.backfaceVisibility = "hidden";
+		element.style.transformOrigin = "50% 55%";
+		element.style.willChange = "transform, opacity";
+		return [element];
+	}
 
-	element.replaceChildren();
+	const walker = document.createTreeWalker(element, SHOW_TEXT_NODE_FILTER);
+	const textNodes: Text[] = [];
+	let currentNode = walker.nextNode();
+	while (currentNode) {
+		if (
+			currentNode.nodeValue &&
+			/\S/.test(currentNode.nodeValue) &&
+			!isInsideIgnoredElement(currentNode, element)
+		) {
+			textNodes.push(currentNode as Text);
+		}
+		currentNode = walker.nextNode();
+	}
+
 	const wrappedUnits: HTMLElement[] = [];
 
-	units.forEach((unit) => {
-		const span = document.createElement("span");
-		span.className = "text-animation-unit";
-		span.textContent = unit;
+	textNodes.forEach((textNode) => {
+		const normalizedText = normalizeTextNodeValue(textNode, target);
+		if (!normalizedText) return;
 
-		// Style based on target
-		span.style.display = target === "per-line" ? "block" : "inline-block";
-		span.style.whiteSpace = "pre";
-		span.style.backfaceVisibility = "hidden";
-		span.style.transformOrigin = "50% 55%";
-		span.style.willChange = "transform, opacity";
+		const units = splitText(normalizedText, target);
+		const fragment = document.createDocumentFragment();
 
-		element.appendChild(span);
+		const srOnly = document.createElement("span");
+		srOnly.className = "sr-only";
+		srOnly.textContent = normalizedText;
+		fragment.appendChild(srOnly);
 
-		if (shouldAnimate(unit, target)) {
-			wrappedUnits.push(span);
-		}
+		units.forEach((unit) => {
+			const span = document.createElement("span");
+			span.className = "text-animation-unit";
+			span.setAttribute("aria-hidden", "true");
+			span.textContent = unit;
+
+			// Style based on target; keep whitespace inline for per-word so line wrapping & line-clamp work
+			const isWordSpace = target === "per-word" && !/\S/.test(unit);
+			if (target === "per-line") {
+				span.style.display = "block";
+				span.style.whiteSpace = "normal";
+			} else if (isWordSpace) {
+				span.style.display = "inline";
+				span.style.whiteSpace = "normal";
+			} else {
+				span.style.display = "inline-block";
+				span.style.whiteSpace = "pre";
+			}
+			span.style.backfaceVisibility = "hidden";
+			span.style.transformOrigin = "50% 55%";
+			span.style.willChange = "transform, opacity";
+
+			fragment.appendChild(span);
+
+			if (shouldAnimate(unit, target)) {
+				wrappedUnits.push(span);
+			}
+		});
+
+		textNode.parentNode?.replaceChild(fragment, textNode);
 	});
 
 	return wrappedUnits;
