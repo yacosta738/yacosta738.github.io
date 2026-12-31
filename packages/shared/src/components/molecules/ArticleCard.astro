@@ -34,6 +34,9 @@ const rel = isExternal
 
 const isStringImage = typeof image === "string";
 const imageSize = isStringImage ? await getPublicImageSize(image) : null;
+const CARD_IMAGE_WIDTHS = [360, 640, 960];
+const CARD_IMAGE_SIZES =
+	"(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw";
 ---
 
 <article
@@ -64,20 +67,13 @@ const imageSize = isStringImage ? await getPublicImageSize(image) : null;
 						decoding="async"
 						class="h-full w-full object-cover"
 					/>
-				) : (
-					<OptimizedPicture
-						src={image}
-						alt=""
-						loading={loading}
-						{fetchpriority}
-						inferSize
-						class="h-full w-full object-cover"
-					/>
-				)
+				) : null
 			) : image ? (
 				<OptimizedPicture
 					src={image}
 					alt=""
+					widths={CARD_IMAGE_WIDTHS}
+					sizes={CARD_IMAGE_SIZES}
 					loading={loading}
 					{fetchpriority}
 					class="h-full w-full object-cover"

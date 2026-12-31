@@ -16,7 +16,18 @@ export const containsS3Url = (html: string): boolean =>
 	createS3UrlRegex().test(html);
 
 const PUBLIC_SUBDIR = "images/notion";
+const COVER_ASSET_SUBDIR = "src/assets/images/notion";
+const NON_OPTIMIZED_EXTENSIONS = new Set([".gif", ".svg"]);
 const DOWNLOAD_TIMEOUT_MS = 30_000;
+
+export interface DownloadNotionImageOptions {
+	pathPrefix?: string;
+}
+
+export interface NotionCoverDirs {
+	assetDir: string;
+	publicDir: string;
+}
 
 /** Strip query string and fragment from a URL for safe logging. */
 const redactUrl = (url: string): string => url.split("?")[0].split("#")[0];
@@ -64,7 +75,8 @@ const isSafePathSegment = (segment: string): boolean => {
 const deriveImagePaths = (
 	url: string,
 	saveDir: string,
-): { localPath: string; publicPath: string } | null => {
+	pathPrefix = `/${PUBLIC_SUBDIR}`,
+): { localPath: string; publicPath: string; ext: string } | null => {
 	try {
 		const decodedUrl = decodeHtmlEntities(url);
 		const parsed = new URL(decodedUrl);
@@ -111,17 +123,18 @@ const deriveImagePaths = (
 		) {
 			return null;
 		}
-		const publicPath = `/${PUBLIC_SUBDIR}/${parentId}/${objId}${ext}`;
+		const normalizedPrefix = pathPrefix.replace(/\/+$/, "");
+		const publicPath = `${normalizedPrefix}/${parentId}/${objId}${ext}`;
 
-		return { localPath, publicPath };
+		return { localPath, publicPath, ext };
 	} catch {
 		return null;
 	}
 };
 
 /**
- * Download a single Notion S3 image to the local public directory.
- * Returns the public URL path (e.g. `/images/notion/{parentId}/{objId}.png`).
+ * Download a single Notion S3 image to the target directory.
+ * Returns the stored path (defaulting to `/images/notion/{parentId}/{objId}.png`).
  * Falls back to the original URL on failure.
  */
 export const downloadNotionImage = async (
@@ -131,13 +144,14 @@ export const downloadNotionImage = async (
 		debug: (message: string) => void;
 		warn?: (message: string) => void;
 	},
+	options?: DownloadNotionImageOptions,
 ): Promise<string> => {
 	if (!isNotionS3Url(url)) {
 		return url;
 	}
 
 	const cleanUrl = decodeHtmlEntities(url);
-	const paths = deriveImagePaths(cleanUrl, saveDir);
+	const paths = deriveImagePaths(cleanUrl, saveDir, options?.pathPrefix);
 	if (!paths) {
 		(logger?.warn ?? logger?.debug)?.(
 			`notion-image: unable to parse S3 URL: ${redactUrl(cleanUrl)}`,
@@ -221,6 +235,43 @@ export const downloadImagesInHtml = async (
 };
 
 /**
+ * Download a Notion S3 cover image.
+ * Static raster formats are stored under Astro-managed source assets
+ * (`src/assets/images/notion/...`) for Sharp optimization, while animated
+ * GIFs and SVGs remain in `public/images/notion/...` to preserve motion
+ * and vector fidelity.
+ */
+export const downloadNotionCover = async (
+	url: string,
+	dirs: NotionCoverDirs,
+	logger?: {
+		debug: (message: string) => void;
+		warn?: (message: string) => void;
+	},
+): Promise<string> => {
+	if (!isNotionS3Url(url)) {
+		return url;
+	}
+
+	const cleanUrl = decodeHtmlEntities(url);
+	const probe = deriveImagePaths(cleanUrl, dirs.assetDir, COVER_ASSET_SUBDIR);
+	if (!probe) {
+		(logger?.warn ?? logger?.debug)?.(
+			`notion-image: unable to parse S3 URL: ${redactUrl(cleanUrl)}`,
+		);
+		return url;
+	}
+
+	if (NON_OPTIMIZED_EXTENSIONS.has(probe.ext.toLowerCase())) {
+		return downloadNotionImage(url, dirs.publicDir, logger);
+	}
+
+	return downloadNotionImage(url, dirs.assetDir, logger, {
+		pathPrefix: COVER_ASSET_SUBDIR,
+	});
+};
+
+/**
  * Resolve the public images directory from a cache URL reference.
  * Given cache at `apps/blog/.cache/notion-loader.json`,
  * returns `apps/blog/public/images/notion`.
@@ -228,4 +279,14 @@ export const downloadImagesInHtml = async (
 export const resolveImageDir = (cacheUrl: URL): string => {
 	const cacheDir = path.dirname(fileURLToPath(cacheUrl));
 	return path.join(cacheDir, "..", "public", PUBLIC_SUBDIR);
+};
+
+/**
+ * Resolve the Astro-managed cover assets directory from a cache URL reference.
+ * Given cache at `apps/blog/.cache/notion-loader.json`,
+ * returns `apps/blog/src/assets/images/notion`.
+ */
+export const resolveCoverAssetDir = (cacheUrl: URL): string => {
+	const cacheDir = path.dirname(fileURLToPath(cacheUrl));
+	return path.join(cacheDir, "..", "src", "assets", "images", "notion");
 };

@@ -4,6 +4,18 @@ import { toCategory } from "../category";
 import { toTag } from "../tag";
 import type Article from "./article.model";
 
+export type NotionCoverResolver = (
+	cover: string | undefined,
+) => ImageMetadata | string | undefined;
+
+let notionCoverResolver: NotionCoverResolver | undefined;
+
+export function registerNotionCoverResolver(
+	resolver: NotionCoverResolver | undefined,
+): void {
+	notionCoverResolver = resolver;
+}
+
 const isStringReference = (value: unknown): value is string =>
 	typeof value === "string" && value.trim().length > 0;
 
@@ -203,6 +215,10 @@ export async function toNotionArticle(
 		Boolean(tag),
 	);
 
+	const resolvedCover = notionCoverResolver
+		? notionCoverResolver(articleData.data.cover)
+		: articleData.data.cover;
+
 	if (!author) {
 		throw new Error(`Author not found for notion article: ${articleData.id}`);
 	}
@@ -221,7 +237,7 @@ export async function toNotionArticle(
 			title: articleData.data.title,
 			description: articleData.data.description,
 			author: toAuthor(author),
-			cover: articleData.data.cover,
+			cover: resolvedCover,
 			tags: tagEntries.map(toTag),
 			category: toCategory(fallbackCategory),
 			featured: articleData.data.featured ?? false,
@@ -240,7 +256,7 @@ export async function toNotionArticle(
 		title: articleData.data.title,
 		description: articleData.data.description,
 		author: toAuthor(author),
-		cover: articleData.data.cover,
+		cover: resolvedCover,
 		tags: tagEntries.map(toTag),
 		category: toCategory(category),
 		featured: articleData.data.featured ?? false,

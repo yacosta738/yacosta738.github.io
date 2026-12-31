@@ -43,4 +43,15 @@ describe("Notion snapshot validator CLI", () => {
 		expect(result.status).toBe(2);
 		expect(result.stderr).toContain("Missing local Notion asset");
 	});
+
+	it("treats a missing Astro asset cover as an integrity failure", () => {
+		const result = validate({
+			author: "es/missing-author",
+			cover: "src/assets/images/notion/missing.png",
+		});
+		expect(result.status).toBe(2);
+		expect(result.stderr).toContain(
+			"Missing local Notion asset: src/assets/images/notion/missing.png",
+		);
+	});
 });
