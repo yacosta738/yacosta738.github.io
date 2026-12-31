@@ -125,6 +125,165 @@ describe("API Worker", () => {
 
 			expect(response.status).toBe(503);
 		});
+
+		it.each([
+			["/api/contact", null, "1"],
+			["/api/contact", "5", "6"],
+			["/api/newsletter", null, "1"],
+			["/api/newsletter", "19", "20"],
+		])(
+			"defers kv.put with waitUntil for allowed %s requests (stored=%s -> next=%s)",
+			async (path, storedCount, expectedNextCount) => {
+				const kv = {
+					get: vi.fn().mockResolvedValue(storedCount),
+					put: vi.fn().mockResolvedValue(undefined),
+				};
+				const waitUntil = vi.fn();
+				const executionCtx = {
+					waitUntil,
+					passThroughOnException: vi.fn(),
+				} as unknown as ExecutionContext;
+				const request = new Request(`http://localhost${path}`, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						"CF-Connecting-IP": "198.51.100.220",
+					},
+					body: JSON.stringify({}),
+				});
+
+				const response = await app.fetch(
+					request,
+					{ ...mockEnv, APP_ENV: "production", RATE_LIMIT_KV: kv },
+					executionCtx,
+				);
+
+				expect(response.status).toBe(400);
+				expect(kv.get).toHaveBeenCalledWith(`rl:${path}:198.51.100.220`);
+				expect(kv.put).toHaveBeenCalledWith(
+					`rl:${path}:198.51.100.220`,
+					expectedNextCount,
+					{ expirationTtl: 60 },
+				);
+				expect(waitUntil).toHaveBeenCalledOnce();
+				const [scheduledPromise] = waitUntil.mock.calls[0] ?? [];
+				expect(scheduledPromise).toBeInstanceOf(Promise);
+				await scheduledPromise;
+			},
+		);
+
+		it("does not block the response while a delayed kv.put is still pending", async () => {
+			let resolvePut: (() => void) | undefined;
+			let putSettled = false;
+			const kv = {
+				get: vi.fn().mockResolvedValue("1"),
+				put: vi.fn(
+					() =>
+						new Promise<void>((resolve) => {
+							resolvePut = () => {
+								putSettled = true;
+								resolve();
+							};
+						}),
+				),
+			};
+			const waitUntil = vi.fn();
+			const executionCtx = {
+				waitUntil,
+				passThroughOnException: vi.fn(),
+			} as unknown as ExecutionContext;
+			const request = new Request("http://localhost/api/contact", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					"CF-Connecting-IP": "198.51.100.221",
+				},
+				body: JSON.stringify({}),
+			});
+
+			const response = await app.fetch(
+				request,
+				{ ...mockEnv, APP_ENV: "production", RATE_LIMIT_KV: kv },
+				executionCtx,
+			);
+
+			expect(response.status).toBe(400);
+			expect(putSettled).toBe(false);
+			expect(waitUntil).toHaveBeenCalledOnce();
+
+			resolvePut?.();
+			await waitUntil.mock.calls[0]?.[0];
+			expect(putSettled).toBe(true);
+		});
+
+		it("skips kv.put and waitUntil when returning HTTP 429", async () => {
+			const kv = {
+				get: vi.fn().mockResolvedValue("20"),
+				put: vi.fn().mockResolvedValue(undefined),
+			};
+			const waitUntil = vi.fn();
+			const executionCtx = {
+				waitUntil,
+				passThroughOnException: vi.fn(),
+			} as unknown as ExecutionContext;
+			const request = new Request("http://localhost/api/newsletter", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					"CF-Connecting-IP": "198.51.100.222",
+				},
+				body: JSON.stringify({}),
+			});
+
+			const response = await app.fetch(
+				request,
+				{ ...mockEnv, APP_ENV: "production", RATE_LIMIT_KV: kv },
+				executionCtx,
+			);
+
+			expect(response.status).toBe(429);
+			expect(response.headers.get("Retry-After")).toBe("60");
+			expect(kv.put).not.toHaveBeenCalled();
+			expect(waitUntil).not.toHaveBeenCalled();
+		});
+
+		it("handles allowed requests without an ExecutionContext and logs background KV write errors", async () => {
+			const consoleErrorSpy = vi
+				.spyOn(console, "error")
+				.mockImplementation(() => {});
+			const kvError = new Error("KV write failed");
+			const kv = {
+				get: vi.fn().mockResolvedValue(null),
+				put: vi.fn().mockRejectedValue(kvError),
+			};
+			const request = new Request("http://localhost/api/contact", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					"CF-Connecting-IP": "198.51.100.223",
+				},
+				body: JSON.stringify({}),
+			});
+
+			try {
+				const response = await app.fetch(
+					request,
+					{ ...mockEnv, APP_ENV: "production", RATE_LIMIT_KV: kv },
+					undefined,
+				);
+
+				expect(response.status).toBe(400);
+				expect(kv.put).toHaveBeenCalledOnce();
+				await vi.waitFor(() => {
+					expect(consoleErrorSpy).toHaveBeenCalledWith(
+						"Failed to update rate limit counter in KV:",
+						kvError,
+					);
+				});
+			} finally {
+				consoleErrorSpy.mockRestore();
+			}
+		});
 	});
 
 	describe("Request limits", () => {

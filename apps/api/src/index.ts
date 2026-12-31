@@ -1,5 +1,6 @@
 import { swaggerUI } from "@hono/swagger-ui";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { handleContactSubmission } from "./endpoints/contact-handler";
 import { handleNewsletterSubscription } from "./endpoints/newsletter-handler";
@@ -134,6 +135,16 @@ const resolveClientIp = (request: Request): string => {
 	return cfIp || "unknown";
 };
 
+const getExecutionContext = (
+	c: Context<{ Bindings: Env }>,
+): ExecutionContext | undefined => {
+	try {
+		return c.executionCtx;
+	} catch {
+		return undefined;
+	}
+};
+
 // --- CORS Middleware ---
 // Use an allowlist driven by the `ALLOWED_ORIGINS` environment variable.
 // The value should be a comma-separated list of origins (for example:
@@ -244,24 +255,29 @@ app.use("/api/*", async (c, next) => {
 	const kv = c.env.RATE_LIMIT_KV;
 	if (kv) {
 		const raw = await kv.get(key);
-		if (!raw) {
-			await kv.put(key, "1", { expirationTtl: RATE_LIMIT_WINDOW_MS / 1000 });
-			return await next();
+		let nextCount = 1;
+		if (raw) {
+			const count = Number.parseInt(raw, 10);
+			if (count >= RATE_LIMIT_MAX_REQUESTS) {
+				c.header("Retry-After", "60");
+				return c.json(
+					{
+						success: false,
+						message: "Too many requests. Please try again later.",
+					},
+					429,
+				);
+			}
+			nextCount = count + 1;
 		}
-		const count = Number.parseInt(raw, 10);
-		if (count >= RATE_LIMIT_MAX_REQUESTS) {
-			c.header("Retry-After", "60");
-			return c.json(
-				{
-					success: false,
-					message: "Too many requests. Please try again later.",
-				},
-				429,
-			);
-		}
-		await kv.put(key, String(count + 1), {
-			expirationTtl: RATE_LIMIT_WINDOW_MS / 1000,
-		});
+		const writePromise = kv
+			.put(key, String(nextCount), {
+				expirationTtl: RATE_LIMIT_WINDOW_MS / 1000,
+			})
+			.catch((error: unknown) => {
+				console.error("Failed to update rate limit counter in KV:", error);
+			});
+		getExecutionContext(c)?.waitUntil(writePromise);
 		return await next();
 	}
 
