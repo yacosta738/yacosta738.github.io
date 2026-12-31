@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { Window } from "happy-dom";
 import { describe, expect, test, vi } from "vitest";
 import TorchEffect from "./TorchEffect.astro";
 
@@ -9,11 +10,22 @@ const torchEffectSource = readFileSync(
 );
 
 function extractInlineScript(html: string): string {
-	const match = html.match(/<script[^>]*>([\s\S]*?)<\/script>/);
-	if (!match?.[1]) {
-		throw new Error("Expected inline script in TorchEffect rendered HTML");
+	const domWindow = new Window({
+		settings: { disableJavaScriptEvaluation: true },
+	});
+	try {
+		const document = new domWindow.DOMParser().parseFromString(
+			html,
+			"text/html",
+		);
+		const scriptContent = document.querySelector("script")?.textContent;
+		if (!scriptContent) {
+			throw new Error("Expected inline script in TorchEffect rendered HTML");
+		}
+		return scriptContent;
+	} finally {
+		void domWindow.close();
 	}
-	return match[1];
 }
 
 function createScriptHarness(options?: {
