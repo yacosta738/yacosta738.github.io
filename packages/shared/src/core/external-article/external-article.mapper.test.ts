@@ -1,6 +1,10 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: Mocking */
-import { getEntries, getEntry } from "astro:content";
+import { getCollection, getEntries, getEntry } from "astro:content";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+	resetContentReferenceCache,
+	setBuildCacheEnabledForTest,
+} from "../content-references";
 
 import {
 	toExternalArticle,
@@ -9,6 +13,7 @@ import {
 
 // Mock astro:content
 vi.mock("astro:content", () => ({
+	getCollection: vi.fn(),
 	getEntry: vi.fn(),
 	getEntries: vi.fn(),
 }));
@@ -81,6 +86,14 @@ const makeExternalArticleEntry = (
 
 describe("external-article.mapper", () => {
 	beforeEach(() => {
+		resetContentReferenceCache();
+		setBuildCacheEnabledForTest(undefined);
+		vi.mocked(getCollection).mockImplementation(async (collection: any) => {
+			if (collection === "authors") return [mockAuthorEntry] as any;
+			if (collection === "categories") return [mockCategoryEntry] as any;
+			if (collection === "tags") return [mockTagEntry] as any;
+			return [] as any;
+		});
 		vi.mocked(getEntry).mockImplementation(async (ref: any) => {
 			const id = typeof ref === "string" ? ref : ref?.id;
 			if (!id) return undefined as any;
@@ -92,6 +105,8 @@ describe("external-article.mapper", () => {
 	});
 
 	afterEach(() => {
+		resetContentReferenceCache();
+		setBuildCacheEnabledForTest(undefined);
 		vi.restoreAllMocks();
 	});
 
@@ -173,11 +188,25 @@ describe("external-article.mapper", () => {
 		});
 
 		it("should reject if any entry fails (uses Promise.all)", async () => {
-			vi.mocked(getEntry).mockResolvedValue(undefined as any);
+			vi.mocked(getCollection).mockResolvedValue([] as any);
 			const entry = makeExternalArticleEntry();
 			await expect(toExternalArticles([entry])).rejects.toThrow(
 				"Author not found for external article",
 			);
+		});
+
+		it("should resolve references via indexed maps with zero getEntry/getEntries calls", async () => {
+			const entries = [makeExternalArticleEntry(), makeExternalArticleEntry()];
+			entries[1].id = "en/ext-2";
+
+			const results = await toExternalArticles(entries);
+
+			expect(results).toHaveLength(2);
+			expect(getCollection).toHaveBeenCalledWith("authors");
+			expect(getCollection).toHaveBeenCalledWith("categories");
+			expect(getCollection).toHaveBeenCalledWith("tags");
+			expect(getEntry).not.toHaveBeenCalled();
+			expect(getEntries).not.toHaveBeenCalled();
 		});
 	});
 });

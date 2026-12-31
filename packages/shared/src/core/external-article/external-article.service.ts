@@ -7,10 +7,48 @@ import { getCollection } from "astro:content";
 import {
 	type BaseContentCriteria,
 	createContentEntryFilter,
+	type FilterableContentData,
+	type FilterableContentEntry,
 } from "../content-filter";
+import {
+	isBuildCacheEnabled,
+	resetContentReferenceCache,
+} from "../content-references";
 import type { ExternalArticleCriteria } from "./external-article.criteria";
 import { toExternalArticles } from "./external-article.mapper";
 import type ExternalArticle from "./external-article.model";
+
+let cachedExternalArticlesPromise: Promise<ExternalArticle[]> | null = null;
+
+/**
+ * Resets memoized external article service state (and reference maps cache)
+ * so unit tests can isolate state cleanly between test cases.
+ */
+export function resetExternalArticleServiceCache(): void {
+	cachedExternalArticlesPromise = null;
+	resetContentReferenceCache();
+}
+
+const toFilterableExternalEntry = (
+	article: ExternalArticle,
+): FilterableContentEntry => {
+	if (article.entry) {
+		return {
+			id: article.entry.id,
+			data: article.entry.data as FilterableContentData,
+		};
+	}
+
+	return {
+		id: article.id,
+		data: {
+			draft: article.draft,
+			author: article.author,
+			tags: article.tags,
+			category: article.category,
+		},
+	};
+};
 
 const toBaseCriteria = (
 	criteria: ExternalArticleCriteria | undefined,
@@ -36,6 +74,18 @@ const createExternalArticleFilter = (
 	});
 };
 
+const getCachedExternalArticles = (): Promise<ExternalArticle[]> => {
+	if (!cachedExternalArticlesPromise) {
+		cachedExternalArticlesPromise = getCollection("externalArticles")
+			.then(toExternalArticles)
+			.catch((error) => {
+				cachedExternalArticlesPromise = null;
+				throw error;
+			});
+	}
+	return cachedExternalArticlesPromise;
+};
+
 /**
  * Retrieves external articles from the content collection with filtering options
  * @async
@@ -46,6 +96,14 @@ export async function getExternalArticles(
 	criteria?: ExternalArticleCriteria,
 ): Promise<ExternalArticle[]> {
 	const filter = createExternalArticleFilter(criteria);
+
+	if (isBuildCacheEnabled()) {
+		const cached = await getCachedExternalArticles();
+		return cached.filter((article) =>
+			filter(toFilterableExternalEntry(article)),
+		);
+	}
+
 	const externalArticles = await getCollection("externalArticles", filter);
 
 	return toExternalArticles(externalArticles);

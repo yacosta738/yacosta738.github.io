@@ -1,6 +1,11 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: Mocking */
-import { getEntries, getEntry } from "astro:content";
+import { getCollection, getEntries, getEntry } from "astro:content";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { toAuthor } from "../author";
+import {
+	resetContentReferenceCache,
+	setBuildCacheEnabledForTest,
+} from "../content-references";
 
 import {
 	toArticle,
@@ -13,6 +18,7 @@ import {
 
 // Mock astro:content
 vi.mock("astro:content", () => ({
+	getCollection: vi.fn(),
 	getEntry: vi.fn(),
 	getEntries: vi.fn(),
 }));
@@ -53,6 +59,16 @@ vi.mock("../tag", () => ({
 const mockAuthorEntry = {
 	id: "en/john-doe",
 	data: { name: "John Doe", email: "john@example.com" },
+};
+
+const mockFallbackAuthorEn = {
+	id: "en/yuniel-acosta-perez",
+	data: { name: "Yuniel Acosta", email: "yuniel@example.com" },
+};
+
+const mockFallbackAuthorEs = {
+	id: "es/yuniel-acosta-perez",
+	data: { name: "Yuniel Acosta", email: "yuniel@example.com" },
 };
 
 const mockCategoryEntry = {
@@ -140,6 +156,24 @@ const getMockEntryKey = (collectionOrRef: any, maybeId?: any) => {
 
 describe("article.mapper", () => {
 	beforeEach(() => {
+		resetContentReferenceCache();
+		setBuildCacheEnabledForTest(undefined);
+		vi.mocked(getCollection).mockImplementation(async (collection: any) => {
+			if (collection === "authors") {
+				return [
+					mockAuthorEntry,
+					mockFallbackAuthorEn,
+					mockFallbackAuthorEs,
+				] as any;
+			}
+			if (collection === "categories") {
+				return [mockCategoryEntry, mockCategoryEntryEs] as any;
+			}
+			if (collection === "tags") {
+				return [mockTagEntry] as any;
+			}
+			return [] as any;
+		});
 		vi.mocked(getEntry).mockImplementation(
 			async (collectionOrRef: any, maybeId?: any) => {
 				const key = getMockEntryKey(collectionOrRef, maybeId);
@@ -165,6 +199,8 @@ describe("article.mapper", () => {
 	});
 
 	afterEach(() => {
+		resetContentReferenceCache();
+		setBuildCacheEnabledForTest(undefined);
 		vi.restoreAllMocks();
 	});
 
@@ -400,8 +436,10 @@ describe("article.mapper", () => {
 				.mockImplementation(() => undefined);
 
 			const entry = makeArticleEntry();
-			// Force getEntry to throw a non-Error
-			vi.mocked(getEntry).mockRejectedValue("some string error");
+			// Force mapping to throw a non-Error
+			vi.mocked(toAuthor).mockImplementationOnce(() => {
+				throw "some string error";
+			});
 
 			const results = await toArticles([entry]);
 			expect(results).toHaveLength(0);
@@ -418,12 +456,26 @@ describe("article.mapper", () => {
 
 			const entry = makeArticleEntry();
 			delete entry.id;
-			vi.mocked(getEntry).mockRejectedValue(new Error("fail"));
+			vi.mocked(getCollection).mockResolvedValue([] as any);
 
 			const results = await toArticles([entry]);
 			expect(results).toHaveLength(0);
 			expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("unknown"));
 			warnSpy.mockRestore();
+		});
+
+		it("should resolve references via indexed maps with zero getEntry/getEntries calls", async () => {
+			const entries = [makeArticleEntry(), makeArticleEntry()];
+			entries[1].id = "en/second-article";
+
+			const results = await toArticles(entries);
+
+			expect(results).toHaveLength(2);
+			expect(getCollection).toHaveBeenCalledWith("authors");
+			expect(getCollection).toHaveBeenCalledWith("categories");
+			expect(getCollection).toHaveBeenCalledWith("tags");
+			expect(getEntry).not.toHaveBeenCalled();
+			expect(getEntries).not.toHaveBeenCalled();
 		});
 	});
 
@@ -533,6 +585,20 @@ describe("article.mapper", () => {
 				expect.stringContaining("Skipping external article entry"),
 			);
 			warnSpy.mockRestore();
+		});
+
+		it("should resolve external article references via indexed maps with zero getEntry/getEntries calls", async () => {
+			const entries = [makeExternalArticleEntry(), makeExternalArticleEntry()];
+			entries[1].id = "en/ext-2";
+
+			const results = await toExternalArticles(entries);
+
+			expect(results).toHaveLength(2);
+			expect(getCollection).toHaveBeenCalledWith("authors");
+			expect(getCollection).toHaveBeenCalledWith("categories");
+			expect(getCollection).toHaveBeenCalledWith("tags");
+			expect(getEntry).not.toHaveBeenCalled();
+			expect(getEntries).not.toHaveBeenCalled();
 		});
 	});
 
@@ -712,12 +778,31 @@ describe("article.mapper", () => {
 			const warnSpy = vi
 				.spyOn(console, "warn")
 				.mockImplementation(() => undefined);
-			vi.mocked(getEntry).mockResolvedValue(undefined as any);
+			vi.mocked(getCollection).mockResolvedValue([] as any);
 			const entry = makeNotionArticleEntry();
 			const results = await toNotionArticles([entry]);
 			expect(results).toHaveLength(0);
 			expect(warnSpy).toHaveBeenCalled();
 			warnSpy.mockRestore();
+		});
+
+		it("should resolve notion articles and fallbacks via indexed maps with zero getEntry/getEntries calls", async () => {
+			const enEntry = makeNotionArticleEntry({ author: null, category: null });
+			const esEntry = makeNotionArticleEntry({ author: null, category: null });
+			esEntry.id = "es/notion-fallback";
+
+			const results = await toNotionArticles([enEntry, esEntry]);
+
+			expect(results).toHaveLength(2);
+			expect(results[0].author.id).toBe("en/yuniel-acosta-perez");
+			expect(results[0].category.id).toBe("en/software-development");
+			expect(results[1].author.id).toBe("es/yuniel-acosta-perez");
+			expect(results[1].category.id).toBe("es/software-development");
+			expect(getCollection).toHaveBeenCalledWith("authors");
+			expect(getCollection).toHaveBeenCalledWith("categories");
+			expect(getCollection).toHaveBeenCalledWith("tags");
+			expect(getEntry).not.toHaveBeenCalled();
+			expect(getEntries).not.toHaveBeenCalled();
 		});
 	});
 });

@@ -2,13 +2,9 @@
 import WidgetCategory from "@/components/molecules/WidgetCategory.astro";
 import WidgetRecentPost from "@/components/molecules/WidgetRecentPost.astro";
 import WidgetTagCloud from "@/components/molecules/WidgetTagCloud.astro";
-import { getArticles } from "@/core/article";
-import { getCategorySlug } from "@/core/category";
-import { getExternalArticles } from "@/core/external-article";
-import { getTagSlug } from "@/core/tag";
+import { getSidebarAggregates } from "@/core/article";
 import { type Lang } from "@/i18n";
 import { LOCALES } from "@/i18n/types";
-import type { BlogPost } from "@/lib/blog-post.utils";
 
 const { pathname } = Astro.url;
 const localeRootList = Object.keys(LOCALES).map((lang) => `/${lang}`);
@@ -18,70 +14,8 @@ const normalizedPath =
 const isBlogRoot = normalizedPath === "/" || localeRoots.has(normalizedPath);
 const currentLocale = Astro.currentLocale as Lang;
 
-// Use the same logic as the blog index: combine internal and external articles,
-// filter by current locale and sort newest-first.
-const allArticles = await getArticles();
-const allExternalArticles = await getExternalArticles();
-
-const allBlogPosts = [
-	...allArticles.filter((post) => post.id.split("/")[0] === currentLocale),
-	...allExternalArticles.filter(
-		(post) => post.id.split("/")[0] === currentLocale,
-	),
-];
-
-const allPosts: BlogPost[] = allBlogPosts.sort(
-	(a, b) => new Date(b.date).valueOf() - new Date(a.date).valueOf(),
-);
-
-const tags = allPosts.reduce(
-	(acc: Map<string, { slug: string; title: string; count: number }>, post) => {
-		if (!post.tags || post.tags.length === 0) {
-			return acc;
-		}
-		for (const tag of post.tags) {
-			const slug = getTagSlug(tag).trim();
-			if (!slug) {
-				continue;
-			}
-			const title = tag.title?.trim() || tag.id?.trim() || slug;
-			const existing = acc.get(slug);
-			if (existing) {
-				existing.count += 1;
-				continue;
-			}
-			acc.set(slug, { slug, title, count: 1 });
-		}
-		return acc;
-	},
-	new Map<string, { slug: string; title: string; count: number }>(),
-);
-const tagList = Array.from(tags.values()).sort((a, b) =>
-	a.title.localeCompare(b.title, undefined, { sensitivity: "base" }),
-);
-
-const categories = allPosts.reduce(
-	(acc: Map<string, { slug: string; title: string; count: number }>, post) => {
-		if (!post.category) {
-			return acc;
-		}
-		const slug = getCategorySlug(post.category).trim();
-		if (!slug) {
-			return acc;
-		}
-		const title =
-			post.category.title?.trim() || post.category.id?.trim() || slug;
-		const existing = acc.get(slug);
-		if (existing) {
-			existing.count += 1;
-			return acc;
-		}
-		acc.set(slug, { slug, title, count: 1 });
-		return acc;
-	},
-	new Map<string, { slug: string; title: string; count: number }>(),
-);
-const categoryList = Array.from(categories.values());
+const { recentPosts, tagList, categoryList } =
+	await getSidebarAggregates(currentLocale);
 ---
 
 <div
@@ -92,7 +26,7 @@ const categoryList = Array.from(categories.values());
 	<slot name="widget">
 		{!isBlogRoot && (
 			<div id="categoryWidget">
-				<WidgetRecentPost recentPosts={allPosts.slice(0, 5)} />
+				<WidgetRecentPost recentPosts={recentPosts} />
 			</div>
 		)}
 		<WidgetTagCloud tags={tagList} />

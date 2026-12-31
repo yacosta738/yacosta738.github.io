@@ -15,23 +15,27 @@ import { getCategories } from "@/core/category";
 
 export async function getStaticPaths() {
 	const paths = [];
-	const allArticles = await getArticles();
 	const lang: Lang = DEFAULT_LOCALE;
-	const categories = await getCategories({ lang });
+	const [allArticles, categories] = await Promise.all([
+		getArticles(),
+		getCategories({ lang }),
+	]);
 
 	for (const category of categories) {
-		const categoryArticles = allArticles.filter(
-			(article) =>
-				article.category.slug === category.slug &&
-				article.id.startsWith(`${lang}/`),
-		);
+		const categoryArticles = allArticles
+			.filter(
+				(article) =>
+					article.category.slug === category.slug &&
+					article.id.startsWith(`${lang}/`),
+			)
+			.sort((a, b) => new Date(b.date).valueOf() - new Date(a.date).valueOf());
 
 		if (categoryArticles.length > 0) {
 			paths.push({
 				params: {
 					category: category.slug,
 				},
-				props: { category },
+				props: { category, categoryArticles },
 			});
 		}
 	}
@@ -39,20 +43,11 @@ export async function getStaticPaths() {
 }
 
 const { category: categorySlug } = Astro.params;
-const { category } = Astro.props;
+const { category, categoryArticles } = Astro.props;
 
 const currentLocale: Lang = DEFAULT_LOCALE;
 const t = useTranslations(currentLocale);
 const translatePath = useTranslatedPath(currentLocale);
-
-const allArticles = await getArticles();
-const categoryArticles = allArticles
-	.filter(
-		(article) =>
-			article.category.slug === categorySlug &&
-			article.id.startsWith(`${currentLocale}/`),
-	)
-	.sort((a, b) => new Date(b.date).valueOf() - new Date(a.date).valueOf());
 
 const postsPerPage = 16;
 const totalPages = Math.ceil(categoryArticles.length / postsPerPage);
