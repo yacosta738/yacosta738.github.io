@@ -63,6 +63,8 @@ const postSlug = post.id.split("/").slice(1).join("/");
 					<OptimizedPicture
 						src={post.cover}
 						alt={post.title}
+						widths={[480, 768, 1200]}
+						sizes="(max-width: 767px) 100vw, 768px"
 						loading="eager"
 						fetchpriority="high"
 					/>

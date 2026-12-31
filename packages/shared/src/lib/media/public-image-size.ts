@@ -40,14 +40,46 @@ export const getPublicRoots = (cwd: string = process.cwd()): string[] => {
 	return roots;
 };
 
+const SAME_ORIGIN_HOSTS = new Set(["blog.yunielacosta.com"]);
+
+const extractPublicPathname = (src: string): string | null => {
+	if (!src || src.includes("\0")) {
+		return null;
+	}
+
+	if (src.startsWith("/")) {
+		if (src.startsWith("//")) {
+			return null;
+		}
+		return src.split(/[?#]/, 1)[0];
+	}
+
+	if (/^https?:\/\//i.test(src)) {
+		try {
+			const parsed = new URL(src);
+			if (
+				parsed.protocol !== "https:" ||
+				!SAME_ORIGIN_HOSTS.has(parsed.hostname.toLowerCase())
+			) {
+				return null;
+			}
+			return parsed.pathname;
+		} catch {
+			return null;
+		}
+	}
+
+	return null;
+};
+
 const normalizePublicAssetPath = (src: string): string | null => {
-	if (!src.startsWith("/") || src.startsWith("//") || src.includes("\0")) {
+	const pathname = extractPublicPathname(src);
+	if (!pathname) {
 		return null;
 	}
 
 	let relativePath: string;
 	try {
-		const pathname = src.split(/[?#]/, 1)[0];
 		relativePath = decodeURIComponent(pathname).replace(/^\/+/, "");
 	} catch {
 		return null;

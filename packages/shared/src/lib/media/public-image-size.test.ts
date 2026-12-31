@@ -85,6 +85,36 @@ describe("resolvePublicAssetPath", () => {
 		expect(resolved).toBe(join(publicDir, "images/cover.png"));
 	});
 
+	it("resolves same-origin https://blog.yunielacosta.com URLs inside a public folder", async () => {
+		const publicDir = await createPublicRoot();
+		await writePng(publicDir, "images/cover.png", { width: 4, height: 2 });
+
+		const resolved = await resolvePublicAssetPath(
+			"https://blog.yunielacosta.com/images/cover.png?v=1#top",
+			[publicDir],
+		);
+
+		expect(resolved).toBe(join(publicDir, "images/cover.png"));
+	});
+
+	it("rejects insecure http:// and path traversal on same-origin URLs", async () => {
+		const publicDir = await createPublicRoot();
+		await writePng(publicDir, "images/cover.png", { width: 4, height: 2 });
+
+		expect(
+			await resolvePublicAssetPath(
+				"http://blog.yunielacosta.com/images/cover.png",
+				[publicDir],
+			),
+		).toBeNull();
+		expect(
+			await resolvePublicAssetPath(
+				"https://blog.yunielacosta.com/%2e%2e/secrets.env",
+				[publicDir],
+			),
+		).toBeNull();
+	});
+
 	it("ignores absolute URLs and data URIs", async () => {
 		const publicDir = await createPublicRoot();
 
@@ -191,6 +221,21 @@ describe("getPublicImageSize", () => {
 		expect(await getPublicImageSize(`/images/${src}`, [publicDir])).toEqual({
 			width: 4,
 			height: 2,
+		});
+	});
+
+	it("measures a same-origin https://blog.yunielacosta.com image", async () => {
+		const publicDir = await createPublicRoot();
+		await writePng(publicDir, "images/cover.png", { width: 800, height: 450 });
+
+		expect(
+			await getPublicImageSize(
+				"https://blog.yunielacosta.com/images/cover.png",
+				[publicDir],
+			),
+		).toEqual({
+			width: 800,
+			height: 450,
 		});
 	});
 

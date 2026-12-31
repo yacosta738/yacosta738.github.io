@@ -61,8 +61,14 @@ const priorityProps =
 	<img
 		src={testSrc}
 		alt={alt ?? ""}
-		width={width}
-		height={height}
+		width={width ?? localImage?.width}
+		height={height ?? localImage?.height}
+		srcset={
+			widths?.length
+				? widths.map((w) => `${testSrc} ${w}w`).join(", ")
+				: undefined
+		}
+		sizes={sizes}
 		{...priorityProps}
 		loading={loading}
 		decoding={decoding}
