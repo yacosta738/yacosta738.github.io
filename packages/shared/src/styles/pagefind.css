@@ -62,10 +62,10 @@
 	color: var(--color-foreground-muted, #cbd5e0) !important;
 }
 
-.pagefind-ui__search-input:focus {
+.pagefind-ui__search-input:focus-visible {
 	border-color: var(--color-primary) !important;
-	outline: none !important;
-	box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1) !important;
+	outline: 2px solid var(--color-primary) !important;
+	outline-offset: 2px !important;
 }
 
 .pagefind-ui__search-clear {
@@ -73,12 +73,19 @@
 	color: var(--color-foreground-muted) !important;
 	padding: 8px !important;
 	border-radius: 8px !important;
-	transition: all 0.2s ease !important;
+	transition:
+		background-color 0.2s ease,
+		color 0.2s ease !important;
 }
 
 .pagefind-ui__search-clear:hover {
 	background-color: var(--color-background-secondary) !important;
 	color: var(--color-foreground) !important;
+}
+
+.pagefind-ui__search-clear:focus-visible {
+	outline: 2px solid var(--color-primary) !important;
+	outline-offset: 2px !important;
 }
 
 .pagefind-ui__result {
@@ -106,6 +113,13 @@
 
 .pagefind-ui__result-link:hover {
 	color: var(--color-primary) !important;
+}
+
+.pagefind-ui__result-link:focus-visible {
+	color: var(--color-primary) !important;
+	outline: 2px solid var(--color-primary) !important;
+	outline-offset: 2px !important;
+	border-radius: 4px !important;
 }
 
 .pagefind-ui__result-excerpt {
@@ -159,7 +173,14 @@
 	margin-top: 20px;
 }
 
-.pf-empty h3 {
+.pf-empty:empty {
+	background-color: transparent;
+	border: 0;
+	padding: 0;
+	margin-top: 0;
+}
+
+.pf-empty h2 {
 	color: var(--color-foreground);
 	font-size: 20px;
 	font-weight: 700;
@@ -208,6 +229,11 @@
 
 .pagefind-ui__button:hover {
 	background-color: var(--color-brand-accent-hover) !important;
+}
+
+.pagefind-ui__button:focus-visible {
+	outline: 2px solid var(--color-primary) !important;
+	outline-offset: 2px !important;
 }
 
 .dark .pagefind-ui__result-excerpt mark {
