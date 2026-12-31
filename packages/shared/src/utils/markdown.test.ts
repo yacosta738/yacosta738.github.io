@@ -267,9 +267,10 @@ describe("sanitizeHtmlRehypePlugin", () => {
 
 		plugin(tree);
 
-		expect(anchor.properties).not.toHaveProperty("onerror");
-		expect(anchor.properties).not.toHaveProperty("onClick");
-		expect(anchor.properties?.href).toBe("https://example.com/article");
+		const sanitized = tree.children[0] as Element;
+		expect(sanitized.properties).not.toHaveProperty("onerror");
+		expect(sanitized.properties).not.toHaveProperty("onClick");
+		expect(sanitized.properties?.href).toBe("https://example.com/article");
 	});
 
 	it("handles elements without properties", () => {
@@ -282,15 +283,22 @@ describe("sanitizeHtmlRehypePlugin", () => {
 		const tree: HastRoot = { type: "root", children: [element] };
 
 		expect(() => plugin(tree)).not.toThrow();
-		expect(element.properties).toBeUndefined();
+		const sanitized = tree.children[0] as Element;
+		expect(sanitized.tagName).toBe("a");
 	});
 
 	it.each([
 		["href", "javascript:alert(1)"],
+		["href", "java\tscript:void(0)"],
+		["href", " \n\rjavascript:void(0)"],
+		["href", "\x00\x0bjavascript:alert(1)"],
+		["href", "java\x7fscript:alert(1)"],
+		["href", "data:text/html,<script>alert(1)</script>"],
+		["href", "vbscript:alert(1)"],
 		["src", "data:image/svg+xml,<svg></svg>"],
 		["action", "vbscript:alert(1)"],
 		["xLinkHref", "javascript:alert(1)"],
-	])("removes dangerous %s URLs", (attribute, value) => {
+	])("removes dangerous %s URLs (%s)", (attribute, value) => {
 		const element: Element = {
 			type: "element",
 			tagName: "a",
@@ -301,20 +309,316 @@ describe("sanitizeHtmlRehypePlugin", () => {
 
 		plugin(tree);
 
-		expect(element.properties).not.toHaveProperty(attribute);
+		const sanitized = tree.children[0] as Element;
+		expect(sanitized.properties).not.toHaveProperty(attribute);
 	});
 
-	it("preserves safe relative image sources", () => {
-		const image: Element = {
-			type: "element",
-			tagName: "img",
-			properties: { src: "/images/post.png" },
-			children: [],
+	it("preserves safe http, https, mailto, and relative URLs", () => {
+		const tree: HastRoot = {
+			type: "root",
+			children: [
+				{
+					type: "element",
+					tagName: "a",
+					properties: {
+						href: "mailto:hello@example.com",
+						rel: ["noopener", "noreferrer"],
+						target: "_blank",
+					},
+					children: [],
+				},
+				{
+					type: "element",
+					tagName: "img",
+					properties: {
+						src: "/images/post.png",
+						alt: "Post",
+						loading: "lazy",
+						decoding: "async",
+					},
+					children: [],
+				},
+			],
 		};
-		const tree: HastRoot = { type: "root", children: [image] };
 
 		plugin(tree);
 
+		const link = tree.children[0] as Element;
+		const image = tree.children[1] as Element;
+		expect(link.properties?.href).toBe("mailto:hello@example.com");
+		expect(link.properties?.target).toBe("_blank");
 		expect(image.properties?.src).toBe("/images/post.png");
+		expect(image.properties?.loading).toBe("lazy");
+		expect(image.properties?.decoding).toBe("async");
+	});
+
+	it("strips dangerous elements completely", () => {
+		const tree: HastRoot = {
+			type: "root",
+			children: [
+				{
+					type: "element",
+					tagName: "script",
+					properties: {},
+					children: [{ type: "text", value: "alert(1)" }],
+				},
+				{
+					type: "element",
+					tagName: "object",
+					properties: { data: "data:text/html,inert-marker" },
+					children: [],
+				},
+				{
+					type: "element",
+					tagName: "embed",
+					properties: { src: "https://example.com/plugin.swf" },
+					children: [],
+				},
+				{
+					type: "element",
+					tagName: "base",
+					properties: { href: "https://evil.example/" },
+					children: [],
+				},
+				{
+					type: "element",
+					tagName: "meta",
+					properties: {
+						httpEquiv: "refresh",
+						content: "0;url=javascript:alert(1)",
+					},
+					children: [],
+				},
+				{
+					type: "element",
+					tagName: "form",
+					properties: { action: "https://evil.example/" },
+					children: [],
+				},
+				{
+					type: "element",
+					tagName: "style",
+					properties: {},
+					children: [{ type: "text", value: "body { display: none; }" }],
+				},
+				{
+					type: "element",
+					tagName: "p",
+					properties: {},
+					children: [{ type: "text", value: "Safe paragraph" }],
+				},
+			],
+		};
+
+		plugin(tree);
+
+		expect(tree.children).toHaveLength(1);
+		expect((tree.children[0] as Element).tagName).toBe("p");
+	});
+
+	it("strips srcdoc on iframe while keeping explicit safe iframe attributes", () => {
+		const tree: HastRoot = {
+			type: "root",
+			children: [
+				{
+					type: "element",
+					tagName: "iframe",
+					properties: {
+						src: "https://www.youtube.com/embed/abc123",
+						srcdoc: "<script>inert-marker</script>",
+						title: "Demo video",
+						width: "560",
+						height: "315",
+						allow: "accelerometer; autoplay",
+						allowFullScreen: true,
+						loading: "lazy",
+						onload: "alert(1)",
+					},
+					children: [],
+				},
+			],
+		};
+
+		plugin(tree);
+
+		const iframe = tree.children[0] as Element;
+		expect(iframe.tagName).toBe("iframe");
+		expect(iframe.properties?.src).toBe("https://www.youtube.com/embed/abc123");
+		expect(iframe.properties?.title).toBe("Demo video");
+		expect(iframe.properties?.width).toBe("560");
+		expect(iframe.properties?.height).toBe("315");
+		expect(iframe.properties?.allow).toBe("accelerometer; autoplay");
+		expect(iframe.properties?.allowFullScreen).toBe(true);
+		expect(iframe.properties?.loading).toBe("lazy");
+		expect(iframe.properties).not.toHaveProperty("srcdoc");
+		expect(iframe.properties).not.toHaveProperty("onload");
+	});
+
+	it("strips formaction, data, and poster attributes", () => {
+		const tree: HastRoot = {
+			type: "root",
+			children: [
+				{
+					type: "element",
+					tagName: "button",
+					properties: { formaction: "javascript:void(0)" },
+					children: [{ type: "text", value: "Click" }],
+				},
+				{
+					type: "element",
+					tagName: "video",
+					properties: {
+						src: "https://cdn.example.com/clip.mp4",
+						controls: true,
+						poster: "javascript:alert(1)",
+					},
+					children: [],
+				},
+			],
+		};
+
+		plugin(tree);
+
+		const serialized = JSON.stringify(tree);
+		expect(serialized).not.toContain("formaction");
+		expect(serialized).not.toContain("poster");
+		const video = tree.children.find(
+			(node): node is Element =>
+				node.type === "element" && node.tagName === "video",
+		);
+		expect(video?.properties?.src).toBe("https://cdn.example.com/clip.mp4");
+		expect(video?.properties?.controls).toBe(true);
+	});
+
+	it("preserves KaTeX math markup, code syntax classes, callout classes, and heading ids", () => {
+		const tree: HastRoot = {
+			type: "root",
+			children: [
+				{
+					type: "element",
+					tagName: "h2",
+					properties: { id: "intro-heading" },
+					children: [{ type: "text", value: "Intro" }],
+				},
+				{
+					type: "element",
+					tagName: "aside",
+					properties: { className: ["notion-callout", "callout"] },
+					children: [],
+				},
+				{
+					type: "element",
+					tagName: "pre",
+					properties: {},
+					children: [
+						{
+							type: "element",
+							tagName: "code",
+							properties: { className: ["language-ts"] },
+							children: [{ type: "text", value: "const x = 1;" }],
+						},
+					],
+				},
+				{
+					type: "element",
+					tagName: "span",
+					properties: { className: ["katex"] },
+					children: [
+						{
+							type: "element",
+							tagName: "span",
+							properties: { className: ["katex-mathml"] },
+							children: [
+								{
+									type: "element",
+									tagName: "math",
+									properties: {
+										xmlns: "http://www.w3.org/1998/Math/MathML",
+									},
+									children: [
+										{
+											type: "element",
+											tagName: "semantics",
+											properties: {},
+											children: [
+												{
+													type: "element",
+													tagName: "mrow",
+													properties: {},
+													children: [
+														{
+															type: "element",
+															tagName: "mi",
+															properties: {},
+															children: [{ type: "text", value: "E" }],
+														},
+													],
+												},
+												{
+													type: "element",
+													tagName: "annotation",
+													properties: { encoding: "application/x-tex" },
+													children: [{ type: "text", value: "E=mc^2" }],
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+						{
+							type: "element",
+							tagName: "span",
+							properties: {
+								className: ["katex-html"],
+								ariaHidden: "true",
+								style: "height:0.6833em;",
+							},
+							children: [],
+						},
+					],
+				},
+			],
+		};
+
+		plugin(tree);
+
+		const heading = tree.children[0] as Element;
+		const callout = tree.children[1] as Element;
+		const pre = tree.children[2] as Element;
+		const code = pre.children[0] as Element;
+		const katex = tree.children[3] as Element;
+		const katexHtml = katex.children[1] as Element;
+
+		expect(heading.properties?.id).toBe("intro-heading");
+		expect(callout.properties?.className).toEqual([
+			"notion-callout",
+			"callout",
+		]);
+		expect(code.properties?.className).toEqual(["language-ts"]);
+		expect(katex.properties?.className).toEqual(["katex"]);
+		expect(katexHtml.properties?.ariaHidden).toBe("true");
+		expect(katexHtml.properties?.style).toBe("height:0.6833em;");
+	});
+
+	it("strips unsafe CSS values in span style attributes", () => {
+		const tree: HastRoot = {
+			type: "root",
+			children: [
+				{
+					type: "element",
+					tagName: "span",
+					properties: {
+						style: "background:url(javascript:alert(1))",
+					},
+					children: [],
+				},
+			],
+		};
+
+		plugin(tree);
+
+		const span = tree.children[0] as Element;
+		expect(span.properties).not.toHaveProperty("style");
 	});
 });

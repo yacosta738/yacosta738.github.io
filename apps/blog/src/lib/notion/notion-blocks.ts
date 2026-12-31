@@ -61,6 +61,10 @@ const isAllowedEmbed = (url: URL | null): boolean => {
 		return false;
 	}
 
+	if (url.protocol !== "https:" && url.protocol !== "http:") {
+		return false;
+	}
+
 	return ALLOWED_EMBED_HOSTS.has(url.hostname);
 };
 
@@ -113,6 +117,12 @@ const normalizeEmbed = (node: ElementNode) => {
 	const url = toUrl(src);
 	if (!isAllowedEmbed(url)) {
 		replaceWithFallback(node, "Embed unavailable.", url);
+		return;
+	}
+
+	if (node.properties) {
+		delete node.properties.srcdoc;
+		delete node.properties.srcDoc;
 	}
 };
 

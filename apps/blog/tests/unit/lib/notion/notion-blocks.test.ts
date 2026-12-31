@@ -142,4 +142,27 @@ describe("notionBlockFallbacks — embed", () => {
 		expect(link).toBeDefined();
 		expect(link?.properties?.href).toBe("https://evil.example.com/embed");
 	});
+
+	it("strips srcdoc from an allowed-host <iframe>", () => {
+		const node = makeElement("iframe", {
+			src: "https://www.youtube.com/embed/abc",
+			srcdoc: "<script>alert(1)</script>",
+			srcDoc: "<script>alert(2)</script>",
+		});
+		run(node);
+		expect(node.tagName).toBe("iframe");
+		expect(node.properties).not.toHaveProperty("srcdoc");
+		expect(node.properties).not.toHaveProperty("srcDoc");
+	});
+
+	it("replaces an <iframe> using a non-http(s) protocol even on an allowed hostname", () => {
+		const node = makeElement("iframe", {
+			src: "ftp://www.youtube.com/embed/abc",
+		});
+		run(node);
+		expect(node.tagName).toBe("p");
+		expect(
+			((node.properties?.className as string[] | undefined) ?? []).join(" "),
+		).toContain("notion-embed-fallback");
+	});
 });
