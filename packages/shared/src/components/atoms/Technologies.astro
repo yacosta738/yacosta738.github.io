@@ -2,39 +2,18 @@
 /**
  * Technologies component.
  * This component creates a dynamic background effect featuring floating technology
- * icons. It fetches a list of skills, filters for those with icons, and then
- * uses a client-side script to randomly animate them across the viewport.
+ * icons. Decorative SVG definitions are lazily loaded on eligible desktop clients
+ * after an initial delay so mobile, reduced-motion, and Save-Data visitors pay
+ * zero HTML or JS cost for them.
  * The animation is purely decorative and does not accept any props.
  */
-import { Icon } from "astro-icon/components";
-import { getSkills } from "@/core/skill";
-import type Skill from "@/core/skill/skill-library.model";
-
-const techData = await getSkills({ icon: true });
-
-const techs: Skill[] = techData.filter(
-	(tech) => tech.icon !== undefined && tech.icon !== null,
-);
-
-const iconPool = Array.from(
-	new Map(techs.map((tech) => [tech.icon, tech])).values(),
-).slice(0, 12);
 ---
 
 <div
 	class="fixed inset-0 -z-10 pointer-events-none hidden min-[1081px]:block"
 	aria-hidden="true"
 >
-	<div id="icons" class="relative h-full w-full">
-		<template id="technology-icon-template">
-			{iconPool.map((tech) => (
-				<Icon
-					name={tech.icon}
-					class="absolute left-0 top-0 h-24 w-24 fill-current p-4 opacity-0 tech-icon"
-				/>
-			))}
-		</template>
-	</div>
+	<div id="icons" class="relative h-full w-full"></div>
 </div>
 <script>
 (() => {
@@ -49,7 +28,6 @@ const iconPool = Array.from(
 
 	const idleWindow = window as unknown as IdleWindow;
 	let iconContainer: HTMLElement | null = null;
-	let iconTemplate: HTMLTemplateElement | null = null;
 	let desktopQuery: MediaQueryList | null = null;
 	let motionQuery: MediaQueryList | null = null;
 	let connection: NetworkInformation | null = null;
@@ -59,6 +37,12 @@ const iconPool = Array.from(
 	let idleCallbackId: number | null = null;
 	let scheduledTimeoutId: number | null = null;
 	let pageActive = false;
+	let pageGeneration = 0;
+	let initializingGeneration: number | null = null;
+
+	function isPageHidden() {
+		return document.visibilityState === "hidden";
+	}
 
 	function isAnimationAllowed() {
 		return (
@@ -163,30 +147,53 @@ const iconPool = Array.from(
 		intervalId = window.setInterval(scheduleAnimation, 3000);
 	}
 
-	function initializeIcons() {
+	async function initializeIcons() {
 		initializationTimeout = null;
 		if (
 			!pageActive ||
 			!iconContainer ||
-			!iconTemplate ||
 			activeIcons.length > 0 ||
+			initializingGeneration === pageGeneration ||
 			!isAnimationAllowed() ||
-			document.visibilityState === "hidden"
+			isPageHidden()
 		) {
 			return;
 		}
 
-		const templateIcons = Array.from(
-			iconTemplate.content.querySelectorAll<SVGSVGElement>(".tech-icon"),
-		);
-		if (templateIcons.length === 0) return;
+		const generation = pageGeneration;
+		const container = iconContainer;
+		initializingGeneration = generation;
 
-		activeIcons = templateIcons.map(
-			(icon) => icon.cloneNode(true) as SVGSVGElement,
-		);
-		iconContainer.append(...activeIcons);
-		iconContainer.addEventListener("animationend", handleAnimationEnd);
-		startInterval();
+		try {
+			const { createTechnologyIconElements } = await import(
+				"./technology-icons"
+			);
+
+			if (
+				!pageActive ||
+				generation !== pageGeneration ||
+				iconContainer !== container ||
+				activeIcons.length > 0 ||
+				!isAnimationAllowed() ||
+				isPageHidden()
+			) {
+				return;
+			}
+
+			const createdIcons = createTechnologyIconElements(document);
+			if (createdIcons.length === 0) return;
+
+			activeIcons = createdIcons;
+			container.append(...activeIcons);
+			container.addEventListener("animationend", handleAnimationEnd);
+			startInterval();
+		} catch {
+			// Decorative icons are optional; ignore chunk load failures.
+		} finally {
+			if (initializingGeneration === generation) {
+				initializingGeneration = null;
+			}
+		}
 	}
 
 	function handleAnimationEnd(event: AnimationEvent) {
@@ -224,7 +231,7 @@ const iconPool = Array.from(
 		}
 
 		if (activeIcons.length === 0) {
-			initializeIcons();
+			void initializeIcons();
 			return;
 		}
 
@@ -258,6 +265,8 @@ const iconPool = Array.from(
 	function teardownPage() {
 		if (!pageActive) return;
 		pageActive = false;
+		pageGeneration += 1;
+		initializingGeneration = null;
 
 		if (initializationTimeout !== null) {
 			window.clearTimeout(initializationTimeout);
@@ -272,7 +281,6 @@ const iconPool = Array.from(
 		removeIconPool();
 
 		iconContainer = null;
-		iconTemplate = null;
 		desktopQuery = null;
 		motionQuery = null;
 		connection = null;
@@ -281,10 +289,7 @@ const iconPool = Array.from(
 	function initializePage() {
 		teardownPage();
 		iconContainer = document.getElementById("icons");
-		iconTemplate = document.getElementById(
-			"technology-icon-template",
-		) as HTMLTemplateElement | null;
-		if (!iconContainer || !iconTemplate) return;
+		if (!iconContainer) return;
 
 		const navigatorWithConnection = navigator as Navigator & {
 			connection?: NetworkInformation;
@@ -300,7 +305,9 @@ const iconPool = Array.from(
 		connection?.addEventListener("change", handleEnvironmentChange);
 
 		if (isAnimationAllowed()) {
-			initializationTimeout = window.setTimeout(initializeIcons, 2000);
+			initializationTimeout = window.setTimeout(() => {
+				void initializeIcons();
+			}, 2000);
 		}
 	}
 
