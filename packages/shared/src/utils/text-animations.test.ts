@@ -191,3 +191,57 @@ test("observeAndAnimate leaves DOM untouched and marks initialized under prefers
 	expect(wrapper.querySelectorAll(".text-animation-unit")).toHaveLength(0);
 	expect(wrapper.querySelectorAll(".sr-only")).toHaveLength(0);
 });
+
+test("perWordCrossfade preserves spaces inside and around nested inline emphasis without merging words", async () => {
+	const dom = setupDom();
+
+	const cases = [
+		{
+			html: "<a>Hello <em>world</em> today</a>",
+			expected: "Hello world today",
+		},
+		{
+			html: "<a>Hello<em> world</em>!</a>",
+			expected: "Hello world!",
+		},
+		{
+			html: "<a><em>Hello </em>world</a>",
+			expected: "Hello world",
+		},
+		{
+			html: "<a>\n\tBuild <strong>resilient</strong> systems\n</a>",
+			expected: "Build resilient systems",
+		},
+	];
+
+	for (const { html, expected } of cases) {
+		const wrapper = dom.document.createElement("span");
+		wrapper.innerHTML = html;
+		dom.document.body.append(wrapper);
+
+		await perWordCrossfade(wrapper, FAST_RUNTIME);
+
+		const srOnlyText = [...wrapper.querySelectorAll(".sr-only")]
+			.map((node) => node.textContent)
+			.join("");
+		expect(srOnlyText).toBe(expected);
+
+		const visualText = [...wrapper.querySelectorAll(".text-animation-unit")]
+			.map((node) => node.textContent)
+			.join("");
+		expect(visualText).toBe(expected);
+
+		const spaceUnits = [
+			...wrapper.querySelectorAll<HTMLElement>(".text-animation-unit"),
+		].filter((unit) => unit.textContent === " ");
+		expect(spaceUnits.length).toBeGreaterThan(0);
+		expect(
+			spaceUnits.every(
+				(unit) =>
+					unit.style.display === "inline" && unit.style.whiteSpace === "normal",
+			),
+		).toBe(true);
+
+		wrapper.remove();
+	}
+});

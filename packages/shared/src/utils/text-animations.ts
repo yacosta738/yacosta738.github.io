@@ -103,11 +103,42 @@ function isInsideIgnoredElement(node: Node, root: HTMLElement): boolean {
 }
 
 /**
+ * Checks whether a node has a meaningful (element or non-whitespace text)
+ * sibling in the given direction within the animation root container.
+ */
+function hasMeaningfulSibling(
+	node: Node,
+	root: HTMLElement,
+	direction: "previous" | "next",
+): boolean {
+	let current: Node | null = node;
+	while (current && current !== root) {
+		let sibling =
+			direction === "previous" ? current.previousSibling : current.nextSibling;
+		while (sibling) {
+			if (sibling.nodeType === 1) {
+				return true;
+			}
+			if (sibling.nodeType === 3 && /\S/.test(sibling.nodeValue ?? "")) {
+				return true;
+			}
+			sibling =
+				direction === "previous"
+					? sibling.previousSibling
+					: sibling.nextSibling;
+		}
+		current = current.parentNode;
+	}
+	return false;
+}
+
+/**
  * Normalizes template indentation whitespace in a text node while preserving
- * meaningful inline spacing between sibling nodes.
+ * meaningful inline spacing around nested elements and sibling nodes.
  */
 function normalizeTextNodeValue(
 	textNode: Text,
+	root: HTMLElement,
 	target: "per-character" | "per-word" | "per-line",
 ): string {
 	const rawText = textNode.nodeValue ?? "";
@@ -120,10 +151,10 @@ function normalizeTextNodeValue(
 	}
 
 	let normalized = rawText.replace(/\s+/g, " ");
-	if (!textNode.previousSibling) {
+	if (!hasMeaningfulSibling(textNode, root, "previous")) {
 		normalized = normalized.trimStart();
 	}
-	if (!textNode.nextSibling) {
+	if (!hasMeaningfulSibling(textNode, root, "next")) {
 		normalized = normalized.trimEnd();
 	}
 	return normalized;
@@ -161,7 +192,7 @@ function wrapTextUnits(
 	const wrappedUnits: HTMLElement[] = [];
 
 	textNodes.forEach((textNode) => {
-		const normalizedText = normalizeTextNodeValue(textNode, target);
+		const normalizedText = normalizeTextNodeValue(textNode, element, target);
 		if (!normalizedText) return;
 
 		const units = splitText(normalizedText, target);
@@ -178,12 +209,12 @@ function wrapTextUnits(
 			span.setAttribute("aria-hidden", "true");
 			span.textContent = unit;
 
-			// Style based on target; keep whitespace inline for per-word so line wrapping & line-clamp work
-			const isWordSpace = target === "per-word" && !/\S/.test(unit);
+			// Style based on target; keep whitespace inline so natural line wrapping & line-clamp work
+			const isWhitespaceUnit = !/\S/.test(unit);
 			if (target === "per-line") {
 				span.style.display = "block";
 				span.style.whiteSpace = "normal";
-			} else if (isWordSpace) {
+			} else if (isWhitespaceUnit) {
 				span.style.display = "inline";
 				span.style.whiteSpace = "normal";
 			} else {
