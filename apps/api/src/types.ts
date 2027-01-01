@@ -8,7 +8,7 @@ import type { Context } from "hono";
  *
  * Bindings (from wrangler.jsonc):
  * - N8N_CONTACT: Private Workers VPC service for contact webhook requests
- * - RATE_LIMIT_KV: Shared rate-limit storage for form endpoints
+ * - RATE_LIMITER: Cloudflare Workers Rate Limiting binding for form endpoints
  *
  * Plaintext Variables (from wrangler.jsonc vars):
  * - CONTACT_WEBHOOK_URL: Webhook URL for contact form submissions

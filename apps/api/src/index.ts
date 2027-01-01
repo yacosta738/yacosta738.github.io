@@ -121,7 +121,7 @@ const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
 const MAX_REQUEST_BODY_SIZE = 32 * 1024;
 
-// In-memory fallback for local development (KV not available)
+// In-memory fallback for local development (RATE_LIMITER binding not available)
 const rateLimitStore = new Map<
 	string,
 	{ count: number; windowStart: number }
@@ -222,8 +222,8 @@ app.use("/api/contact", requestBodyLimit);
 app.use("/api/newsletter", requestBodyLimit);
 
 /**
- * Distributed rate limiting for public form endpoints.
- * Uses Cloudflare KV in production for cross-isolate consistency.
+ * Edge rate limiting for public form endpoints.
+ * Uses Cloudflare Workers Rate Limiting binding in production for atomic per-location enforcement.
  * Falls back to in-memory Map for local development.
  */
 app.use("/api/*", async (c, next) => {
@@ -240,16 +240,11 @@ app.use("/api/*", async (c, next) => {
 	const ip = resolveClientIp(c.req.raw);
 	const key = `rl:${path}:${ip}`;
 
-	// Use KV when bound; only local development can use the in-memory fallback.
-	const kv = c.env.RATE_LIMIT_KV;
-	if (kv) {
-		const raw = await kv.get(key);
-		if (!raw) {
-			await kv.put(key, "1", { expirationTtl: RATE_LIMIT_WINDOW_MS / 1000 });
-			return await next();
-		}
-		const count = Number.parseInt(raw, 10);
-		if (count >= RATE_LIMIT_MAX_REQUESTS) {
+	// Use Workers Rate Limiting binding when bound; only local development can use the in-memory fallback.
+	const rateLimiter = c.env.RATE_LIMITER;
+	if (rateLimiter) {
+		const { success } = await rateLimiter.limit({ key });
+		if (!success) {
 			c.header("Retry-After", "60");
 			return c.json(
 				{
@@ -259,9 +254,6 @@ app.use("/api/*", async (c, next) => {
 				429,
 			);
 		}
-		await kv.put(key, String(count + 1), {
-			expirationTtl: RATE_LIMIT_WINDOW_MS / 1000,
-		});
 		return await next();
 	}
 

@@ -44,9 +44,8 @@ describe("API Worker", () => {
 			const productionEnv = {
 				...mockEnv,
 				APP_ENV: "production",
-				RATE_LIMIT_KV: {
-					get: vi.fn().mockResolvedValue(null),
-					put: vi.fn().mockResolvedValue(undefined),
+				RATE_LIMITER: {
+					limit: vi.fn().mockResolvedValue({ success: true }),
 				},
 			};
 
@@ -70,9 +69,8 @@ describe("API Worker", () => {
 				const productionEnv = {
 					...mockEnv,
 					APP_ENV: "production",
-					RATE_LIMIT_KV: {
-						get: vi.fn().mockResolvedValue(null),
-						put: vi.fn().mockResolvedValue(undefined),
+					RATE_LIMITER: {
+						limit: vi.fn().mockResolvedValue({ success: true }),
 					},
 				};
 				const request = new Request(`http://localhost${path}`);
@@ -84,10 +82,20 @@ describe("API Worker", () => {
 	});
 
 	describe("Production rate limiting", () => {
-		it("uses the KV binding for production rate limits", async () => {
-			const kv = {
-				get: vi.fn().mockResolvedValue("20"),
-				put: vi.fn().mockResolvedValue(undefined),
+		const createAtomicRateLimiter = (maxRequests = 20) => {
+			const counts = new Map<string, number>();
+			return {
+				limit: vi.fn(async ({ key }: { key: string }) => {
+					const nextCount = (counts.get(key) ?? 0) + 1;
+					counts.set(key, nextCount);
+					return { success: nextCount <= maxRequests };
+				}),
+			};
+		};
+
+		it("uses the RATE_LIMITER binding for production rate limits", async () => {
+			const rateLimiter = {
+				limit: vi.fn().mockResolvedValue({ success: false }),
 			};
 			const request = new Request("http://localhost/api/contact", {
 				method: "POST",
@@ -99,16 +107,23 @@ describe("API Worker", () => {
 			});
 			const response = await app.fetch(
 				request,
-				{ ...mockEnv, APP_ENV: "production", RATE_LIMIT_KV: kv },
+				{ ...mockEnv, APP_ENV: "production", RATE_LIMITER: rateLimiter },
 				undefined,
 			);
 
 			expect(response.status).toBe(429);
-			expect(kv.get).toHaveBeenCalledOnce();
-			expect(kv.put).not.toHaveBeenCalled();
+			expect(response.headers.get("Retry-After")).toBe("60");
+			await expect(response.json()).resolves.toEqual({
+				success: false,
+				message: "Too many requests. Please try again later.",
+			});
+			expect(rateLimiter.limit).toHaveBeenCalledOnce();
+			expect(rateLimiter.limit).toHaveBeenCalledWith({
+				key: "rl:/api/contact:198.51.100.214",
+			});
 		});
 
-		it("does not fall back to an in-memory counter when KV is missing", async () => {
+		it("does not fall back to an in-memory counter when RATE_LIMITER is missing", async () => {
 			const request = new Request("http://localhost/api/contact", {
 				method: "POST",
 				headers: {
@@ -124,7 +139,55 @@ describe("API Worker", () => {
 			);
 
 			expect(response.status).toBe(503);
+			await expect(response.json()).resolves.toEqual({
+				success: false,
+				message: "Rate limiting service is unavailable",
+			});
 		});
+
+		it.each(["/api/contact", "/api/newsletter"])(
+			"enforces the 20-request limit on 30 concurrent POST bursts to %s",
+			async (path) => {
+				const rateLimiter = createAtomicRateLimiter(20);
+				const productionEnv = {
+					...mockEnv,
+					APP_ENV: "production",
+					RATE_LIMITER: rateLimiter,
+				};
+
+				const responses = await Promise.all(
+					Array.from({ length: 30 }, () =>
+						app.fetch(
+							new Request(`http://127.0.0.1${path}`, {
+								method: "POST",
+								headers: {
+									"Content-Type": "application/json",
+									"CF-Connecting-IP": "198.51.100.10",
+								},
+								body: JSON.stringify({}),
+							}),
+							productionEnv,
+							undefined,
+						),
+					),
+				);
+
+				const bypassed = responses.filter((r) => r.status === 400);
+				const throttled = responses.filter((r) => r.status === 429);
+
+				expect(bypassed.length).toBeLessThanOrEqual(20);
+				expect(bypassed.length).toBe(20);
+				expect(throttled.length).toBeGreaterThanOrEqual(10);
+				expect(throttled.length).toBe(10);
+				for (const response of throttled) {
+					expect(response.headers.get("Retry-After")).toBe("60");
+				}
+				expect(rateLimiter.limit).toHaveBeenCalledTimes(30);
+				expect(rateLimiter.limit).toHaveBeenCalledWith({
+					key: `rl:${path}:198.51.100.10`,
+				});
+			},
+		);
 	});
 
 	describe("Request limits", () => {

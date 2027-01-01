@@ -36,10 +36,14 @@
 			"service_id": "01a26000-342b-7c80-9e92-776ca7c5c21c"
 		}
 	],
-	"kv_namespaces": [
+	"ratelimits": [
 		{
-			"binding": "RATE_LIMIT_KV",
-			"id": "03a6fcbd155e4cf2a34fa31d49a6f290"
+			"name": "RATE_LIMITER",
+			"namespace_id": "1001",
+			"simple": {
+				"limit": 20,
+				"period": 60
+			}
 		}
 	],
 	/**
@@ -59,11 +63,10 @@
 		"ALLOWED_ORIGINS": "https://yacosta738.github.io,https://www.yunielacosta.com,https://yunielacosta.com,https://blog.yunielacosta.com,https://v4.yunielacosta.com,https://www.v4.yunielacosta.com"
 	}
 	/**
-	 * KV Namespace Bindings
-	 * https://developers.cloudflare.com/kv/bindings/
+	 * Rate Limiting Bindings
+	 * https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
 	 *
-	 * The production namespace is provisioned and bound above.
-	 * Local development uses the local Wrangler KV emulator.
+	 * Enforces 20 requests per 60 seconds per key atomically at each Cloudflare edge location.
 	 */
 	/**
 	 * Secrets - Sensitive data (DO NOT add values here)
