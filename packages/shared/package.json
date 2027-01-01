@@ -32,6 +32,7 @@
 		"astro-pagefind": "catalog:",
 		"mdast-util-to-string": "catalog:",
 		"pagefind": "catalog:",
+		"rehype-sanitize": "catalog:",
 		"sharp": "catalog:",
 		"tailwindcss": "catalog:",
 		"typescript": "catalog:",

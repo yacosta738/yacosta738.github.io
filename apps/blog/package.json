@@ -16,6 +16,7 @@
 		"notion-rehype-k": "catalog:",
 		"pagefind": "catalog:",
 		"rehype-katex": "catalog:",
+		"rehype-parse": "catalog:",
 		"rehype-slug": "catalog:",
 		"rehype-stringify": "catalog:",
 		"sharp": "catalog:",

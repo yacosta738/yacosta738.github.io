@@ -3,12 +3,12 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import rehypeParse from "rehype-parse";
+import rehypeStringify from "rehype-stringify";
+import { unified } from "unified";
 import { sanitizeHtmlRehypePlugin } from "../../../packages/shared/src/utils/markdown";
 import { resolveSiteUrl } from "../../../packages/shared/src/utils/resolveSiteUrl";
-import {
-	canonicalBlogLinksRehypePlugin,
-	canonicalizeBlogLinksInHtml,
-} from "./lib/canonical-blog-links";
+import { canonicalBlogLinksRehypePlugin } from "./lib/canonical-blog-links";
 import { getNotionLoaderConfig } from "./lib/notion/notion-config";
 
 // Reusable schemas
@@ -59,8 +59,14 @@ const createNotionLoader = async () => {
 		sanitizeHtmlRehypePlugin,
 		canonicalBlogLinksRehypePlugin({ siteUrl }),
 	];
+	const cachedHtmlProcessor = unified()
+		.use(rehypeParse, { fragment: true })
+		.use(notionBlockFallbacks)
+		.use(sanitizeHtmlRehypePlugin)
+		.use(canonicalBlogLinksRehypePlugin({ siteUrl }))
+		.use(rehypeStringify);
 	const transformCachedHtml = (html: string) =>
-		canonicalizeBlogLinksInHtml(html, { siteUrl });
+		String(cachedHtmlProcessor.processSync(html));
 	const notionConfig = getNotionLoaderConfig();
 	const rawContentSource = process.env.BLOG_CONTENT_SOURCE;
 

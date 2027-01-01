@@ -142,6 +142,18 @@ describe("content.config", () => {
 				transformCachedHtml: expect.any(Function),
 			}),
 		);
+
+		const loaderConfig = createCachedNotionLoaderMock.mock.calls[0]?.[0] as {
+			transformCachedHtml: (html: string) => string;
+		};
+		const sanitized = loaderConfig.transformCachedHtml(
+			'<p><a href="java&#x09;script:void(0)">Bad</a><a href="/es/about/">About</a></p><script>alert(1)</script><iframe src="https://www.youtube.com/embed/abc" srcdoc="<script>x</script>"></iframe>',
+		);
+		expect(sanitized).not.toContain("javascript:");
+		expect(sanitized).not.toContain("<script");
+		expect(sanitized).not.toContain("srcdoc");
+		expect(sanitized).toContain('href="/about/"');
+		expect(sanitized).toContain('src="https://www.youtube.com/embed/abc"');
 	});
 
 	it("parses the main collection schemas and applies defaults", async () => {

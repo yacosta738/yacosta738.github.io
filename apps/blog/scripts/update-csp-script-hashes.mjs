@@ -7,11 +7,14 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import rehypeParse from "rehype-parse";
+import { unified } from "unified";
+import { SKIP, visit } from "unist-util-visit";
 
-const rootDir = resolve(process.cwd());
-const distDir = join(rootDir, "dist");
-const generatedDir = join(rootDir, "generated");
-const outputPath = join(generatedDir, "_csp-hashes.generated.js");
+const EXCLUDED_CONTAINER_CLASSES = new Set(["blog-prose", "prose"]);
+
+const htmlParser = unified().use(rehypeParse);
 
 const walkHtmlFiles = (dir) => {
 	const entries = readdirSync(dir);
@@ -32,47 +35,117 @@ const walkHtmlFiles = (dir) => {
 	return htmlFiles;
 };
 
-const hashInlineScript = (scriptContent) => {
+export const hashInlineScript = (scriptContent) => {
 	const hash = createHash("sha256")
 		.update(scriptContent, "utf8")
 		.digest("base64");
 	return `'sha256-${hash}'`;
 };
 
-const scriptRegex =
-	/<script\b([^>]*)>([\s\S]*?)<\/script(?=[\t\n\f\r />])[^>]*>/gi;
-const srcRegex = /(?:^|\s)src\s*=/i;
+const getClassList = (properties) => {
+	const value = properties?.className;
+	if (Array.isArray(value)) {
+		return value.filter((item) => typeof item === "string");
+	}
+	if (typeof value === "string") {
+		return value.split(/\s+/).filter(Boolean);
+	}
+	return [];
+};
 
-const hashes = new Set();
-for (const htmlFile of walkHtmlFiles(distDir)) {
-	const html = readFileSync(htmlFile, "utf8");
-	let match = scriptRegex.exec(html);
-	while (match) {
-		const attrs = match[1] || "";
-		const content = match[2] || "";
-		if (!srcRegex.test(attrs) && content.trim().length > 0) {
+const isExcludedArticleContainer = (node) => {
+	const props = node.properties;
+	if (!props) {
+		return false;
+	}
+
+	if ("dataArticleBody" in props && props.dataArticleBody !== false) {
+		return true;
+	}
+
+	const classes = getClassList(props);
+	return classes.some((cls) => EXCLUDED_CONTAINER_CLASSES.has(cls));
+};
+
+const extractTextContent = (node) => {
+	if (!Array.isArray(node.children)) {
+		return "";
+	}
+	return node.children
+		.filter((child) => child.type === "text" && typeof child.value === "string")
+		.map((child) => child.value)
+		.join("");
+};
+
+export const extractInlineScriptHashes = (html) => {
+	const hashes = new Set();
+	const tree = htmlParser.parse(html);
+
+	visit(tree, "element", (node) => {
+		if (isExcludedArticleContainer(node)) {
+			return SKIP;
+		}
+
+		if (node.tagName !== "script") {
+			return;
+		}
+
+		if (node.properties && "src" in node.properties) {
+			return;
+		}
+
+		const content = extractTextContent(node);
+		if (content.trim().length > 0) {
 			hashes.add(hashInlineScript(content));
 		}
-		match = scriptRegex.exec(html);
+	});
+
+	return hashes;
+};
+
+export const collectCspScriptHashes = (distDir) => {
+	const hashes = new Set();
+	for (const htmlFile of walkHtmlFiles(distDir)) {
+		const html = readFileSync(htmlFile, "utf8");
+		for (const hash of extractInlineScriptHashes(html)) {
+			hashes.add(hash);
+		}
 	}
-}
+	return hashes;
+};
 
-if (hashes.size === 0) {
-	throw new Error("No inline script hashes found in dist HTML files.");
-}
+const main = () => {
+	const rootDir = resolve(process.cwd());
+	const distDir = join(rootDir, "dist");
+	const generatedDir = join(rootDir, "generated");
+	const outputPath = join(generatedDir, "_csp-hashes.generated.js");
 
-mkdirSync(generatedDir, { recursive: true });
+	const hashes = collectCspScriptHashes(distDir);
 
-const sortedHashes = Array.from(hashes).sort((a, b) => a.localeCompare(b));
-const hashLines = sortedHashes.map((h) => `  "${h}",`).join("\n");
-const fileContent = `// AUTO-GENERATED — do not edit manually. Run \`pnpm --filter=blog csp:hashes\` to regenerate.
+	if (hashes.size === 0) {
+		throw new Error("No inline script hashes found in dist HTML files.");
+	}
+
+	mkdirSync(generatedDir, { recursive: true });
+
+	const sortedHashes = Array.from(hashes).sort((a, b) => a.localeCompare(b));
+	const hashLines = sortedHashes.map((h) => `  "${h}",`).join("\n");
+	const fileContent = `// AUTO-GENERATED — do not edit manually. Run \`pnpm --filter=blog csp:hashes\` to regenerate.
 export const scriptHashes = [
 ${hashLines}
 ];
 `;
 
-writeFileSync(outputPath, fileContent, "utf8");
+	writeFileSync(outputPath, fileContent, "utf8");
 
-console.log(
-	`Found ${hashes.size} inline script hash(es). Written to ${outputPath}`,
-);
+	console.log(
+		`Found ${hashes.size} inline script hash(es). Written to ${outputPath}`,
+	);
+};
+
+if (
+	process.argv[1] &&
+	resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+	main();
+}

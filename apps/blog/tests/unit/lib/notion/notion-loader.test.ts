@@ -473,4 +473,67 @@ describe("createCachedNotionLoader", () => {
 
 		await rm(tempDir, { recursive: true, force: true });
 	});
+
+	it("sanitizes dangerous cached rendered HTML by default in snapshot/fallback mode", async () => {
+		const tempDir = await mkdtemp(path.join(os.tmpdir(), "notion-cache-"));
+		const cacheUrl = new URL("unsafe-cache.json", pathToFileURL(`${tempDir}/`));
+		const unsafeHtml = [
+			'<p><a href="javascript:void(0)">JS Link</a></p>',
+			'<p><a href="java&#x09;script:void(0)">Tab JS Link</a></p>',
+			'<iframe src="https://www.youtube.com/embed/abc" srcdoc="<script>inert</script>" title="Video"></iframe>',
+			'<button formaction="javascript:void(0)">Action</button>',
+			'<object data="data:text/html,inert-marker"></object>',
+			"<script>window.__xss = 1;</script>",
+			'<p><a href="https://example.com/safe">Safe Link</a></p>',
+		].join("");
+
+		await writeFile(
+			cacheUrl,
+			JSON.stringify({
+				version: 1,
+				lastSync: new Date().toISOString(),
+				entries: [
+					{
+						id: "en/2026/03/11/unsafe-cached",
+						data: {
+							title: "Unsafe cached entry",
+							description: "Cached description",
+							date: "2026-03-11T00:00:00.000Z",
+							author: "en/yuniel-acosta-perez",
+							tags: ["en/tech"],
+							category: "en/software-development",
+						},
+						rendered: { html: unsafeHtml },
+					},
+				],
+			}),
+			"utf-8",
+		);
+
+		const loader = createCachedNotionLoader({
+			auth: "",
+			database_id: "",
+			cacheUrl,
+		});
+		const store = createStore();
+		const logger = createLogger();
+		const context = createContext(store, logger);
+
+		await loader.load(context);
+
+		const entry = store.get("en/2026/03/11/unsafe-cached") as
+			| { rendered?: { html?: string } }
+			| undefined;
+		const html = entry?.rendered?.html ?? "";
+
+		expect(html).not.toContain("javascript:");
+		expect(html).not.toContain("srcdoc");
+		expect(html).not.toContain("formaction");
+		expect(html).not.toContain("<object");
+		expect(html).not.toContain("<script");
+		expect(html).toContain('src="https://www.youtube.com/embed/abc"');
+		expect(html).toContain('href="https://example.com/safe"');
+
+		await rm(tempDir, { recursive: true, force: true });
+	});
 });

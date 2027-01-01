@@ -3,6 +3,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Loader, LoaderContext } from "astro/loaders";
 import type { Element as ElementNode } from "hast";
+import rehypeParse from "rehype-parse";
+import rehypeStringify from "rehype-stringify";
+import { unified } from "unified";
+import { sanitizeHtmlRehypePlugin } from "../../../../../packages/shared/src/utils/markdown";
+import { notionBlockFallbacks } from "./notion-blocks";
 import { type FileObject, fileToUrl } from "./notion-file";
 import {
 	containsS3Url,
@@ -1010,6 +1015,15 @@ const processNotionImages = async (
 	return processed;
 };
 
+const defaultCachedHtmlProcessor = unified()
+	.use(rehypeParse, { fragment: true })
+	.use(notionBlockFallbacks)
+	.use(sanitizeHtmlRehypePlugin)
+	.use(rehypeStringify);
+
+const sanitizeCachedHtml = (html: string): string =>
+	String(defaultCachedHtmlProcessor.processSync(html));
+
 const applyCache = async (
 	context: LoaderContext,
 	cacheUrl: URL,
@@ -1020,6 +1034,7 @@ const applyCache = async (
 		return false;
 	}
 
+	const htmlTransform = transformCachedHtml ?? sanitizeCachedHtml;
 	context.store.clear();
 	const parsedEntries: CachedEntry[] = [];
 	for (const entry of cache.entries) {
@@ -1029,8 +1044,8 @@ const applyCache = async (
 		});
 		const renderedHtml = getRenderedHtmlObject(entry.rendered);
 		const rendered =
-			transformCachedHtml && typeof renderedHtml?.html === "string"
-				? { ...renderedHtml, html: transformCachedHtml(renderedHtml.html) }
+			typeof renderedHtml?.html === "string"
+				? { ...renderedHtml, html: htmlTransform(renderedHtml.html) }
 				: entry.rendered;
 		context.store.set({
 			id: entry.id,
