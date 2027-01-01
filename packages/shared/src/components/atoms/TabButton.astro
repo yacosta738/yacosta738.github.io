@@ -55,7 +55,11 @@ const { company, isActive, tabIndex } = Astro.props;
 .tab-button:focus {
 	background-color: var(--light-navy);
 	color: var(--green);
-	outline: none;
+}
+
+.tab-button:focus-visible {
+	outline: 2px solid var(--color-brand-accent);
+	outline-offset: -2px;
 }
 
 .tab-button[aria-selected="true"] {
