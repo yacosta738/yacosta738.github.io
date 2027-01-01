@@ -6,8 +6,10 @@ import {
 	containsS3Url,
 	createS3UrlRegex,
 	downloadImagesInHtml,
+	downloadNotionCover,
 	downloadNotionImage,
 	isNotionS3Url,
+	resolveCoverAssetDir,
 	resolveImageDir,
 } from "@blog/lib/notion/notion-image";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -346,6 +348,84 @@ describe("createS3UrlRegex / containsS3Url", () => {
 	});
 });
 
+describe("downloadNotionCover", () => {
+	let assetDir: string;
+	let publicDir: string;
+
+	beforeEach(async () => {
+		assetDir = await mkdtemp(path.join(os.tmpdir(), "notion-cover-asset-"));
+		publicDir = await mkdtemp(path.join(os.tmpdir(), "notion-cover-public-"));
+	});
+
+	afterEach(async () => {
+		await rm(assetDir, { recursive: true, force: true });
+		await rm(publicDir, { recursive: true, force: true });
+		vi.restoreAllMocks();
+	});
+
+	it("downloads static raster covers to Astro source assets directory", async () => {
+		const fakeImage = new Uint8Array([137, 80, 78, 71]);
+		vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+			new Response(fakeImage, {
+				status: 200,
+				headers: { "content-type": "image/png" },
+			}),
+		);
+
+		const result = await downloadNotionCover(S3_URL, { assetDir, publicDir });
+
+		expect(result).toBe("src/assets/images/notion/aaaa-bbbb/cccc-dddd.png");
+		expect(existsSync(path.join(assetDir, "aaaa-bbbb", "cccc-dddd.png"))).toBe(
+			true,
+		);
+		expect(existsSync(path.join(publicDir, "aaaa-bbbb", "cccc-dddd.png"))).toBe(
+			false,
+		);
+	});
+
+	it("keeps animated GIF and SVG covers in public/images/notion", async () => {
+		const gifUrl =
+			"https://prod-files-secure.s3.us-west-2.amazonaws.com/aaaa-bbbb/anim-id/demo.gif?X-Amz-Algorithm=test";
+		const svgUrl =
+			"https://prod-files-secure.s3.us-west-2.amazonaws.com/aaaa-bbbb/vec-id/diagram.svg?X-Amz-Algorithm=test";
+
+		vi.spyOn(globalThis, "fetch")
+			.mockResolvedValueOnce(
+				new Response(new Uint8Array([71, 73, 70, 56]), {
+					status: 200,
+					headers: { "content-type": "image/gif" },
+				}),
+			)
+			.mockResolvedValueOnce(
+				new Response("<svg></svg>", {
+					status: 200,
+					headers: { "content-type": "image/svg+xml" },
+				}),
+			);
+
+		const gifResult = await downloadNotionCover(gifUrl, {
+			assetDir,
+			publicDir,
+		});
+		const svgResult = await downloadNotionCover(svgUrl, {
+			assetDir,
+			publicDir,
+		});
+
+		expect(gifResult).toBe("/images/notion/aaaa-bbbb/anim-id.gif");
+		expect(svgResult).toBe("/images/notion/aaaa-bbbb/vec-id.svg");
+		expect(existsSync(path.join(publicDir, "aaaa-bbbb", "anim-id.gif"))).toBe(
+			true,
+		);
+		expect(existsSync(path.join(publicDir, "aaaa-bbbb", "vec-id.svg"))).toBe(
+			true,
+		);
+		expect(existsSync(path.join(assetDir, "aaaa-bbbb", "anim-id.gif"))).toBe(
+			false,
+		);
+	});
+});
+
 describe("resolveImageDir", () => {
 	it("resolves to public/images/notion relative to cache file", () => {
 		const cacheUrl = new URL(
@@ -357,6 +437,18 @@ describe("resolveImageDir", () => {
 		expect(result).toContain("notion");
 		expect(result).toContain(
 			path.join("apps", "blog", "public", "images", "notion"),
+		);
+	});
+});
+
+describe("resolveCoverAssetDir", () => {
+	it("resolves to src/assets/images/notion relative to cache file", () => {
+		const cacheUrl = new URL(
+			"file:///project/apps/blog/.cache/notion-loader.json",
+		);
+		const result = resolveCoverAssetDir(cacheUrl);
+		expect(result).toContain(
+			path.join("apps", "blog", "src", "assets", "images", "notion"),
 		);
 	});
 });

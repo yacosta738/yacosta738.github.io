@@ -13,6 +13,7 @@ const REMOTE_NOTION_IMAGE_PATTERNS = [
 ];
 
 const LOCAL_NOTION_IMAGE_PATTERN = /\/images\/notion\/[^"'\s)]+/g;
+const LOCAL_NOTION_ASSET_PREFIX = "src/assets/images/notion/";
 
 const getRenderedHtml = (entry) => {
 	if (entry.rendered && typeof entry.rendered === "object") {
@@ -75,7 +76,8 @@ const collectLocalNotionAssetPaths = (entries) => {
 	for (const entry of entries) {
 		if (
 			typeof entry?.data?.cover === "string" &&
-			entry.data.cover.startsWith("/images/notion/")
+			(entry.data.cover.startsWith("/images/notion/") ||
+				entry.data.cover.startsWith(LOCAL_NOTION_ASSET_PREFIX))
 		) {
 			assetPaths.add(entry.data.cover);
 		}
@@ -174,7 +176,9 @@ const run = async () => {
 	assertNoRemoteNotionImages(snapshot.entries);
 
 	for (const assetPath of collectLocalNotionAssetPaths(snapshot.entries)) {
-		const absolutePath = resolve(appRoot, "public", `.${assetPath}`);
+		const absolutePath = assetPath.startsWith(LOCAL_NOTION_ASSET_PREFIX)
+			? resolve(appRoot, assetPath)
+			: resolve(appRoot, "public", `.${assetPath}`);
 		if (!existsSync(absolutePath)) {
 			throw new Error(`Missing local Notion asset: ${assetPath}`);
 		}
