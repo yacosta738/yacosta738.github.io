@@ -41,13 +41,6 @@ const currentLocale = isSpanishBlog
 const t = useTranslations(currentLocale);
 ---
 
-<a
-	href="#main-content"
-	class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-color-primary focus:text-color-primary-foreground focus:rounded focus:outline-none focus:ring-2 focus:ring-accent min-h-6 inline-flex items-center"
->
-	{t("nav.skipToContent") || "Skip to main content"}
-</a>
-
 <!-- Live region for drawer state announcements -->
 <div
 	id="drawer-live-region"
@@ -70,6 +63,12 @@ const t = useTranslations(currentLocale);
 	data-drawer-menu-button-box-id={DRAWER_MENU_BUTTON_BOX_ID}
 	{...attrs}
 >
+	<a
+		href="#main-content"
+		class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-brand-accent focus:text-primary-foreground focus:rounded focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 min-h-6 inline-flex items-center"
+	>
+		{t("nav.skipToContent") || "Skip to main content"}
+	</a>
 	<nav
 		class="container mx-auto px-4 lg:px-12 pr-16 min-[1100px]:pr-4 flex items-center justify-between h-16 lg:h-20 safari-header-nav"
 		aria-label={t("nav.main") || "Main navigation"}
@@ -141,6 +140,11 @@ header.hide {
 	-webkit-transform: translateY(-100%);
 }
 
+header.hide:focus-within {
+	transform: translateY(0);
+	-webkit-transform: translateY(0);
+}
+
 /* Search container integration */
 .search-container {
 	flex: 1;
@@ -205,6 +209,15 @@ header button:focus-visible {
 	border-radius: 4px;
 }
 
+header > a[href="#main-content"] {
+	transition: none;
+}
+
+header > a[href="#main-content"]:focus {
+	background-color: var(--color-brand-accent);
+	color: var(--color-primary-foreground);
+}
+
 /* Respect user's motion preferences */
 @media (prefers-reduced-motion: reduce) {
 	header,
@@ -212,10 +225,6 @@ header button:focus-visible {
 	header.animate-fade-in-down {
 		transition: none;
 		animation: none;
-	}
-
-	header.hide {
-		display: none;
 	}
 
 	.w-10.h-10 {
