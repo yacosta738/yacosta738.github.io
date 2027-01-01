@@ -46,5 +46,32 @@ test("post header renders h1 with article title and without aria-label", async (
 	expect(headingAttrs).not.toContain("aria-label");
 	expect(result).not.toContain("post.aria.title");
 	expect(result).toContain("Yuniel Acosta Pérez");
+	expect(result).toContain('datetime="2023-04-03T00:00:00.000Z"');
 	expect(result).toContain("5 min read");
+});
+
+test("post header renders Spanish article title without aria-label", async () => {
+	const container = await AstroContainer.create();
+	const spanishPost: Article = {
+		...post,
+		id: "es/articles/cors",
+		title: "Comprendiendo CORS en el Desarrollo Web",
+	};
+	const result = await container.renderToString(PostHeader, {
+		props: {
+			post: spanishPost,
+			readingTime: "6 min",
+		},
+	});
+
+	const headingMatch = result.match(/<h1([^>]*)>([\s\S]*?)<\/h1>/);
+	expect(headingMatch).not.toBeNull();
+
+	const [, headingAttrs, headingText] = headingMatch ?? [];
+	expect(headingText?.trim()).toBe("Comprendiendo CORS en el Desarrollo Web");
+	expect(headingAttrs).not.toContain("aria-label");
+	expect(result).not.toContain("post.aria.title");
+	expect(result).toContain("Yuniel Acosta Pérez");
+	expect(result).toContain('datetime="2023-04-03T00:00:00.000Z"');
+	expect(result).toContain("6 min");
 });
