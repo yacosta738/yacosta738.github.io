@@ -12,7 +12,6 @@ import {
 import type { AstroIntegrationLogger, MarkdownHeading } from "astro";
 import type { ParseDataOptions } from "astro/loaders";
 // #region Processor
-import * as fse from "fs-extra";
 import { dim } from "kleur/colors";
 import notionRehype from "notion-rehype-k";
 import rehypeKatex from "rehype-katex";
@@ -22,7 +21,11 @@ import { type Plugin, unified } from "unified";
 import type { VFile } from "vfile";
 
 import { fileToUrl } from "./format.js";
-import { saveImageFromAWS, transformImagePathForCover } from "./image.js";
+import {
+	ensureDirOnce,
+	saveImageFromAWS,
+	transformImagePathForCover,
+} from "./image.js";
 import { rehypeImages } from "./rehype/rehype-images.js";
 import type {
 	FileObject,
@@ -41,16 +44,8 @@ export type RehypePlugin = Plugin<unknown[]>;
 export function buildProcessor(
 	rehypePlugins: Promise<ReadonlyArray<readonly [RehypePlugin, unknown]>>,
 ) {
-	let headings: MarkdownHeading[] = [];
-
-	const processorWithToc = baseProcessor().use(rehypeToc, {
-		customizeTOC(toc) {
-			headings = extractTocHeadings(toc);
-			return false;
-		},
-	});
 	const processorPromise = rehypePlugins.then((plugins) => {
-		let processor = processorWithToc;
+		let processor = baseProcessor();
 		for (const [plugin, options] of plugins) {
 			processor = processor.use(plugin, options);
 		}
@@ -58,8 +53,16 @@ export function buildProcessor(
 	});
 
 	return async function process(blocks: unknown[], imagePaths: string[]) {
+		let headings: MarkdownHeading[] = [];
 		const processor = await processorPromise.then((p) =>
-			p().use(rehypeImages(), { imagePaths }),
+			p()
+				.use(rehypeToc, {
+					customizeTOC(toc) {
+						headings = extractTocHeadings(toc);
+						return false;
+					},
+				})
+				.use(rehypeImages(), { imagePaths }),
 		);
 		const vFile = (await processor.process({ data: blocks } as Record<
 			string,
@@ -168,19 +171,24 @@ export class NotionPageRenderer {
 		cached: 0,
 	};
 	readonly #logger: AstroIntegrationLogger;
+	readonly #ensuredDirs: Map<string, Promise<void>>;
 
 	/**
 	 * @param client Notion API client.
 	 * @param page Notion page object including page ID and properties. Does not include blocks.
-	 * @param parentLogger Logger to use for logging messages.
+	 * @param imageSavePath Absolute path where downloaded images are saved.
+	 * @param logger Logger to use for logging messages.
+	 * @param ensuredDirs Optional shared per-run cache of already-ensured directories.
 	 */
 	constructor(
 		private readonly client: Client,
 		private readonly page: PageObjectResponse,
 		public readonly imageSavePath: string,
 		logger: AstroIntegrationLogger,
+		ensuredDirs?: Map<string, Promise<void>>,
 	) {
 		this.#logger = logger.fork(`${logger.label}/render`);
+		this.#ensuredDirs = ensuredDirs ?? new Map();
 	}
 
 	/**
@@ -275,13 +283,14 @@ export class NotionPageRenderer {
 					return imageFileObject.external.url;
 				}
 
-				fse.ensureDirSync(this.imageSavePath);
+				await ensureDirOnce(this.imageSavePath, this.#ensuredDirs);
 
 				// File needs to be downloaded to a specified local directory.
 				const imageUrl = await saveImageFromAWS(
 					imageFileObject.file.url,
 					this.imageSavePath,
 					{
+						ensuredDirs: this.#ensuredDirs,
 						log: (message) => {
 							this.#logger.debug(message);
 						},

@@ -7,9 +7,36 @@ export interface SaveOptions {
 	ignoreCache?: boolean;
 	log?: (message: string) => void;
 	tag?: (type: "download" | "cached") => void;
+	ensuredDirs?: Map<string, Promise<void>>;
 }
 
 export const VIRTUAL_CONTENT_ROOT = "src/content/notion";
+
+/**
+ * Ensures a directory exists asynchronously, caching the in-flight or resolved
+ * promise in `ensuredDirs` when provided so repeated calls avoid redundant checks.
+ */
+export async function ensureDirOnce(
+	dirPath: string,
+	ensuredDirs?: Map<string, Promise<void>>,
+): Promise<void> {
+	const resolvedPath = path.resolve(dirPath);
+	if (!ensuredDirs) {
+		await fse.ensureDir(resolvedPath);
+		return;
+	}
+
+	let promise = ensuredDirs.get(resolvedPath);
+	if (!promise) {
+		promise = fse.ensureDir(resolvedPath).catch((error) => {
+			ensuredDirs.delete(resolvedPath);
+			throw error;
+		});
+		ensuredDirs.set(resolvedPath, promise);
+	}
+
+	await promise;
+}
 
 /**
  * Downloads and saves an image from an AWS URL to a local directory.
@@ -20,6 +47,7 @@ export const VIRTUAL_CONTENT_ROOT = "src/content/notion";
  * @param options.ignoreCache Whether to ignore cached images and download again. Defaults to false.
  * @param options.log Optional logging function to record the operation.
  * @param options.tag Optional tagging function to mark the operation as 'download' or 'cached'.
+ * @param options.ensuredDirs Optional per-run promise cache of already-ensured directories.
  *
  * @returns The relative path of the saved image from the project's virtual content root.
  *
@@ -42,9 +70,13 @@ export async function saveImageFromAWS(
 	dir: string,
 	options: SaveOptions = {},
 ) {
-	const { ignoreCache, log, tag } = options;
+	const { ignoreCache, log, tag, ensuredDirs } = options;
 
-	if (!fse.existsSync(dir)) {
+	const resolvedDir = path.resolve(dir);
+	const ensuredBaseDir = ensuredDirs?.get(resolvedDir);
+	if (ensuredBaseDir) {
+		await ensuredBaseDir;
+	} else if (!(await fse.pathExists(dir))) {
 		throw new Error(`Directory ${dir} does not exist`);
 	}
 
@@ -62,7 +94,7 @@ export async function saveImageFromAWS(
 	// Path to parent directory of the image
 	// ./src/{dir}/{parentId}
 	const saveDirPath = path.resolve(dir, parentId);
-	fse.ensureDirSync(saveDirPath);
+	await ensureDirOnce(saveDirPath, ensuredDirs);
 
 	const ext = path.extname(fileName).slice(1) || "bin";
 
@@ -70,7 +102,7 @@ export async function saveImageFromAWS(
 	// ./src/{dir}/{parentId}/{objId}.{ext}
 	const filePath = path.resolve(saveDirPath, `${objId}.${ext}`);
 
-	if (ignoreCache || !fse.existsSync(filePath)) {
+	if (ignoreCache || !(await fse.pathExists(filePath))) {
 		// If ignoreCache is true or the file doesn't exist, download it
 		const response = await fetch(url);
 		if (!response.ok) {
