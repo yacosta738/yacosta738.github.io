@@ -3,6 +3,11 @@ import { Client, isFullPage, iteratePaginatedAPI } from "@notionhq/client";
 import type { Loader } from "astro/loaders";
 import { dim } from "kleur/colors";
 
+import {
+	createConcurrencyLimiter,
+	DEFAULT_IMAGE_CONCURRENCY,
+	DEFAULT_NOTION_CONCURRENCY,
+} from "./concurrency.js";
 import { resolveDataSourceForDatabase } from "./data-source.js";
 import { propertiesSchemaForDatabase } from "./database-properties.js";
 import { VIRTUAL_CONTENT_ROOT } from "./image.js";
@@ -58,6 +63,16 @@ export interface NotionLoaderOptions
 	 * Defaults to `src`.
 	 */
 	experimentalRootSourceAlias?: string;
+	/**
+	 * Maximum number of concurrent Notion block API requests.
+	 * Defaults to `3`.
+	 */
+	notionConcurrency?: number;
+	/**
+	 * Maximum number of concurrent S3 image downloads.
+	 * Defaults to `6`.
+	 */
+	imageConcurrency?: number;
 }
 
 const DEFAULT_IMAGE_SAVE_PATH = "assets/images/notion";
@@ -107,6 +122,8 @@ export function notionLoader({
 	rehypePlugins = [],
 	experimentalCacheImageInData = false,
 	experimentalRootSourceAlias = "src",
+	notionConcurrency = DEFAULT_NOTION_CONCURRENCY,
+	imageConcurrency = DEFAULT_IMAGE_CONCURRENCY,
 	...clientOptions
 }: NotionLoaderOptions): Loader {
 	const notionClient = new Client(clientOptions);
@@ -115,11 +132,16 @@ export function notionLoader({
 		| undefined;
 
 	const resolveDataSource = async () => {
-		dataSourcePromise ??= resolveDataSourceForDatabase(
-			notionClient,
-			database_id,
-			{ dataSourceId: data_source_id },
-		);
+		if (!dataSourcePromise) {
+			dataSourcePromise = resolveDataSourceForDatabase(
+				notionClient,
+				database_id,
+				{ dataSourceId: data_source_id },
+			).catch((error) => {
+				dataSourcePromise = undefined;
+				throw error;
+			});
+		}
 
 		return dataSourcePromise;
 	};
@@ -145,19 +167,27 @@ export function notionLoader({
 
 	return {
 		name: collectionName ? `notion-loader/${collectionName}` : "notion-loader",
-		createSchema: async () => ({
-			schema: notionPageSchema({
-				properties: await propertiesSchemaForDatabase(
-					notionClient,
-					database_id,
-					data_source_id,
-				),
-			}),
-			types: "",
-		}),
+		createSchema: async () => {
+			const dataSource = await resolveDataSource();
+			return {
+				schema: notionPageSchema({
+					properties: await propertiesSchemaForDatabase(
+						notionClient,
+						database_id,
+						data_source_id,
+						dataSource,
+					),
+				}),
+				types: "",
+			};
+		},
 		async load(ctx) {
 			const { store, logger: log_db, parseData } = ctx;
 			const dataSource = await resolveDataSource();
+			const pools = {
+				notionPool: createConcurrencyLimiter(notionConcurrency),
+				imagePool: createConcurrencyLimiter(imageConcurrency),
+			};
 
 			const existingPageIds = new Set<string>(store.keys());
 			const renderPromises: Promise<void>[] = [];
@@ -216,18 +246,23 @@ export function notionLoader({
 						page,
 						realSavePath,
 						log_pg,
+						pools,
 					);
 
-					const data = await parseData(
-						await renderer.getPageData(
-							experimentalCacheImageInData,
-							experimentalRootSourceAlias,
-						),
-					);
+					const renderPromise = (async () => {
+						try {
+							const pageDataPromise = renderer
+								.getPageData(
+									experimentalCacheImageInData,
+									experimentalRootSourceAlias,
+								)
+								.then((pageData) => parseData(pageData));
+							const renderedPromise = renderer.render(processor);
+							const [data, rendered] = await Promise.all([
+								pageDataPromise,
+								renderedPromise,
+							]);
 
-					const renderPromise = renderer
-						.render(processor)
-						.then((rendered) => {
 							store.set({
 								id: page.id,
 								digest: page.last_edited_time,
@@ -236,12 +271,12 @@ export function notionLoader({
 								filePath: `${VIRTUAL_CONTENT_ROOT}/${page.id}.md`, // Not important — just needs to exist.
 								assetImports: rendered?.metadata.imagePaths,
 							});
-						})
-						.catch((error) => {
+						} catch (error) {
 							log_pg.error(
 								`Render failed for page ${page.id}: ${error instanceof Error ? error.message : String(error)}`,
 							);
-						});
+						}
+					})();
 
 					renderPromises.push(renderPromise);
 

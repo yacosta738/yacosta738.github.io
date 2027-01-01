@@ -11,6 +11,8 @@ export interface SaveOptions {
 
 export const VIRTUAL_CONTENT_ROOT = "src/content/notion";
 
+const inFlightDownloads = new Map<string, Promise<void>>();
+
 /**
  * Downloads and saves an image from an AWS URL to a local directory.
  *
@@ -70,14 +72,31 @@ export async function saveImageFromAWS(
 	// ./src/{dir}/{parentId}/{objId}.{ext}
 	const filePath = path.resolve(saveDirPath, `${objId}.${ext}`);
 
-	if (ignoreCache || !fse.existsSync(filePath)) {
+	const existingDownload = inFlightDownloads.get(filePath);
+	if (existingDownload) {
+		await existingDownload;
+		const cachedMsg = dim(`cached at \`${filePath}\``);
+		log?.(`Skipped caching image \`${fileName}\` ${cachedMsg}`);
+		tag?.("cached");
+	} else if (ignoreCache || !fse.existsSync(filePath)) {
 		// If ignoreCache is true or the file doesn't exist, download it
-		const response = await fetch(url);
-		if (!response.ok) {
-			throw new Error(`Failed to fetch image (${response.status}): ${url}`);
+		const downloadPromise = (async () => {
+			const response = await fetch(url);
+			if (!response.ok) {
+				throw new Error(`Failed to fetch image (${response.status}): ${url}`);
+			}
+			const buffer = await response.arrayBuffer();
+			await fse.writeFile(filePath, new Uint8Array(buffer));
+		})();
+
+		inFlightDownloads.set(filePath, downloadPromise);
+		try {
+			await downloadPromise;
+		} finally {
+			if (inFlightDownloads.get(filePath) === downloadPromise) {
+				inFlightDownloads.delete(filePath);
+			}
 		}
-		const buffer = await response.arrayBuffer();
-		await fse.writeFile(filePath, new Uint8Array(buffer));
 
 		const createdMsg = dim(`created \`${filePath}\``);
 		log?.(`Saved image \`${fileName}\` ${createdMsg}`);
