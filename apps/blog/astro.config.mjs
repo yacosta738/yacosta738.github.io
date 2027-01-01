@@ -168,6 +168,7 @@ export default defineConfig({
 		],
 		resolve: {
 			alias: {
+				"@app-styles": fileURLToPath(new URL("./src/styles", import.meta.url)),
 				"@blog": fileURLToPath(new URL("./src", import.meta.url)),
 				"@": "/../../packages/shared/src",
 				"@assets": "/../../packages/shared/src/assets",

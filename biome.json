@@ -35,6 +35,8 @@
 			"!**/packages/shared/src/icons/**/*.svg",
 			"!**/apps/blog/src/assets/font/**/*.svg",
 			"!**/src/styles/global.css",
+			"!**/src/styles/base.css",
+			"!**/src/styles/typography.css",
 			"!**/worker-configuration.d.ts",
 			"!**/components/ui",
 			"!**/components.d.ts",

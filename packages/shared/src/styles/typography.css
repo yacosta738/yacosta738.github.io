@@ -1,0 +1,6 @@
+@import "tailwindcss/theme" reference;
+@import "tailwindcss/utilities" source(none);
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source inline("prose lg:prose-xl xl:prose-2xl dark:prose-invert not-prose");

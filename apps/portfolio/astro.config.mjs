@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import partytown from "@astrojs/partytown";
@@ -231,6 +232,7 @@ export default defineConfig({
 		],
 		resolve: {
 			alias: {
+				"@app-styles": fileURLToPath(new URL("./src/styles", import.meta.url)),
 				src: "/../../packages/shared/src",
 				"@": "/../../packages/shared/src",
 				"@assets": "/../../packages/shared/src/assets",
