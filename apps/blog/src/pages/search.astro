@@ -39,6 +39,13 @@ const pagefindJsSrc = `${baseUrl}pagefind/pagefind-ui.js`;
 						query: "__QUERY__",
 					})}
 				></div>
+				<div
+					id="search-status"
+					class="pf-empty"
+					role="status"
+					aria-live="polite"
+					aria-atomic="true"
+				></div>
 			</div>
 		</section>
 	</div>
@@ -115,21 +122,39 @@ const initSearchPage = async () => {
 	let intervalId: number | null = null;
 
 	const ensureEmptyNode = () => {
-		let node = document.querySelector(".pf-empty");
+		let node =
+			document.getElementById("search-status") ||
+			document.querySelector(".pf-empty");
 		if (!node) {
 			node = document.createElement("div");
+			node.id = "search-status";
 			node.className = "pf-empty";
-			(searchContainer || document.body).appendChild(node);
+			node.setAttribute("role", "status");
+			node.setAttribute("aria-live", "polite");
+			node.setAttribute("aria-atomic", "true");
+			if (searchContainer) {
+				searchContainer.insertAdjacentElement("afterend", node);
+			} else {
+				document.body.appendChild(node);
+			}
 		}
 		return node;
 	};
 
+	const clearEmptyState = () => {
+		const node = ensureEmptyNode();
+		if (node.childNodes.length > 0) {
+			node.replaceChildren();
+		}
+	};
+
 	const resultsRoot = () =>
+		document.querySelector(".pagefind-ui__results-area") ||
 		document.querySelector(".pagefind-ui__results") ||
 		document.querySelector(".pagefind-ui__results-list");
 
 	const renderEmptyState = (node: Element, query: string) => {
-		const title = document.createElement("h3");
+		const title = document.createElement("h2");
 		title.style.fontWeight = "700";
 		title.textContent = emptyTitle;
 
@@ -147,14 +172,23 @@ const initSearchPage = async () => {
 			el.classList.remove("pf-top-result");
 		});
 
+		const activeQuery = (
+			input?.value ??
+			new URL(window.location.href).searchParams.get("q") ??
+			""
+		).trim();
+		const isLoading = Boolean(document.querySelector(".pagefind-ui__loading"));
+
 		if (results.length === 0) {
+			if (!activeQuery || isLoading) {
+				clearEmptyState();
+				return;
+			}
 			const node = ensureEmptyNode();
-			const q = new URL(window.location.href).searchParams.get("q") || "";
-			renderEmptyState(node, q);
+			renderEmptyState(node, activeQuery);
 			return;
 		}
-		const node = document.querySelector(".pf-empty");
-		if (node) node.remove();
+		clearEmptyState();
 
 		const first = results[0];
 		if (first) first.classList.add("pf-top-result");
@@ -228,7 +262,10 @@ const initSearchPage = async () => {
 		const url = new URL(window.location.href);
 		const params = new URLSearchParams(url.search);
 		if (target.value) params.set("q", target.value);
-		else params.delete("q");
+		else {
+			params.delete("q");
+			clearEmptyState();
+		}
 		const newSearch = params.toString();
 		window.history.replaceState(
 			{},
@@ -240,6 +277,7 @@ const initSearchPage = async () => {
 	const handleClear = () => {
 		const url = new URL(window.location.href);
 		window.history.replaceState({}, "", `${url.pathname}`);
+		clearEmptyState();
 	};
 
 	input?.addEventListener("input", handleInput);
