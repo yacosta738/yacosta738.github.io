@@ -30,6 +30,7 @@ test("Spanish footer contact links to the Spanish portfolio section", async () =
 		result,
 		"text/html",
 	);
+	const nav = parsed.querySelector("footer nav");
 	const link = [...parsed.querySelectorAll("footer nav a")].find(
 		(anchor) => anchor.textContent?.trim() === "Contacto",
 	);
@@ -37,6 +38,7 @@ test("Spanish footer contact links to the Spanish portfolio section", async () =
 		anchor.querySelector('img[alt="Yuniel Acosta logo"]'),
 	);
 
+	expect(nav?.getAttribute("aria-label")).toBe("Navegación del pie de página");
 	const contactUrl = new URL(
 		link?.getAttribute("href") ?? "",
 		"https://example.com",

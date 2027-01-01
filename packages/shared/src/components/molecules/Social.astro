@@ -13,6 +13,8 @@ import { Icon } from "astro-icon/components";
 import Side from "@/components/atoms/Side.astro";
 import { getSocialIcon } from "@/configs/social.consts";
 import type { Profile } from "@/core/resume";
+import { useTranslations } from "@/i18n";
+import { resolveLocaleFromUrl } from "@/i18n/utils/resolveLocaleFromUrl";
 import { cn } from "@/lib/utils";
 
 interface Props extends HTMLAttributes<"ul"> {
@@ -20,11 +22,15 @@ interface Props extends HTMLAttributes<"ul"> {
 	class?: string;
 }
 const { profiles, class: className = "", ...attrs } = Astro.props as Props;
+
+const currentLocale = resolveLocaleFromUrl(Astro.url, Astro.params.lang);
+const t = useTranslations(currentLocale);
 ---
 
 <Side
 	show={true}
 	orientation="left"
+	label={t("side.social") || "Social links"}
 	class="hidden lg:block animate-fade-in-left animate-delay-700 animate-duration-slower"
 >
 	<ul

@@ -9,7 +9,8 @@
  */
 import type { HTMLAttributes } from "astro/types";
 import Side from "@/components/atoms/Side.astro";
-import { type Lang, useTranslations } from "@/i18n";
+import { useTranslations } from "@/i18n";
+import { resolveLocaleFromUrl } from "@/i18n/utils/resolveLocaleFromUrl";
 import { cn } from "@/lib/utils";
 
 interface Props extends HTMLAttributes<"div"> {
@@ -18,7 +19,7 @@ interface Props extends HTMLAttributes<"div"> {
 }
 const { email, class: className = "", ...attrs } = Astro.props as Props;
 
-const currentLocale = Astro.currentLocale as Lang;
+const currentLocale = resolveLocaleFromUrl(Astro.url, Astro.params.lang);
 const t = useTranslations(currentLocale);
 
 const obfuscatedEmail = email
@@ -29,6 +30,7 @@ const obfuscatedEmail = email
 <Side
 	show={true}
 	orientation="right"
+	label={t("side.email") || "Email contact"}
 	class="hidden lg:block animate-fade-in-right animate-delay-800 animate-duration-slower"
 >
 	<div
