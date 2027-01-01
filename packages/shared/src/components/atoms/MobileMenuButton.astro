@@ -68,6 +68,12 @@ const t = useTranslations(currentLocale);
 	pointer-events: none;
 }
 
+.menu-btn-box.is-hidden:focus-within {
+	opacity: 1;
+	transform: translateY(0);
+	pointer-events: auto;
+}
+
 @media (min-width: 1100px) {
 	.menu-btn-box {
 		display: none !important;
