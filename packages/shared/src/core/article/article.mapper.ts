@@ -1,6 +1,12 @@
 import { type CollectionEntry, getEntries, getEntry } from "astro:content";
 import { toAuthor } from "../author";
 import { toCategory } from "../category";
+import {
+	type ContentReferenceMaps,
+	extractReferenceId,
+	isValidReference,
+	loadContentReferenceMaps,
+} from "../content-references";
 import { toTag } from "../tag";
 import type Article from "./article.model";
 
@@ -15,26 +21,6 @@ export function registerNotionCoverResolver(
 ): void {
 	notionCoverResolver = resolver;
 }
-
-const isStringReference = (value: unknown): value is string =>
-	typeof value === "string" && value.trim().length > 0;
-
-const isObjectReference = (
-	value: unknown,
-): value is { collection: string; id: string } =>
-	typeof value === "object" &&
-	value !== null &&
-	"collection" in value &&
-	"id" in value &&
-	typeof (value as { collection?: unknown }).collection === "string" &&
-	(value as { collection: string }).collection.trim().length > 0 &&
-	typeof (value as { id?: unknown }).id === "string" &&
-	(value as { id: string }).id.trim().length > 0;
-
-const isValidReference = (
-	value: unknown,
-): value is string | { collection: string; id: string } =>
-	isStringReference(value) || isObjectReference(value);
 
 type EntryWithId = { id?: string };
 
@@ -56,6 +42,186 @@ const mapEntriesSafe = async <T extends EntryWithId, U>(
 		console.warn(`Skipping ${context} entry ${id}: ${message}`);
 		return [];
 	});
+};
+
+const resolveTagEntriesFromMaps = (
+	rawTags: unknown[] | undefined,
+	tagsMap: Map<string, CollectionEntry<"tags">>,
+): CollectionEntry<"tags">[] => {
+	const tagEntries: CollectionEntry<"tags">[] = [];
+	for (const ref of rawTags ?? []) {
+		const tagId = extractReferenceId(ref, "tags");
+		if (!tagId) {
+			continue;
+		}
+		const tagEntry = tagsMap.get(tagId);
+		if (tagEntry) {
+			tagEntries.push(tagEntry);
+		}
+	}
+	return tagEntries;
+};
+
+const buildArticle = (
+	articleData: CollectionEntry<"articles">,
+	author: CollectionEntry<"authors">,
+	category: CollectionEntry<"categories">,
+	tagEntries: CollectionEntry<"tags">[],
+): Article => ({
+	id: articleData.id,
+	title: articleData.data.title,
+	description: articleData.data.description,
+	author: toAuthor(author),
+	cover: articleData.data.cover,
+	tags: tagEntries.map(toTag),
+	category: toCategory(category),
+	featured: articleData.data.featured,
+	draft: articleData.data.draft,
+	body: articleData.body ?? "",
+	date: new Date(articleData.data.date),
+	lastModified: articleData.data.lastModified
+		? new Date(articleData.data.lastModified)
+		: undefined,
+	entry: articleData,
+});
+
+const mapArticleWithMaps = (
+	articleData: CollectionEntry<"articles">,
+	refs: ContentReferenceMaps,
+): Article => {
+	const authorId = extractReferenceId(articleData.data.author, "authors");
+	const categoryId = extractReferenceId(
+		articleData.data.category,
+		"categories",
+	);
+	const author = authorId ? refs.authors.get(authorId) : undefined;
+	const category = categoryId ? refs.categories.get(categoryId) : undefined;
+	const tagEntries = resolveTagEntriesFromMaps(
+		articleData.data.tags,
+		refs.tags,
+	);
+
+	if (!author) {
+		throw new Error(`Author not found for article: ${articleData.id}`);
+	}
+	if (!category) {
+		throw new Error(`Category not found for article: ${articleData.id}`);
+	}
+
+	return buildArticle(articleData, author, category, tagEntries);
+};
+
+const buildExternalArticle = (
+	articleData: CollectionEntry<"externalArticles">,
+	author: CollectionEntry<"authors">,
+	category: CollectionEntry<"categories">,
+	tagEntries: CollectionEntry<"tags">[],
+): Article => ({
+	id: articleData.id,
+	title: articleData.data.title,
+	description: articleData.data.description,
+	author: toAuthor(author),
+	cover: articleData.data.cover,
+	tags: tagEntries.map(toTag),
+	category: toCategory(category),
+	featured: false, // externalArticles don't have featured field
+	draft: articleData.data.draft ?? false,
+	body: articleData.body ?? "",
+	date: new Date(articleData.data.date),
+	lastModified: articleData.data.lastModified
+		? new Date(articleData.data.lastModified)
+		: undefined,
+	entry: articleData,
+});
+
+const mapExternalArticleWithMaps = (
+	articleData: CollectionEntry<"externalArticles">,
+	refs: ContentReferenceMaps,
+): Article => {
+	const authorId = extractReferenceId(articleData.data.author, "authors");
+	const categoryId = extractReferenceId(
+		articleData.data.category,
+		"categories",
+	);
+	const author = authorId ? refs.authors.get(authorId) : undefined;
+	const category = categoryId ? refs.categories.get(categoryId) : undefined;
+	const tagEntries = resolveTagEntriesFromMaps(
+		articleData.data.tags,
+		refs.tags,
+	);
+
+	if (!author) {
+		throw new Error(`Author not found for external article: ${articleData.id}`);
+	}
+	if (!category) {
+		throw new Error(
+			`Category not found for external article: ${articleData.id}`,
+		);
+	}
+
+	return buildExternalArticle(articleData, author, category, tagEntries);
+};
+
+const buildNotionArticle = (
+	articleData: CollectionEntry<"notionArticles">,
+	author: CollectionEntry<"authors">,
+	category: CollectionEntry<"categories">,
+	tagEntries: CollectionEntry<"tags">[],
+): Article => ({
+	id: articleData.id,
+	title: articleData.data.title,
+	description: articleData.data.description,
+	author: toAuthor(author),
+	cover: notionCoverResolver
+		? notionCoverResolver(articleData.data.cover)
+		: articleData.data.cover,
+	tags: tagEntries.map(toTag),
+	category: toCategory(category),
+	featured: articleData.data.featured ?? false,
+	draft: articleData.data.draft ?? false,
+	body: articleData.body ?? "",
+	date: new Date(articleData.data.date),
+	lastModified: articleData.data.lastModified
+		? new Date(articleData.data.lastModified)
+		: undefined,
+	entry: articleData,
+});
+
+const mapNotionArticleWithMaps = (
+	articleData: CollectionEntry<"notionArticles">,
+	refs: ContentReferenceMaps,
+): Article => {
+	const fallbackAuthorId = articleData.id.startsWith("es/")
+		? "es/yuniel-acosta-perez"
+		: "en/yuniel-acosta-perez";
+	const authorId = extractReferenceId(articleData.data.author, "authors");
+	const primaryAuthor = authorId ? refs.authors.get(authorId) : undefined;
+	const author = primaryAuthor ?? refs.authors.get(fallbackAuthorId);
+
+	const categoryId = extractReferenceId(
+		articleData.data.category,
+		"categories",
+	);
+	const primaryCategory = categoryId
+		? refs.categories.get(categoryId)
+		: undefined;
+	const fallbackCategoryId = articleData.id.startsWith("es/")
+		? "es/software-development"
+		: "en/software-development";
+	const category = primaryCategory ?? refs.categories.get(fallbackCategoryId);
+	const tagEntries = resolveTagEntriesFromMaps(
+		articleData.data.tags,
+		refs.tags,
+	);
+
+	if (!author) {
+		throw new Error(`Author not found for notion article: ${articleData.id}`);
+	}
+	if (!category) {
+		throw new Error(`Category not found for notion article: ${articleData.id}`);
+	}
+
+	return buildNotionArticle(articleData, author, category, tagEntries);
 };
 
 /**
@@ -90,23 +256,7 @@ export async function toArticle(
 		throw new Error(`Category not found for article: ${articleData.id}`);
 	}
 
-	return {
-		id: articleData.id,
-		title: articleData.data.title,
-		description: articleData.data.description,
-		author: toAuthor(author),
-		cover: articleData.data.cover,
-		tags: tagEntries.map(toTag),
-		category: toCategory(category),
-		featured: articleData.data.featured,
-		draft: articleData.data.draft,
-		body: articleData.body ?? "",
-		date: new Date(articleData.data.date),
-		lastModified: articleData.data.lastModified
-			? new Date(articleData.data.lastModified)
-			: undefined,
-		entry: articleData,
-	};
+	return buildArticle(articleData, author, category, tagEntries);
 }
 
 /**
@@ -118,7 +268,15 @@ export async function toArticle(
 export async function toArticles(
 	articles: CollectionEntry<"articles">[],
 ): Promise<Article[]> {
-	return mapEntriesSafe(articles, toArticle, "article");
+	if (articles.length === 0) {
+		return [];
+	}
+	const refs = await loadContentReferenceMaps();
+	return mapEntriesSafe(
+		articles,
+		async (entry) => mapArticleWithMaps(entry, refs),
+		"article",
+	);
 }
 
 /**
@@ -155,23 +313,7 @@ export async function toExternalArticle(
 		);
 	}
 
-	return {
-		id: articleData.id,
-		title: articleData.data.title,
-		description: articleData.data.description,
-		author: toAuthor(author),
-		cover: articleData.data.cover,
-		tags: tagEntries.map(toTag),
-		category: toCategory(category),
-		featured: false, // externalArticles don't have featured field
-		draft: articleData.data.draft ?? false,
-		body: articleData.body ?? "",
-		date: new Date(articleData.data.date),
-		lastModified: articleData.data.lastModified
-			? new Date(articleData.data.lastModified)
-			: undefined,
-		entry: articleData,
-	};
+	return buildExternalArticle(articleData, author, category, tagEntries);
 }
 
 /**
@@ -183,7 +325,15 @@ export async function toExternalArticle(
 export async function toExternalArticles(
 	articles: CollectionEntry<"externalArticles">[],
 ): Promise<Article[]> {
-	return mapEntriesSafe(articles, toExternalArticle, "external article");
+	if (articles.length === 0) {
+		return [];
+	}
+	const refs = await loadContentReferenceMaps();
+	return mapEntriesSafe(
+		articles,
+		async (entry) => mapExternalArticleWithMaps(entry, refs),
+		"external article",
+	);
 }
 
 /**
@@ -215,10 +365,6 @@ export async function toNotionArticle(
 		Boolean(tag),
 	);
 
-	const resolvedCover = notionCoverResolver
-		? notionCoverResolver(articleData.data.cover)
-		: articleData.data.cover;
-
 	if (!author) {
 		throw new Error(`Author not found for notion article: ${articleData.id}`);
 	}
@@ -232,42 +378,15 @@ export async function toNotionArticle(
 				`Category not found for notion article: ${articleData.id}`,
 			);
 		}
-		return {
-			id: articleData.id,
-			title: articleData.data.title,
-			description: articleData.data.description,
-			author: toAuthor(author),
-			cover: resolvedCover,
-			tags: tagEntries.map(toTag),
-			category: toCategory(fallbackCategory),
-			featured: articleData.data.featured ?? false,
-			draft: articleData.data.draft ?? false,
-			body: articleData.body ?? "",
-			date: new Date(articleData.data.date),
-			lastModified: articleData.data.lastModified
-				? new Date(articleData.data.lastModified)
-				: undefined,
-			entry: articleData,
-		};
+		return buildNotionArticle(
+			articleData,
+			author,
+			fallbackCategory,
+			tagEntries,
+		);
 	}
 
-	return {
-		id: articleData.id,
-		title: articleData.data.title,
-		description: articleData.data.description,
-		author: toAuthor(author),
-		cover: resolvedCover,
-		tags: tagEntries.map(toTag),
-		category: toCategory(category),
-		featured: articleData.data.featured ?? false,
-		draft: articleData.data.draft ?? false,
-		body: articleData.body ?? "",
-		date: new Date(articleData.data.date),
-		lastModified: articleData.data.lastModified
-			? new Date(articleData.data.lastModified)
-			: undefined,
-		entry: articleData,
-	};
+	return buildNotionArticle(articleData, author, category, tagEntries);
 }
 
 /**
@@ -279,5 +398,13 @@ export async function toNotionArticle(
 export async function toNotionArticles(
 	articles: CollectionEntry<"notionArticles">[],
 ): Promise<Article[]> {
-	return mapEntriesSafe(articles, toNotionArticle, "notion article");
+	if (articles.length === 0) {
+		return [];
+	}
+	const refs = await loadContentReferenceMaps();
+	return mapEntriesSafe(
+		articles,
+		async (entry) => mapNotionArticleWithMaps(entry, refs),
+		"notion article",
+	);
 }

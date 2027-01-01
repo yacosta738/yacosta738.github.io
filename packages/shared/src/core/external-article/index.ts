@@ -8,4 +8,5 @@ export {
 	getExternalArticleById,
 	getExternalArticles,
 	hasExternalArticles,
+	resetExternalArticleServiceCache,
 } from "./external-article.service";

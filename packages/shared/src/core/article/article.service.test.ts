@@ -3,12 +3,14 @@ import { getCollection } from "astro:content";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { parseEntityId } from "@/lib/collection.entity";
+import { setBuildCacheEnabledForTest } from "../content-references";
 import { toArticles, toNotionArticles } from "./article.mapper";
 import {
 	getAllArticlesIncludingExternal,
 	getArticleById,
 	getArticles,
 	hasArticles,
+	resetArticleServiceCache,
 } from "./article.service";
 
 // Mock the dependencies
@@ -169,6 +171,8 @@ const mockExternalArticles = [
 
 describe("ArticleService", () => {
 	beforeEach(() => {
+		resetArticleServiceCache();
+		setBuildCacheEnabledForTest(undefined);
 		// Notion loader is enabled by default (NOTION_LOADER !== "0")
 
 		// Mock the getCollection to simulate filtering for both collections
@@ -210,6 +214,9 @@ describe("ArticleService", () => {
 	});
 
 	afterEach(() => {
+		resetArticleServiceCache();
+		setBuildCacheEnabledForTest(undefined);
+		vi.unstubAllEnvs();
 		vi.restoreAllMocks();
 	});
 
@@ -536,6 +543,110 @@ describe("ArticleService", () => {
 				category: "category-1",
 			});
 			expect(articles.every((a) => a.category.id === "category-1")).toBe(true);
+		});
+	});
+
+	describe("build-scoped memoization", () => {
+		it("should fetch collections once and filter cached corpus in memory when build cache is enabled", async () => {
+			setBuildCacheEnabledForTest(true);
+			vi.mocked(getCollection).mockClear();
+
+			const published = await getArticles();
+			const enArticles = await getArticles({ lang: "en" });
+			const featuredArticles = await getArticles({ featured: true });
+			const esWithDrafts = await getArticles({
+				lang: "es",
+				includeDrafts: true,
+			});
+			const exists = await hasArticles({ lang: "en" });
+			const byId = await getArticleById("en/article-3");
+
+			expect(published).toHaveLength(3);
+			expect(enArticles).toHaveLength(3);
+			expect(featuredArticles).toHaveLength(2);
+			expect(esWithDrafts).toHaveLength(2);
+			expect(exists).toBe(true);
+			expect(byId?.id).toBe("en/article-3");
+
+			const articleCalls = vi
+				.mocked(getCollection)
+				.mock.calls.filter(([name]) => name === "articles");
+			const notionCalls = vi
+				.mocked(getCollection)
+				.mock.calls.filter(([name]) => name === "notionArticles");
+			expect(articleCalls).toHaveLength(1);
+			expect(notionCalls).toHaveLength(1);
+		});
+
+		it("should memoize getAllArticlesIncludingExternal across repeated calls with different criteria", async () => {
+			setBuildCacheEnabledForTest(true);
+			vi.mocked(getCollection).mockClear();
+
+			const all = await getAllArticlesIncludingExternal();
+			const enOnly = await getAllArticlesIncludingExternal({ lang: "en" });
+			const tagged = await getAllArticlesIncludingExternal({ tags: "en/r" });
+			const featured = await getAllArticlesIncludingExternal({
+				featured: true,
+			});
+
+			expect(all.every((a) => !a.draft)).toBe(true);
+			expect(enOnly.every((a) => a.id.startsWith("en/"))).toBe(true);
+			expect(tagged.length).toBeGreaterThanOrEqual(1);
+			expect(featured.length).toBeGreaterThanOrEqual(2);
+
+			const articleCalls = vi
+				.mocked(getCollection)
+				.mock.calls.filter(([name]) => name === "articles");
+			const notionCalls = vi
+				.mocked(getCollection)
+				.mock.calls.filter(([name]) => name === "notionArticles");
+			const externalCalls = vi
+				.mocked(getCollection)
+				.mock.calls.filter(([name]) => name === "externalArticles");
+			expect(articleCalls).toHaveLength(1);
+			expect(notionCalls).toHaveLength(1);
+			expect(externalCalls).toHaveLength(1);
+		});
+
+		it("should re-fetch collections after resetArticleServiceCache is called", async () => {
+			setBuildCacheEnabledForTest(true);
+			vi.mocked(getCollection).mockClear();
+
+			await getArticles();
+			resetArticleServiceCache();
+			await getArticles();
+
+			const articleCalls = vi
+				.mocked(getCollection)
+				.mock.calls.filter(([name]) => name === "articles");
+			expect(articleCalls).toHaveLength(2);
+		});
+
+		it("should bypass build cache when disabled (dev/test mode)", async () => {
+			setBuildCacheEnabledForTest(false);
+			vi.mocked(getCollection).mockClear();
+
+			await getArticles();
+			await getArticles();
+
+			const articleCalls = vi
+				.mocked(getCollection)
+				.mock.calls.filter(([name]) => name === "articles");
+			expect(articleCalls).toHaveLength(2);
+		});
+
+		it("should skip notionArticles when NOTION_LOADER is 0 even with build cache enabled", async () => {
+			setBuildCacheEnabledForTest(true);
+			vi.stubEnv("NOTION_LOADER", "0");
+			vi.mocked(getCollection).mockClear();
+
+			const articles = await getArticles();
+			expect(articles).toHaveLength(2);
+
+			const notionCalls = vi
+				.mocked(getCollection)
+				.mock.calls.filter(([name]) => name === "notionArticles");
+			expect(notionCalls).toHaveLength(0);
 		});
 	});
 });
