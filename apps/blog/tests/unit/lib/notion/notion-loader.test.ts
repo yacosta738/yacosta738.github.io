@@ -278,11 +278,12 @@ describe("createCachedNotionLoader", () => {
 			"persisted-cache.json",
 			pathToFileURL(`${tempDir}/`),
 		);
-		vi.spyOn(globalThis, "fetch").mockResolvedValue(
-			new Response(new Uint8Array([137, 80, 78, 71]), {
-				status: 200,
-				headers: { "content-type": "image/png" },
-			}),
+		vi.spyOn(globalThis, "fetch").mockImplementation(
+			async () =>
+				new Response(new Uint8Array([137, 80, 78, 71]), {
+					status: 200,
+					headers: { "content-type": "image/png" },
+				}),
 		);
 
 		await writeFile(
@@ -331,7 +332,9 @@ describe("createCachedNotionLoader", () => {
 			| { data?: { cover?: string }; rendered?: { html?: string } }
 			| undefined;
 
-		expect(entry?.data?.cover).toBe("/images/notion/aaaa-bbbb/cccc-dddd.png");
+		expect(entry?.data?.cover).toBe(
+			"src/assets/images/notion/aaaa-bbbb/cccc-dddd.png",
+		);
 		expect(entry?.rendered?.html).toContain(
 			"/images/notion/aaaa-bbbb/cccc-dddd.png",
 		);

@@ -7,6 +7,7 @@ const REMOTE_NOTION_IMAGE_PATTERNS = [
 ] as const;
 
 const LOCAL_NOTION_IMAGE_PATTERN = /\/images\/notion\/[^"'\s)]+/g;
+const LOCAL_NOTION_ASSET_PREFIX = "src/assets/images/notion/";
 
 export interface SnapshotEntryData {
 	cover?: string;
@@ -92,7 +93,10 @@ export const collectLocalNotionAssetPaths = (
 	const assetPaths = new Set<string>();
 
 	for (const entry of entries) {
-		if (entry.data.cover?.startsWith("/images/notion/")) {
+		if (
+			entry.data.cover?.startsWith("/images/notion/") ||
+			entry.data.cover?.startsWith(LOCAL_NOTION_ASSET_PREFIX)
+		) {
 			assetPaths.add(entry.data.cover);
 		}
 

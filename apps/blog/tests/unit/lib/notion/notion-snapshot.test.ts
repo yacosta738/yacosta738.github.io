@@ -74,11 +74,19 @@ describe("notion-snapshot", () => {
 					html: '<img src="/images/notion/inline/file.gif"><img src="/images/notion/inline/file.gif">',
 				},
 			},
+			{
+				id: "es/2026/04/22/astro-assets",
+				data: { cover: "src/assets/images/notion/covers/hero.png" },
+				rendered: {
+					html: "<p>no inline images</p>",
+				},
+			},
 		]);
 
 		expect(assetPaths).toEqual([
 			"/images/notion/covers/cover.png",
 			"/images/notion/inline/file.gif",
+			"src/assets/images/notion/covers/hero.png",
 		]);
 	});
 
