@@ -1,5 +1,35 @@
 # Changelog
 
+## [8.1.0](https://github.com/yacosta738/yacosta738.github.io/compare/v8.0.0...v8.1.0) (2027-01-01)
+
+
+### Features
+
+* **agent-readiness:** align discovery and API contracts ([#2185](https://github.com/yacosta738/yacosta738.github.io/issues/2185)) ([9dcd0be](https://github.com/yacosta738/yacosta738.github.io/commit/9dcd0be1b099c06580e525437d9f1458a859029a))
+* **portfolio:** improve agent readiness ([#2182](https://github.com/yacosta738/yacosta738.github.io/issues/2182)) ([9d69a88](https://github.com/yacosta738/yacosta738.github.io/commit/9d69a88b26f7dedfe8091f8ccdd21b9164e287cc))
+* **seo:** add published blog llms.txt discovery ([#2183](https://github.com/yacosta738/yacosta738.github.io/issues/2183)) ([715f5ee](https://github.com/yacosta738/yacosta738.github.io/commit/715f5ee9f6737bfbf67d55c9e11d4922cb403f81))
+
+
+### Bug Fixes
+
+* **agent-readiness:** revalidate robots.txt at edge ([#2187](https://github.com/yacosta738/yacosta738.github.io/issues/2187)) ([8de487d](https://github.com/yacosta738/yacosta738.github.io/commit/8de487d31952a482455e59f70f55cc19f832fea0))
+* **ci:** align Biome pins and stop conflicting JSON formatters ([#2200](https://github.com/yacosta738/yacosta738.github.io/issues/2200)) ([b3a7f3d](https://github.com/yacosta738/yacosta738.github.io/commit/b3a7f3d92bab4d82619e9dac3d44dfc737ccfa29))
+* **ci:** audit the canonical portfolio after production deploy ([#2188](https://github.com/yacosta738/yacosta738.github.io/issues/2188)) ([84982f8](https://github.com/yacosta738/yacosta738.github.io/commit/84982f8b67fc43fee4723fc955a2b14709b6b91d))
+* **ci:** reconcile reverted deployments and recheck main ([#2186](https://github.com/yacosta738/yacosta738.github.io/issues/2186)) ([24326b5](https://github.com/yacosta738/yacosta738.github.io/commit/24326b5b6c23e541f31d7d84c7e5e1b82b1a66b0))
+* **deps:** Lock file maintenance ([#2142](https://github.com/yacosta738/yacosta738.github.io/issues/2142)) ([3484d3a](https://github.com/yacosta738/yacosta738.github.io/commit/3484d3a4735c6aa947db516f49cff97048bb08b8))
+* **deps:** remediate SVG selector security advisories ([#2189](https://github.com/yacosta738/yacosta738.github.io/issues/2189)) ([571fc9a](https://github.com/yacosta738/yacosta738.github.io/commit/571fc9a7b4d43f84cf50bba342be6999b19eac93))
+* **deps:** Update Docker images (minor) ([#2198](https://github.com/yacosta738/yacosta738.github.io/issues/2198)) ([d151482](https://github.com/yacosta738/yacosta738.github.io/commit/d15148266a05f250e9c2632b66cda9c9f8b20c9a))
+* **deps:** Update npm/pnpm dependencies (patch) ([#2196](https://github.com/yacosta738/yacosta738.github.io/issues/2196)) ([9705900](https://github.com/yacosta738/yacosta738.github.io/commit/970590093464c4308470b5383a9e023e358fbd89))
+* **deps:** Update Pre-1.0 patches ([#2197](https://github.com/yacosta738/yacosta738.github.io/issues/2197)) ([7f57cac](https://github.com/yacosta738/yacosta738.github.io/commit/7f57cac2ed390cc4bd839b87055343ddb2cd3a6a))
+* **docs:** repair portfolio discovery links ([#2191](https://github.com/yacosta738/yacosta738.github.io/issues/2191)) ([23fd2b4](https://github.com/yacosta738/yacosta738.github.io/commit/23fd2b420f8d7d0241cc558b21379bc180e71837))
+* **portfolio:** improve SEO metadata and remove invalid en routes ([#2180](https://github.com/yacosta738/yacosta738.github.io/issues/2180)) ([acf059e](https://github.com/yacosta738/yacosta738.github.io/commit/acf059e7f1d67b1e24ed6d7e3e9556ad8e9f9077))
+* **shared:** preserve interactive DOM nodes and expose accessible text in TextAnimation ([#2220](https://github.com/yacosta738/yacosta738.github.io/issues/2220)) ([32b44fc](https://github.com/yacosta738/yacosta738.github.io/commit/32b44fc1076aa5b2883ed463428a2a1213ad302b))
+
+
+### Performance Improvements
+
+* **blog:** move Notion covers to Astro asset pipeline ([#2231](https://github.com/yacosta738/yacosta738.github.io/issues/2231)) ([808f91d](https://github.com/yacosta738/yacosta738.github.io/commit/808f91d6f3b8565fa3771292e55bf5af5e207f08))
+
 ## [8.0.0](https://github.com/yacosta738/yacosta738.github.io/compare/v7.0.2...v8.0.0) (2026-12-22)
 
 ### ⚠ BREAKING CHANGES
