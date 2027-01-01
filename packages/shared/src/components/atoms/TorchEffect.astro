@@ -2,54 +2,62 @@
 /**
  * TorchEffect component.
  * This component creates a "torch" or "spotlight" effect that follows the user's
- * mouse cursor, implemented with a CSS radial gradient. It is a purely decorative
- * effect that is disabled for users who prefer reduced motion and on smaller screens
- * to improve performance. It does not render any HTML and takes no props.
+ * mouse cursor using a composited fixed overlay element animated via
+ * transform: translate3d(). It is a purely decorative effect that is disabled
+ * for users who prefer reduced motion and on smaller screens to improve
+ * performance. It takes no props.
  */
 ---
 
+<div class="torch-overlay" aria-hidden="true"></div>
+
 <style>
-body.torch-enabled::before {
-	content: "";
+.torch-overlay {
+	/* Light mode - very subtle green glow to avoid washing out page content */
+	--torch-color: var(--torch-color-fallback, rgba(100, 255, 218, 0.04));
+	--torch-color-fallback: rgba(100, 255, 218, 0.04);
+	--torch-opacity: 0.35;
 	position: fixed;
-	inset: 0;
+	top: -250px;
+	left: -250px;
+	width: 500px;
+	height: 500px;
 	background: radial-gradient(
-		circle at var(--torch-x, 50%) var(--torch-y, 50%),
+		circle at center,
 		var(--torch-color) 0%,
 		transparent 250px
 	);
 	pointer-events: none;
 	z-index: 50;
-	opacity: var(--torch-opacity, 1);
+	opacity: 0;
+	transform: translate3d(50vw, 50vh, 0);
 	transition: opacity 0.3s ease;
-}
-
-/* Light mode - very subtle green glow to avoid washing out page content */
-:root {
-	/* reduce mix amount and overall opacity so the torch doesn't reduce text contrast */
-	--torch-color: var(--torch-color-fallback, rgba(100, 255, 218, 0.04));
-	--torch-color-fallback: rgba(100, 255, 218, 0.04);
-	--torch-opacity: 0.35;
+	will-change: transform;
+	contain: layout paint style;
 }
 
 /* Dark mode - more visible green glow */
-.dark {
+:global(.dark) .torch-overlay {
 	/* In dark mode make it slightly stronger but still subtle */
 	--torch-color: var(--torch-color-fallback, rgba(100, 255, 218, 0.1));
 	--torch-color-fallback: rgba(100, 255, 218, 0.1);
 	--torch-opacity: 0.5;
 }
 
+:global(body.torch-enabled) .torch-overlay {
+	opacity: var(--torch-opacity, 1);
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
-	body.torch-enabled::before {
+	:global(body.torch-enabled) .torch-overlay {
 		--torch-opacity: 0;
 	}
 }
 
 /* Hide on small screens to improve performance */
 @media (max-width: 768px) {
-	body.torch-enabled::before {
+	:global(body.torch-enabled) .torch-overlay {
 		--torch-opacity: 0;
 	}
 }
@@ -58,25 +66,32 @@ body.torch-enabled::before {
 <script is:inline>
 (() => {
 	// Check if user prefers reduced motion
-	const prefersReducedMotion = window.matchMedia(
+	const reducedMotionQuery = window.matchMedia(
 		"(prefers-reduced-motion: reduce)",
-	).matches;
+	);
+	const prefersReducedMotion = reducedMotionQuery.matches;
 	const isMobile = window.matchMedia("(max-width: 768px)").matches;
 
 	if (prefersReducedMotion || isMobile) {
 		return; // Exit early if reduced motion is preferred or on mobile
 	}
 
+	const overlay = document.querySelector(".torch-overlay");
+	if (!overlay) {
+		return;
+	}
+
 	document.body.classList.add("torch-enabled");
 
 	// Throttle mouse move events for better performance
 	let ticking = false;
+	let rafId = null;
 	let lastX = 0;
 	let lastY = 0;
 
 	const updateTorchPosition = () => {
-		document.documentElement.style.setProperty("--torch-x", `${lastX}px`);
-		document.documentElement.style.setProperty("--torch-y", `${lastY}px`);
+		overlay.style.transform = `translate3d(${lastX}px, ${lastY}px, 0)`;
+		rafId = null;
 		ticking = false;
 	};
 
@@ -85,7 +100,7 @@ body.torch-enabled::before {
 		lastY = e.clientY;
 
 		if (!ticking) {
-			requestAnimationFrame(updateTorchPosition);
+			rafId = requestAnimationFrame(updateTorchPosition);
 			ticking = true;
 		}
 	};
@@ -93,25 +108,28 @@ body.torch-enabled::before {
 	// Add event listener
 	window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
-	// Cleanup function for better memory management
-	window.torchCleanup = () => {
-		window.removeEventListener("mousemove", handleMouseMove);
-		document.body.classList.remove("torch-enabled");
-	};
-
-	// Optional: Listen for theme changes to adjust opacity if needed
-	const handleThemeChange = () => {
-		// Re-evaluate reduced motion preference on theme change
-		const newPrefersReducedMotion = window.matchMedia(
-			"(prefers-reduced-motion: reduce)",
-		).matches;
-		if (newPrefersReducedMotion) {
+	// Listen for reduced motion changes to hide the overlay and cancel queued frames
+	const handleReducedMotionChange = (event) => {
+		if (event?.matches || reducedMotionQuery.matches) {
 			window.torchCleanup?.();
 		}
 	};
 
-	window
-		.matchMedia("(prefers-reduced-motion: reduce)")
-		.addEventListener("change", handleThemeChange);
+	reducedMotionQuery.addEventListener("change", handleReducedMotionChange);
+
+	// Cleanup function for better memory management
+	window.torchCleanup = () => {
+		window.removeEventListener("mousemove", handleMouseMove);
+		reducedMotionQuery.removeEventListener?.(
+			"change",
+			handleReducedMotionChange,
+		);
+		if (rafId !== null) {
+			cancelAnimationFrame(rafId);
+			rafId = null;
+		}
+		ticking = false;
+		document.body.classList.remove("torch-enabled");
+	};
 })();
 </script>
